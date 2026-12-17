@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 public class BacteriaSim : MonoBehaviour
 {
@@ -69,15 +71,17 @@ public class BacteriaSim : MonoBehaviour
     private InspectType inspectType = InspectType.None;
     private Food inspectedFood;
     private Bacterium inspectedBacterium;
-    private Vector2 inspectPanelPos = new Vector2(10, 10); // bottom-left
-    private const float inspectPanelWidth = 458f;  // 2x * 0.8
-    private const float inspectPanelHeight = 368f; // 2x * 0.8
-    private GUIStyle inspectPanelStyle;
-    private GUIStyle inspectLabelStyle;
-    private GUIStyle inspectTitleStyle;
-    private GUIStyle inspectButtonStyle;
-    private GUIStyle restartButtonStyle;
-    private bool stylesInitialized = false;
+
+    // HUD (Unity UI)
+    private GameObject hudCanvasGo;
+    private GameObject inspectPanelGo;
+    private Text inspectTitleText;
+    private Text inspectBodyText;
+    private Button inspectDivideButton;
+    private Button inspectKillButton;
+    private GameObject inspectActionsRow;
+    private Button restartButton;
+    private bool inspectPanelWasVisible;
 
     // Restart
     private bool restartRequested = false;
@@ -133,6 +137,9 @@ public class BacteriaSim : MonoBehaviour
         renderSystem = new BacteriaRenderSystem(dotSprite, foodSprites, foodColors, cellSprites,
             balanceConfig, cellsRoot, foodsRoot);
 
+        UIKeyboardNavigation.EnsureEventSystem();
+        CreateGameHUD();
+
         // Hide any leftover UI panels from scene
         HideLegacyUIPanels();
 
@@ -146,23 +153,15 @@ public class BacteriaSim : MonoBehaviour
 
     private void HideLegacyUIPanels()
     {
-        // Find and disable any Canvas with UI panels
+        // Hide leftover scene canvases only; runtime HUD/start canvases stay visible.
         var canvases = FindObjectsOfType<Canvas>();
         foreach (var canvas in canvases)
         {
-            // Hide all child panels that might be start/settings/hud panels
-            foreach (Transform child in canvas.transform)
-            {
-                if (child.name.Contains("Panel") || child.name.Contains("panel") ||
-                    child.name.Contains("Start") || child.name.Contains("start") ||
-                    child.name.Contains("Settings") || child.name.Contains("settings") ||
-                    child.name.Contains("HUD") || child.name.Contains("hud") ||
-                    child.name.Contains("Inspect") || child.name.Contains("inspect") ||
-                    child.name.Contains("Economy") || child.name.Contains("economy"))
-                {
-                    child.gameObject.SetActive(false);
-                }
-            }
+            if (canvas.gameObject == hudCanvasGo ||
+                (startScreen != null && canvas.transform.IsChildOf(startScreen.transform)))
+                continue;
+
+            canvas.gameObject.SetActive(false);
         }
     }
 
@@ -238,6 +237,7 @@ public class BacteriaSim : MonoBehaviour
             // Still show camera movement on start screen
             cameraController.UpdateNavigation(false);
             renderSystem.Sync(bacteria, foods, totalTime);
+            UpdateHUDVisibility();
             return;
         }
 
@@ -247,24 +247,28 @@ public class BacteriaSim : MonoBehaviour
             ApplyStartScreenSettings();
             StartSimulation();
             simulationStarted = true;
+            UpdateHUDVisibility();
         }
         else if (!simulationStarted && startScreen == null)
         {
             // No start screen - start with defaults
             StartSimulation();
             simulationStarted = true;
+            UpdateHUDVisibility();
         }
 
         cameraController.UpdateNavigation(false);
 
         // Handle inspect panel clicks
         HandleInspectInput();
+        UIKeyboardNavigation.Cycle(hudCanvasGo.transform);
 
         float dt = Mathf.Min(Time.deltaTime, 0.05f) * simulationTimeScale;
         totalTime += dt;
         foodSystem.Update(dt);
         UpdateBacteria(dt);
         renderSystem.Sync(bacteria, foods, totalTime);
+        RefreshInspectPanel();
     }
 
     private void RequestRestart()
@@ -275,6 +279,7 @@ public class BacteriaSim : MonoBehaviour
     private void PerformRestart()
     {
         // Reset simulation state
+        ClearInspection();
         simulationStarted = false;
         totalTime = 0f;
         enemySpawnAccumulator = 0f;
@@ -297,13 +302,11 @@ public class BacteriaSim : MonoBehaviour
 
     private void HandleInspectInput()
     {
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+            return;
+
         if (Input.GetMouseButtonDown(0))
         {
-            // Check if click is on inspect panel itself - if so, don't change selection
-            // Panel is at bottom-left in screen coords: inspectPanelPos = (10, 10) from bottom-left
-            Rect panelRect = new Rect(inspectPanelPos.x, inspectPanelPos.y, inspectPanelWidth, inspectPanelHeight);
-            if (panelRect.Contains(Input.mousePosition))
-                return;
 
             // Raycast to find what was clicked
             Vector2 mouseWorldPos = cam.ScreenToWorldPoint(Input.mousePosition);
@@ -351,149 +354,266 @@ public class BacteriaSim : MonoBehaviour
         }
     }
 
-    private void OnGUI()
+    private void CreateGameHUD()
     {
-        InitStyles();
+        if (hudCanvasGo != null) return;
 
-        // Restart button (top-right, always visible during gameplay)
-        if (simulationStarted && startScreen != null)
+        hudCanvasGo = new GameObject("GameHUDCanvas");
+        Canvas canvas = hudCanvasGo.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 50;
+
+        CanvasScaler scaler = hudCanvasGo.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.matchWidthOrHeight = 1f;
+        hudCanvasGo.AddComponent<GraphicRaycaster>();
+
+        // Restart button (top-right)
+        GameObject restartGo = new GameObject("RestartButton");
+        restartGo.transform.SetParent(hudCanvasGo.transform, false);
+        RectTransform restartRect = restartGo.AddComponent<RectTransform>();
+        restartRect.anchorMin = new Vector2(1f, 1f);
+        restartRect.anchorMax = new Vector2(1f, 1f);
+        restartRect.pivot = new Vector2(1f, 1f);
+        restartRect.anchoredPosition = new Vector2(-24f, -24f);
+        restartRect.sizeDelta = new Vector2(150f, 44f);
+
+        Image restartBg = restartGo.AddComponent<Image>();
+        restartBg.sprite = UISprites.Rounded(8f);
+        restartBg.type = Image.Type.Sliced;
+        restartBg.color = new Color(0.70f, 0.26f, 0.26f, 1f);
+        restartButton = restartGo.AddComponent<Button>();
+        restartButton.targetGraphic = restartBg;
+        SetButtonColors(restartButton, new Color(0.70f, 0.26f, 0.26f, 1f), new Color(0.82f, 0.34f, 0.34f, 1f), new Color(0.56f, 0.18f, 0.18f, 1f));
+        restartButton.onClick.AddListener(RequestRestart);
+        CreateHUDLabel(restartGo.transform, "Заново", 18, FontStyle.Bold, new Color(0.98f, 0.95f, 0.95f, 1f), TextAnchor.MiddleCenter);
+        StretchFull(restartGo.transform.Find("Label").GetComponent<RectTransform>());
+
+        // Inspect panel (bottom-left)
+        inspectPanelGo = new GameObject("InspectPanel");
+        inspectPanelGo.transform.SetParent(hudCanvasGo.transform, false);
+        RectTransform panelRect = inspectPanelGo.AddComponent<RectTransform>();
+        panelRect.anchorMin = new Vector2(0f, 0f);
+        panelRect.anchorMax = new Vector2(0f, 0f);
+        panelRect.pivot = new Vector2(0f, 0f);
+        panelRect.anchoredPosition = new Vector2(24f, 24f);
+        panelRect.sizeDelta = new Vector2(420f, 360f);
+
+        Image panelBg = inspectPanelGo.AddComponent<Image>();
+        panelBg.sprite = UISprites.Rounded(12f);
+        panelBg.type = Image.Type.Sliced;
+        panelBg.color = new Color(0.11f, 0.17f, 0.24f, 0.99f);
+        panelBg.raycastTarget = false;
+
+        GameObject borderGo = new GameObject("Border");
+        borderGo.transform.SetParent(inspectPanelGo.transform, false);
+        RectTransform borderRect = borderGo.AddComponent<RectTransform>();
+        borderRect.anchorMin = Vector2.zero;
+        borderRect.anchorMax = Vector2.one;
+        borderRect.offsetMin = new Vector2(-1f, -1f);
+        borderRect.offsetMax = new Vector2(1f, 1f);
+        Image borderImage = borderGo.AddComponent<Image>();
+        borderImage.sprite = UISprites.RoundedBorder(14f, 2f);
+        borderImage.type = Image.Type.Sliced;
+        borderImage.color = new Color(0.55f, 0.78f, 0.95f, 0.8f);
+        borderImage.raycastTarget = false;
+        LayoutElement borderLayout = borderGo.AddComponent<LayoutElement>();
+        borderLayout.ignoreLayout = true;
+        borderGo.transform.SetAsFirstSibling();
+
+        VerticalLayoutGroup layout = inspectPanelGo.AddComponent<VerticalLayoutGroup>();
+        layout.padding = new RectOffset(18, 18, 16, 16);
+        layout.spacing = 8;
+        layout.childAlignment = TextAnchor.UpperLeft;
+        layout.childControlWidth = true;
+        layout.childControlHeight = true;
+        layout.childForceExpandWidth = true;
+        layout.childForceExpandHeight = false;
+
+        inspectTitleText = CreateHUDLabel(inspectPanelGo.transform, "", 20, FontStyle.Bold, new Color(0.98f, 0.99f, 1f, 1f), TextAnchor.MiddleLeft).GetComponent<Text>();
+        inspectBodyText = CreateHUDLabel(inspectPanelGo.transform, "", 18, FontStyle.Normal, new Color(0.88f, 0.93f, 0.97f, 1f), TextAnchor.UpperLeft).GetComponent<Text>();
+        inspectBodyText.horizontalOverflow = HorizontalWrapMode.Wrap;
+        inspectBodyText.verticalOverflow = VerticalWrapMode.Overflow;
+        LayoutElement bodyLayout = inspectBodyText.GetComponent<LayoutElement>();
+        bodyLayout.flexibleHeight = 1;
+        bodyLayout.minHeight = 140f;
+
+        inspectActionsRow = new GameObject("Actions");
+        inspectActionsRow.transform.SetParent(inspectPanelGo.transform, false);
+        HorizontalLayoutGroup actionsLayout = inspectActionsRow.AddComponent<HorizontalLayoutGroup>();
+        actionsLayout.spacing = 10;
+        actionsLayout.childAlignment = TextAnchor.MiddleLeft;
+        actionsLayout.childControlWidth = true;
+        actionsLayout.childControlHeight = true;
+        actionsLayout.childForceExpandWidth = true;
+        actionsLayout.childForceExpandHeight = false;
+        LayoutElement actionsLE = inspectActionsRow.AddComponent<LayoutElement>();
+        actionsLE.minHeight = 40f;
+        actionsLE.preferredHeight = 40f;
+
+        inspectDivideButton = CreateActionButton(inspectActionsRow.transform, "Делить", new Color(0.20f, 0.50f, 0.76f, 1f), new Color(0.28f, 0.62f, 0.88f, 1f), new Color(0.15f, 0.40f, 0.64f, 1f));
+        inspectDivideButton.onClick.AddListener(OnInspectDivideClicked);
+
+        inspectKillButton = CreateActionButton(inspectActionsRow.transform, "Убить", new Color(0.66f, 0.26f, 0.26f, 1f), new Color(0.78f, 0.34f, 0.34f, 1f), new Color(0.52f, 0.18f, 0.18f, 1f));
+        inspectKillButton.onClick.AddListener(OnInspectKillClicked);
+
+        UIKeyboardNavigation.Prepare(hudCanvasGo.transform, null);
+        inspectPanelGo.SetActive(false);
+        UpdateHUDVisibility();
+    }
+
+    private void UpdateHUDVisibility()
+    {
+        if (restartButton != null)
+            restartButton.gameObject.SetActive(simulationStarted);
+
+        bool showInspect = inspectType != InspectType.None;
+        if (inspectPanelGo != null)
+            inspectPanelGo.SetActive(showInspect);
+
+        if (EventSystem.current == null) return;
+
+        if (simulationStarted && restartButton != null && restartButton.gameObject.activeInHierarchy &&
+            (EventSystem.current.currentSelectedGameObject == null || !EventSystem.current.currentSelectedGameObject.activeInHierarchy))
         {
-            float btnW = 160f;
-            float btnH = 40f;
-            float margin = 20f;
-            Rect restartRect = new Rect(Screen.width - btnW - margin, margin, btnW, btnH);
-            if (GUI.Button(restartRect, "ЗАНОВО", restartButtonStyle))
-            {
-                RequestRestart();
-            }
+            EventSystem.current.SetSelectedGameObject(restartButton.gameObject);
         }
 
-        if (inspectType == InspectType.None) return;
+        if (showInspect && !inspectPanelWasVisible && inspectDivideButton != null && inspectDivideButton.gameObject.activeInHierarchy)
+            EventSystem.current.SetSelectedGameObject(inspectDivideButton.gameObject);
 
-        Rect panelRect = new Rect(inspectPanelPos.x, Screen.height - inspectPanelPos.y - inspectPanelHeight, inspectPanelWidth, inspectPanelHeight);
-        GUI.Box(panelRect, "", inspectPanelStyle);
+        inspectPanelWasVisible = showInspect;
+    }
 
-        float y = panelRect.y + 13f;    // 2x * 0.8
-        float x = panelRect.x + 16f;    // 2x * 0.8
-        float lineHeight = 35f;         // 2x * 0.8
-        float labelWidth = inspectPanelWidth - 32f; // 2x * 0.8 margin
+    private void RefreshInspectPanel()
+    {
+        if (inspectPanelGo == null) return;
+
+        if (inspectType == InspectType.Bacterium && (inspectedBacterium == null || !bacteria.Contains(inspectedBacterium)))
+            ClearInspection();
+
+        if (inspectType == InspectType.Food && (inspectedFood == null || !foods.Contains(inspectedFood)))
+            ClearInspection();
+
+        if (inspectType == InspectType.None)
+        {
+            UpdateHUDVisibility();
+            return;
+        }
 
         if (inspectType == InspectType.Food && inspectedFood != null)
         {
-            // Title
-            GUI.Label(new Rect(x, y, labelWidth, lineHeight), "ЕДА", inspectTitleStyle);
-            y += lineHeight + 3f;       // 2x * 0.8 spacing
-
-            // Energy (same as what it gives since multiplier = 1)
-            GUI.Label(new Rect(x, y, labelWidth, lineHeight), $"Энергия: {inspectedFood.amount:F1}", inspectLabelStyle);
-            y += lineHeight;
-
-            // Radius
-            GUI.Label(new Rect(x, y, labelWidth, lineHeight), $"Радиус: {inspectedFood.radius:F2}", inspectLabelStyle);
+            inspectTitleText.text = "Еда";
+            inspectBodyText.text =
+                $"Энергия: {inspectedFood.amount:F1}\n" +
+                $"Радиус: {inspectedFood.radius:F2}";
+            if (inspectActionsRow != null) inspectActionsRow.SetActive(false);
         }
         else if (inspectType == InspectType.Bacterium && inspectedBacterium != null)
         {
-            // Title with team color
-            string teamName = inspectedBacterium.isEnemy ? "ВРАГ" : "ИГРОК";
-            GUI.Label(new Rect(x, y, labelWidth, lineHeight), $"БАКТЕРИЯ ({teamName})", inspectTitleStyle);
-            y += lineHeight + 3f;
-
-            // Base speed (not current velocity)
-            GUI.Label(new Rect(x, y, labelWidth, lineHeight), $"Скорость: {inspectedBacterium.speed:F1}", inspectLabelStyle);
-            y += lineHeight;
-
-            // Division chance - exponential growth from 1% to 7% per second
+            string teamName = inspectedBacterium.isEnemy ? "враг" : "игрок";
             float energyFraction = inspectedBacterium.energyCapacity > 0 ? inspectedBacterium.energy / inspectedBacterium.energyCapacity : 0f;
             float divisionChancePercent = minDivisionChance * Mathf.Pow(maxDivisionChance / minDivisionChance, energyFraction) * 100f;
-            GUI.Label(new Rect(x, y, labelWidth, lineHeight), $"Шанс деления: {divisionChancePercent:F1}%/сек", inspectLabelStyle);
-            y += lineHeight;
-
-            // Current energy
-            GUI.Label(new Rect(x, y, labelWidth, lineHeight), $"Энергия: {inspectedBacterium.energy:F1} / {inspectedBacterium.energyCapacity:F1}", inspectLabelStyle);
-            y += lineHeight;
-
-            // Search radius
-            GUI.Label(new Rect(x, y, labelWidth, lineHeight), $"Радиус поиска: {inspectedBacterium.foodSearchRadius:F1}", inspectLabelStyle);
-            y += lineHeight;
-
-            // Energy cost/sec
             float energyCost = CalculateEnergyMaintenanceCost(inspectedBacterium);
-            GUI.Label(new Rect(x, y, labelWidth, lineHeight), $"Расход/сек: {energyCost:F2}", inspectLabelStyle);
-            y += lineHeight;
-
-            // Food drop on death (memorized division energy)
             float deathFoodEnergy = inspectedBacterium.divisionMemoryEnergy;
-            GUI.Label(new Rect(x, y, labelWidth, lineHeight), $"При смерти: {deathFoodEnergy:F1} энергии еды", inspectLabelStyle);
-            y += lineHeight + 6f;
 
-            // Force division button
-            if (GUI.Button(new Rect(x, y, labelWidth, lineHeight + 6f), "ДЕЛИТЬСЯ СЕЙЧАС", inspectButtonStyle))
-            {
-                StartDivisionAnimation(inspectedBacterium);
-            }
-            y += lineHeight + 10f;
-
-            // Kill button
-            if (GUI.Button(new Rect(x, y, labelWidth, lineHeight + 6f), "УБИТЬ", inspectButtonStyle))
-            {
-                StartDeathAnimation(inspectedBacterium);
-            }
+            inspectTitleText.text = $"Бактерия ({teamName})";
+            inspectBodyText.text =
+                $"Скорость: {inspectedBacterium.speed:F1}\n" +
+                $"Шанс деления: {divisionChancePercent:F1}% / сек\n" +
+                $"Энергия: {inspectedBacterium.energy:F1} / {inspectedBacterium.energyCapacity:F1}\n" +
+                $"Радиус поиска: {inspectedBacterium.foodSearchRadius:F1}\n" +
+                $"Расход: {energyCost:F2} / сек\n" +
+                $"При смерти: {deathFoodEnergy:F1} энергии еды";
+            if (inspectActionsRow != null) inspectActionsRow.SetActive(true);
         }
+
+        UpdateHUDVisibility();
     }
 
-    private void InitStyles()
+    private void ClearInspection()
     {
-        if (stylesInitialized) return;
-
-        inspectPanelStyle = new GUIStyle(GUI.skin.box);
-        inspectPanelStyle.normal.background = MakeTex(2, 2, new Color(0.05f, 0.08f, 0.12f, 0.95f));
-        inspectPanelStyle.border = new RectOffset(6, 6, 6, 6); // 2x * 0.8
-
-        inspectTitleStyle = new GUIStyle(GUI.skin.label);
-        inspectTitleStyle.fontSize = 22; // 28 * 0.8
-        inspectTitleStyle.fontStyle = FontStyle.Bold;
-        inspectTitleStyle.normal.textColor = new Color(0.9f, 0.9f, 1f, 1f);
-
-        inspectLabelStyle = new GUIStyle(GUI.skin.label);
-        inspectLabelStyle.fontSize = 19; // 24 * 0.8
-        inspectLabelStyle.normal.textColor = new Color(0.8f, 0.85f, 0.9f, 1f);
-
-        inspectButtonStyle = new GUIStyle(GUI.skin.button);
-        inspectButtonStyle.fontSize = 19; // 24 * 0.8
-        inspectButtonStyle.fontStyle = FontStyle.Bold;
-        inspectButtonStyle.normal.textColor = Color.white;
-        inspectButtonStyle.hover.textColor = Color.yellow;
-        inspectButtonStyle.active.textColor = Color.cyan;
-        inspectButtonStyle.normal.background = MakeTex(2, 2, new Color(0.2f, 0.3f, 0.5f, 1f));
-        inspectButtonStyle.hover.background = MakeTex(2, 2, new Color(0.3f, 0.4f, 0.6f, 1f));
-        inspectButtonStyle.active.background = MakeTex(2, 2, new Color(0.4f, 0.5f, 0.7f, 1f));
-        inspectButtonStyle.border = new RectOffset(6, 6, 6, 6); // 2x * 0.8
-        inspectButtonStyle.padding = new RectOffset(13, 13, 6, 6); // 2x * 0.8
-
-        // Restart button style
-        restartButtonStyle = new GUIStyle(GUI.skin.button);
-        restartButtonStyle.fontSize = 18;
-        restartButtonStyle.fontStyle = FontStyle.Bold;
-        restartButtonStyle.normal.textColor = new Color(0.9f, 0.9f, 1f, 1f);
-        restartButtonStyle.hover.textColor = Color.yellow;
-        restartButtonStyle.active.textColor = Color.cyan;
-        restartButtonStyle.normal.background = MakeTex(2, 2, new Color(0.5f, 0.2f, 0.2f, 1f));
-        restartButtonStyle.hover.background = MakeTex(2, 2, new Color(0.7f, 0.3f, 0.3f, 1f));
-        restartButtonStyle.active.background = MakeTex(2, 2, new Color(0.8f, 0.4f, 0.4f, 1f));
-        restartButtonStyle.border = new RectOffset(6, 6, 6, 6);
-        restartButtonStyle.padding = new RectOffset(10, 10, 5, 5);
-
-        stylesInitialized = true;
+        inspectType = InspectType.None;
+        inspectedFood = null;
+        inspectedBacterium = null;
     }
 
-    private Texture2D MakeTex(int width, int height, Color col)
+    private void OnInspectDivideClicked()
     {
-        Color[] pix = new Color[width * height];
-        for (int i = 0; i < pix.Length; i++) pix[i] = col;
-        Texture2D result = new Texture2D(width, height);
-        result.SetPixels(pix);
-        result.Apply();
-        return result;
+        if (inspectType == InspectType.Bacterium && inspectedBacterium != null && bacteria.Contains(inspectedBacterium))
+            StartDivisionAnimation(inspectedBacterium);
+    }
+
+    private void OnInspectKillClicked()
+    {
+        if (inspectType == InspectType.Bacterium && inspectedBacterium != null && bacteria.Contains(inspectedBacterium))
+            StartDeathAnimation(inspectedBacterium);
+    }
+
+    private Button CreateActionButton(Transform parent, string label, Color normal, Color highlighted, Color pressed)
+    {
+        GameObject go = new GameObject(label + "Button");
+        go.transform.SetParent(parent, false);
+        Image bg = go.AddComponent<Image>();
+        bg.sprite = UISprites.Rounded(8f);
+        bg.type = Image.Type.Sliced;
+        bg.color = normal;
+        Button button = go.AddComponent<Button>();
+        button.targetGraphic = bg;
+        SetButtonColors(button, normal, highlighted, pressed);
+
+        LayoutElement le = go.AddComponent<LayoutElement>();
+        le.minHeight = 38f;
+        le.preferredHeight = 38f;
+        le.flexibleWidth = 1f;
+
+        GameObject textGo = CreateHUDLabel(go.transform, label, 18, FontStyle.Bold, new Color(0.98f, 0.99f, 1f, 1f), TextAnchor.MiddleCenter);
+        StretchFull(textGo.GetComponent<RectTransform>());
+        return button;
+    }
+
+    private void SetButtonColors(Button button, Color normal, Color highlighted, Color pressed)
+    {
+        ColorBlock colors = button.colors;
+        colors.normalColor = normal;
+        colors.highlightedColor = highlighted;
+        colors.pressedColor = pressed;
+        colors.selectedColor = highlighted;
+        colors.disabledColor = new Color(0.3f, 0.3f, 0.3f, 0.6f);
+        colors.colorMultiplier = 1f;
+        colors.fadeDuration = 0.08f;
+        button.colors = colors;
+    }
+
+    private GameObject CreateHUDLabel(Transform parent, string text, int fontSize, FontStyle style, Color color, TextAnchor alignment)
+    {
+        GameObject go = new GameObject("Label");
+        go.transform.SetParent(parent, false);
+        Text label = go.AddComponent<Text>();
+        label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        label.fontSize = fontSize;
+        label.fontStyle = style;
+        label.color = color;
+        label.alignment = alignment;
+        label.text = text;
+        label.horizontalOverflow = HorizontalWrapMode.Wrap;
+        label.verticalOverflow = VerticalWrapMode.Overflow;
+        label.supportRichText = false;
+        label.raycastTarget = false;
+
+        LayoutElement le = go.AddComponent<LayoutElement>();
+        le.minHeight = fontSize + 8;
+        le.flexibleWidth = 1f;
+        return go;
+    }
+
+    private void StretchFull(RectTransform rect)
+    {
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
     }
 
     private void UpdateBacteria(float deltaTime)
