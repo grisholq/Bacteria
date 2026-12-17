@@ -1,0 +1,950 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+[Licensing::IpcConnector] Successfully connected to the License Client on channel: "LicenseClient-drowe" at "2026-12-16T21:20:36.8041086Z"
+[Licensing::Client] Error: Code 10 while verifying Licensing Client signature (process Id: 15880, path: "C:/Program Files/Unity/Hub/Editor/6000.5.4f1/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
+[Licensing::Module] Error: LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.18.1+9fbee8e
+  Session Id:              672f034f95df470e9ddad58a6763f367
+  Correlation Id:          40b625f071ff18415d237a7f42979b7c
+  External correlation Id: 2218738234063035411
+  Machine Id:              j4RoyK4O0xxmWckFiETMKqCMKfo=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-drowe" (connect: 0.00s, validation: 0.01s, handshake: 0.04s)
+[Licensing::IpcConnector] Successfully connected to the License Notification on channel: "LicenseClient-drowe-notifications" at "2026-12-16T21:20:36.8576982Z"
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully updated license
+Built from '2022.3/release' branch; Version is '2022.3.20f1 (61c2feb0970d) revision 6406910'; Using compiler version '192829333'; Build Type 'Release'
+OS: 'Windows 11  (10.0.26300) 64bit Core' Language: 'ru' Physical Memory: 16173 MB
+[Licensing::Client] Successfully resolved entitlements
+[Licensing::Module] Serial number assigned to: "10170566853543-UnityPersXXXX"
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1, IsPro: 0
+
+COMMAND LINE ARGUMENTS:
+C:\Program Files\Unity\Hub\Editor\2022.3.20f1\Editor\Unity.exe
+-batchmode
+-nographics
+-projectPath
+C:\Users\drowe\OneDrive\Рабочий стол\Game
+-logFile
+C:\Users\drowe\OneDrive\Рабочий стол\Game\build_log12.txt
+-quit
+Successfully changed project path to: C:\Users\drowe\OneDrive\Рабочий стол\Game
+C:/Users/drowe/OneDrive/Рабочий стол/Game
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gfx=262144"
+Player connection [16916] Host "[IP] 192.168.0.47 [Port] 55504 [Flags] 2 [Guid] 1183006918 [EditorId] 1183006918 [Version] 1048832 [Id] WindowsEditor(7,grisholq) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" joined multi-casting on [225.0.0.222:54997]...
+
+Player connection [16916] Host "[IP] 192.168.0.47 [Port] 55504 [Flags] 2 [Guid] 1183006918 [EditorId] 1183006918 [Version] 1048832 [Id] WindowsEditor(7,grisholq) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" joined alternative multi-casting on [225.0.0.222:34997]...
+
+[Physics::Module] Initialized MultithreadedJobDispatcher with 11 workers.
+[Package Manager] UpmClient::Connect -- Connected to IPC stream "Upm-13436" after 0.6 seconds.
+[Licensing::Client] Successfully resolved entitlements
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 22 packages:
+  Built-in packages:
+    com.unity.ugui@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.ugui@1.0.0)
+    com.unity.modules.animation@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.animation@1.0.0)
+    com.unity.modules.assetbundle@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.assetbundle@1.0.0)
+    com.unity.modules.audio@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.audio@1.0.0)
+    com.unity.modules.imageconversion@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.imageconversion@1.0.0)
+    com.unity.modules.jsonserialize@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.jsonserialize@1.0.0)
+    com.unity.modules.particlesystem@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.particlesystem@1.0.0)
+    com.unity.modules.physics@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.physics@1.0.0)
+    com.unity.modules.physics2d@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.physics2d@1.0.0)
+    com.unity.modules.screencapture@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.screencapture@1.0.0)
+    com.unity.modules.tilemap@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.tilemap@1.0.0)
+    com.unity.modules.ui@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.ui@1.0.0)
+    com.unity.modules.uielements@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.uielements@1.0.0)
+    com.unity.modules.unityanalytics@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.unityanalytics@1.0.0)
+    com.unity.modules.unitywebrequest@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.unitywebrequest@1.0.0)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.unitywebrequestassetbundle@1.0.0)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.unitywebrequestaudio@1.0.0)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.unitywebrequesttexture@1.0.0)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.unitywebrequestwww@1.0.0)
+    com.unity.modules.video@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.video@1.0.0)
+    com.unity.modules.wind@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.wind@1.0.0)
+    com.unity.modules.imgui@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.imgui@1.0.0)
+[Subsystems] No new subsystems found in resolved package list.
+Package Manager log level set to [2]
+[Package Manager] Done registering packages in 0.07 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Initialize engine version: 2022.3.20f1 (61c2feb0970d)
+[Subsystems] Discovering subsystems at path C:/Program Files/Unity/Hub/Editor/2022.3.20f1/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path C:/Users/drowe/OneDrive/Рабочий стол/Game/Assets
+Forcing GfxDevice: Null
+GfxDevice: creating device client; threaded=0; jobified=0
+NullGfxDevice:
+    Version:  NULL 1.0 [1.0]
+    Renderer: Null Device
+    Vendor:   Unity Technologies
+[Licensing::Client] Successfully resolved entitlements
+Initialize mono
+Mono path[0] = 'C:/Program Files/Unity/Hub/Editor/2022.3.20f1/Editor/Data/Managed'
+Mono path[1] = 'C:/Program Files/Unity/Hub/Editor/2022.3.20f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'C:/Program Files/Unity/Hub/Editor/2022.3.20f1/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56436
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+ImportWorker Server TCP listen port: 0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: C:/Program Files/Unity/Hub/Editor/2022.3.20f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.012026 seconds.
+- Loaded All Assemblies, in  0.434 seconds
+Native extension for WindowsStandalone target not found
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.349 seconds
+Domain Reload Profiling: 780ms
+	BeginReloadAssembly (135ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (0ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (1ms)
+	RebuildCommonClasses (47ms)
+	RebuildNativeTypeToScriptingClass (12ms)
+	initialDomainReloadingComplete (72ms)
+	LoadAllAssembliesAndSetupDomain (165ms)
+		LoadAssemblies (131ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (163ms)
+			TypeCache.Refresh (161ms)
+				TypeCache.ScanAssembly (145ms)
+			ScanForSourceGeneratedMonoScriptInfo (0ms)
+			ResolveRequiredComponents (1ms)
+	FinalizeReload (349ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (278ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (13ms)
+			SetLoadedEditorAssemblies (10ms)
+			RefreshPlugins (0ms)
+			BeforeProcessingInitializeOnLoad (3ms)
+			ProcessInitializeOnLoadAttributes (194ms)
+			ProcessInitializeOnLoadMethodAttributes (58ms)
+			AfterProcessingInitializeOnLoad (0ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (0ms)
+[Licensing::Client] Successfully resolved entitlements
+Application.AssetDatabase Initial Refresh Start
+[ScriptCompilation] Requested script compilation because: Assetdatabase observed changes in script compilation related files
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:80
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\drowe\OneDrive\����稩 �⮫\Game\
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 47.4059ms
+Starting: C:\Program Files\Unity\Hub\Editor\2022.3.20f1\Editor\Data\bee_backend.exe --dont-print-to-structured-log --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aEDbg.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: C:/Users/drowe/OneDrive/Рабочий стол/Game
+DisplayProgressbar: Compiling Scripts
+ExitCode: 0 Duration: 0s379ms
+[118/121    0s] Csc Library/Bee/artifacts/1900b0aEDbg.dag/Assembly-CSharp-Editor.dll (+2 others)
+[119/121    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
+[120/121    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+*** Tundra build success (0.34 seconds), 3 items updated, 121 evaluated
+AssetDatabase: script compilation time: 0.986080s
+Begin MonoManager ReloadAssembly
+Total cache size 763296
+Total cache size after purge 763296
+- Loaded All Assemblies, in  1.174 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Start importing Assets using Guid(00000000000000001000000000000000) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '93ad63751633d8931d579dd8b88b788a') in 0.021877 seconds
+Start importing ProjectSettings/InputManager.asset using Guid(00000000000000002000000000000000) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'e75816107a3875ee385a50e64a2f1aa9') in 0.002562 seconds
+Start importing ProjectSettings/TagManager.asset using Guid(00000000000000003000000000000000) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '1c53ebe93143085704dee671d4460b3b') in 0.002420 seconds
+Start importing ProjectSettings/ProjectSettings.asset using Guid(00000000000000004000000000000000) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '20994171281db90ca9fe1ca84a6b78c0') in 0.003381 seconds
+Start importing ProjectSettings/AudioManager.asset using Guid(00000000000000006000000000000000) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '856284c7e14ed16096da17106c5f3556') in 0.002397 seconds
+Start importing ProjectSettings/TimeManager.asset using Guid(00000000000000007000000000000000) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'f6e1748cd54430135e4a867e3e0a3f67') in 0.003242 seconds
+Start importing ProjectSettings/DynamicsManager.asset using Guid(00000000000000008000000000000000) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '14fd8a5d593912b59f08b2bd76867721') in 0.002311 seconds
+Start importing ProjectSettings/QualitySettings.asset using Guid(00000000000000009000000000000000) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '71b67a60eb8cfa00f8355cf61d9723bf') in 0.002760 seconds
+Start importing ProjectSettings/EditorBuildSettings.asset using Guid(0000000000000000b000000000000000) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '46892d129452156552df33d56ae876b5') in 0.003071 seconds
+Start importing ProjectSettings/EditorSettings.asset using Guid(0000000000000000c000000000000000) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '180d76f2521daa5f70fbc6aaf7044938') in 0.003180 seconds
+Start importing ProjectSettings/NavMeshAreas.asset using Guid(00000000000000004100000000000000) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '5fe2fb6b529ee761bb20746a7ab1b241') in 0.002799 seconds
+Start importing ProjectSettings/Physics2DSettings.asset using Guid(00000000000000005100000000000000) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '1068f01d7ccfe649c81bcbbd92758777') in 0.002887 seconds
+Start importing ProjectSettings/GraphicsSettings.asset using Guid(00000000000000006100000000000000) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '983aaf32bf633a981f3cb98f0b3c0230') in 0.004252 seconds
+Start importing ProjectSettings/ClusterInputManager.asset using Guid(00000000000000007100000000000000) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'eaff7db4dd05d8ff0818f60bff250dfd') in 0.002720 seconds
+Start importing ProjectSettings/UnityConnectSettings.asset using Guid(0000000000000000a100000000000000) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '6a7896148446a58b1aa80eeefb537820') in 0.003132 seconds
+Start importing ProjectSettings/PresetManager.asset using Guid(0000000000000000b100000000000000) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'f8e82747b2c0e3f6eee0b9346750641f') in 0.002462 seconds
+Start importing ProjectSettings/VFXManager.asset using Guid(0000000000000000c100000000000000) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'f574d7536f664643edfeaa1f98b811f1') in 0.003197 seconds
+Start importing ProjectSettings/VersionControlSettings.asset using Guid(0000000000000000d100000000000000) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '744296de320990d7b3f55517167ad560') in 0.002567 seconds
+Start importing ProjectSettings/MemorySettings.asset using Guid(0000000000000000f100000000000000) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '264ffce2410d9c2b075875b67b6e7fe7') in 0.003628 seconds
+Start importing Assets/Editor using Guid(50d2779efa210f1499c65fc7b469a015) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '795a9de0151e8d0b7e4f3bf347314846') in 0.000957 seconds
+Start importing Packages/com.unity.modules.imgui using Guid(c060426bfd6e82575228df6656368eaa) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '8902333b06588af5029cfee34ad74076') in 0.000623 seconds
+Start importing Assets/Rendering using Guid(d0ec2fde90e9e5145953d92aeba0159d) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'fbaf0ec2d85b13c3c3ce1752a973065e') in 0.000748 seconds
+Start importing Packages/com.unity.modules.animation using Guid(1158e311a3101950348dcecb1bebc42d) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '4b13bed27054d1939cda218eb185d038') in 0.000672 seconds
+Start importing Assets/Scripts using Guid(a1b2c3d4e5f60718293a4b5c6d7e8f90) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '957ca51d849294e3b0f1101f3facf824') in 0.001048 seconds
+Start importing Assets/Scenes using Guid(b2c3d4e5f60718293a4b5c6d7e8f9011) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'e8fa0efdaa611e5e9ba40ccb3c215e37') in 0.001197 seconds
+Start importing Packages/com.unity.modules.assetbundle using Guid(b219c86ce508e478367c0a46e1aa9fe4) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '81bc1187aed69ff373ff2eba4e66a856') in 0.000778 seconds
+Start importing Packages/com.unity.modules.screencapture using Guid(5469ef0820152a4ae45d400fdc4626e4) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '0d671ba702572809a8e7139fbb07a209') in 0.000635 seconds
+Start importing Packages/com.unity.modules.imageconversion using Guid(850c54ee0b9e1aa740b1c67792eb1f26) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '4b4518349c1690f615e4983fae26b92c') in 0.000619 seconds
+Start importing Packages/com.unity.modules.unitywebrequest using Guid(c522a644a29fcab2eaf63298c118a65b) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '24eb8b7b970b4b15175b837494933af7') in 0.000672 seconds
+Start importing Packages/com.unity.modules.unitywebrequestassetbundle using Guid(d5f0b0adc6826e9dd3b72e292e8438be) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'b8ddc3c9b7e6078e04ce2334fde66660') in 0.000617 seconds
+Start importing Packages/com.unity.modules.unityanalytics using Guid(d6c6a000a805f00649b36b542e8426c2) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'd703373e9673027352a22fcb397757c7') in 0.000858 seconds
+Start importing Packages/com.unity.modules.physics using Guid(d6db7caf2e852b75ebb9c6098418179c) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'f9fd01135c8ca7bc4b5b7765199fb38d') in 0.000949 seconds
+Start importing Assets/Resources using Guid(3704b079fa5d5004aa3678c41c4b32c9) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'ee7bc90b795d81e3976be496ff85b254') in 0.001250 seconds
+Start importing Packages/com.unity.modules.physics2d using Guid(376c84ea405e0f2b80562c23bb977216) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'ed680e3c20e465a0368371a1f9053e23') in 0.000816 seconds
+Start importing Packages/com.unity.modules.wind using Guid(b77b1ad9c05af0412725856c6c53b037) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'd5e232f574be5c0e71654505618918ab') in 0.000648 seconds
+Start importing Packages/com.unity.modules.uielements using Guid(2808ba6bccb2478ec9c7209d8bf1f3cc) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '4965993930d81dfc0a45764e728bf8b1') in 0.000577 seconds
+Start importing Packages/com.unity.modules.unitywebrequestaudio using Guid(38e3a8976f0b9c586b6dfbcef4e4066c) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '2cd35b792eaa8cbe96f21d879a3e72f1') in 0.000580 seconds
+Start importing Packages/com.unity.modules.particlesystem using Guid(48b10b41f58d5b49717f376cda59eeb8) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'ca7262f9ef295b5a00187abd4a30050a') in 0.000725 seconds
+Start importing Packages/com.unity.modules.tilemap using Guid(09e28640d754a611467eebfb261ed749) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '5ab2a987c09d4dc14787b8fcba65a50a') in 0.001123 seconds
+Start importing Packages/com.unity.modules.ui using Guid(39728903e57c60021f80449a8bbc0096) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'b267f7291c549a8f27442256309b573f') in 0.000946 seconds
+Start importing Packages/com.unity.modules.unitywebrequestwww using Guid(dcc8c6e92b172a65719af5ddf47dd968) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '11fed0fc4fd14a07b5d3b1a2b9612519') in 0.000825 seconds
+Start importing Packages/com.unity.modules.jsonserialize using Guid(fc3a810351931f5e6183e16b9beb5563) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'd91970cd8c07bdafe4a386e4a343caec') in 0.000744 seconds
+Start importing Packages/com.unity.modules.audio using Guid(2d6ba5cbe47e6ad3c87474c56174d4e0) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'f55a45c8f2f862f836c6d034806aa792') in 0.000621 seconds
+Start importing Packages/com.unity.modules.video using Guid(ede0462698a4a5643aa9872c074acd38) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '6741298b360b0e950c1f8305af5f2b41') in 0.000563 seconds
+Start importing Packages/com.unity.modules.unitywebrequesttexture using Guid(6f1c7ebc8ac78cb951be24c238cbd3ba) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '95887552146bc47ecce76846c799f4d0') in 0.000657 seconds
+Start importing Packages/com.unity.ugui using Guid(8f7652e09069a1943278893d4264401e) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '3b911f28f22b10ba45ff5c1dd564abfe') in 0.000724 seconds
+Start importing Assets/Resources/Simulation using Guid(07f67ba27ef535143b67e4eb8b1a3dbd) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'ac1f3ff6858808582d5a6083c44cb352') in 0.001267 seconds
+Start importing Packages/com.unity.ugui/Tests using Guid(d850db319a63d2546932ff76fe55a498) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '6ebbb714351c13b4d561925b2df2ec14') in 0.001046 seconds
+Start importing Packages/com.unity.ugui/Runtime using Guid(aa14b70e6a58c5b4fa6663623e3dca91) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '2cda5814c814c7547224627290bb63ac') in 0.000816 seconds
+Start importing Packages/com.unity.ugui/Editor using Guid(bee384ad5b4d1a843a018082e7db53cd) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '7d0078fe0b3ff09383533b24de72d570') in 0.000963 seconds
+Start importing Packages/com.unity.ugui/Runtime/Properties using Guid(32e2186f4598cff489784aae586f2215) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '580995b27a1adb559cfa1b4ed7b4f81e') in 0.000969 seconds
+Start importing Packages/com.unity.ugui/Tests/Editor using Guid(936bea4b2545c4a4fad2e623b0f6371f) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '23fc81d8a4cb9f0ac8623145f0110a8a') in 0.001102 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI using Guid(742654cad2425334696ba6ed4495cfef) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '38fa3ade58dc5867fd7e786b1c7a3bfc') in 0.001149 seconds
+Start importing Packages/com.unity.ugui/Editor/UI using Guid(853edc343b78a7c4c81cbb3851d48c0a) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '793c90a632b2446c8d1cfcfb02a28caa') in 0.000915 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime using Guid(c545241cf2e56ec4997d7677f01ef43d) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '33784692978a98b3f74112cba69f9df1') in 0.000807 seconds
+Start importing Packages/com.unity.ugui/Editor/EventSystem using Guid(f525580684527b147b70cf94aaa70dbc) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'f1fe895a58b694cede7fdb93f25161c7') in 0.000766 seconds
+Start importing Packages/com.unity.ugui/Runtime/EventSystem using Guid(7f27709c942d91541be1fd6aa5cb3d78) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'a81796f7b9ed8e4b9abef3169a685479') in 0.000791 seconds
+Start importing Packages/com.unity.ugui/Editor/Properties using Guid(cf97e54bcd5479a46bdbade48da047cc) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '93283b3ba0193fa06f297b0355dc5254') in 0.001324 seconds
+Start importing Assets/Resources/Simulation/Species using Guid(cfcee3d1a07b4404baf4f34e6417379f) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'd26e43158650329f509c43dfe1167859') in 0.001110 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Image using Guid(1091bc2ad06e3234aac2b2fa2841c09d) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'ee7a39f499e849646697cfe0cdcbd3c7') in 0.000947 seconds
+Start importing Packages/com.unity.ugui/Tests/Editor/RectMask2D using Guid(305ca32be1aa5504aa182f583895dfe4) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'be0c63787b3f5375cc4b57f02482ddad') in 0.000808 seconds
+Start importing Packages/com.unity.ugui/Tests/Editor/InputField using Guid(c16c54fe03afb5740bcc0a2a295cb79d) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'ad679f87ffc67fd793f363579c0dd21e') in 0.000806 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core using Guid(12c42068351bb084abde965d725b9887) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '808d13711fcdbea91a1cd3220db110ff') in 0.000782 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Toggle using Guid(e210c8bf2e9c6514d90a1bd77586af1f) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '08bf140c674540e61f666c757c3ae2b8') in 0.001136 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Button using Guid(239dd6edc8e5cd14585c03e09e86a747) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'ee90b11748de27de6b0ddd8de3df6283') in 0.001263 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/ScrollBar using Guid(43b1467da3d29ae4597a733828cdd84a) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '4d5b08b25e96ec116eff87c8923fdc55') in 0.001052 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Graphic using Guid(8313ea704470a264295ec9e09aec6ebc) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '4952ef56393df37e1b49beb27bc8334f') in 0.001246 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/TextEditor using Guid(93effba7cf7f3824ab0bd048a27a9c02) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '49a82f5a4fb707605b20f381e0f94b7d') in 0.000936 seconds
+Start importing Packages/com.unity.ugui/Runtime/EventSystem/EventData using Guid(b3cdabf2f1e76854d8aab5930305d70d) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '3141875ec970eedf0420cc2e96710f27') in 0.001289 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Animation using Guid(5472815444de2ce45bf2053a4af04b9d) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'c893877dfc3a4502f13d215e76c9d31c') in 0.001094 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Slider using Guid(850af9f3bf6d14143baf2ecfbf25db52) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'b2a2604902c0ab3cd294fa14497c556e') in 0.001246 seconds
+Start importing Packages/com.unity.ugui/Runtime/EventSystem/Raycasters using Guid(46646a5562f14984690c85ee7b946bc9) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'f2ce0668868252995e31b3b904f509e0') in 0.000792 seconds
+Start importing Packages/com.unity.ugui/Tests/Editor/UI using Guid(e7689eda3a8b1a847a8b197dbe90d9a6) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '9984eaddb9953f5b28038f2633f07da3') in 0.000764 seconds
+Start importing Packages/com.unity.ugui/Tests/Editor/EventSystem using Guid(98d14ab1acf42df4f88a0561822ac807) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '7029449fdf4cdb25f1dd351404ec49a8') in 0.000826 seconds
+Start importing Packages/com.unity.ugui/Tests/Editor/Canvas using Guid(b86b117346968ac4d9cc63e4385becb7) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '1e34952b5537ca31a4ac8f30089ea4ff') in 0.001269 seconds
+Start importing Packages/com.unity.ugui/Tests/Editor/UnityEvent using Guid(e90cc37a5ccf4a44dbecc5b7172ec512) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '35ff9660c6588e69f2ccebae4eeaa31b') in 0.001222 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/InputField using Guid(2a28c2fab6b1bb745a844ef6b908e7ee) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '4e858b0ef3f298f38d8c39924301fb61') in 0.000915 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Canvas using Guid(9a3557da07c729b4eb774b8e30e157a4) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '2ef4ff638666f6cad0c5a3d2aa64db2c') in 0.000838 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Dropdown using Guid(bae197be297529d4fa735fbe7c91828d) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '63a3f6e41ce8cc5bcb768d7d8d621562') in 0.000872 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/MaskClipping using Guid(2bc8a181dfd9de24388de89bb8db7713) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'bbc61587be4175640834d06e46137e0a') in 0.000955 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/ScrollRect using Guid(9bedab6f9886aee42b33e424bffdb640) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '84156a317adbfd2d5e9fa1f2bae2d7cc') in 0.001588 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/EventSystem using Guid(ab93e1a81defc3243a6e9cd0df3cb443) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'e280e95fe648734cee2b7656c2858cd2') in 0.001217 seconds
+Start importing Packages/com.unity.ugui/Tests/Editor/Slider using Guid(4cfe5ade9a1375e40aed87618b92bd12) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '80bbaed7c08eda5c77a94ece635212ca') in 0.000777 seconds
+Start importing Packages/com.unity.ugui/Editor/UI/PropertyDrawers using Guid(bc9aa6d5a7945f34882c442e9e201537) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'aee1f24254c1ebb6877467694e35539d') in 0.000789 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Layout using Guid(cc313cc004395df4a9884390556690a5) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'e0257f0efe7d67e7f45d3a7039947006') in 0.000774 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/LayoutGroup using Guid(2d9b6ff056b6f484ba6500aa8e06bcf3) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'cfb42c7517c3cb1cc02221cbf22be49d') in 0.001285 seconds
+Start importing Packages/com.unity.ugui/Runtime/EventSystem/UIElements using Guid(5dc64c943466a44498be3b620c743b45) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '2aaf55daa60970b1b0606e5953aaa22a') in 0.000969 seconds
+Start importing Packages/com.unity.ugui/Runtime/EventSystem/InputModules using Guid(8e78f8a8575e4a04f8337a54e241cdc5) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'ac1570438f658fdeea30593369edaf0b') in 0.000867 seconds
+Start importing Packages/com.unity.ugui/Tests/Editor/CanvasRenderer using Guid(ae242449e9279d44789513b922d3178a) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '7e198010123672e219bcc40a959f8e7b') in 0.000836 seconds
+Start importing Packages/com.unity.ugui/Tests/Editor/Dropdown using Guid(1f71aeacc4a9f1a40b22a1a590331f6b) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '51b958728bd1923df833ec35cb8f5d84') in 0.000759 seconds
+Start importing Packages/com.unity.ugui/Tests/Editor/Text using Guid(4f9ac6e545d53f94b9f09c85b9576f36) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '9382c25beda11786f6bc4d092870a180') in 0.000706 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Util using Guid(af30a361ab68260438b6ec3fb7e64500) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'd2b14f58874bc8041a3a0b7ac72af4c4') in 0.000717 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/NestedLayout using Guid(efad3ddb7270ac241b9b1357ec5ee2f2) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '9a9ef684c80dd1f612b7edd0679db452') in 0.001172 seconds
+Start importing Packages/com.unity.ugui/Tests/Editor/UI/PropertyDrawers using Guid(24333a116497b144f9782b1160984b57) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '2bf21acd25b7b3b123679c418120064c') in 0.001072 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/Utility using Guid(d63dd1a776d383248a21ec2a8a6e7868) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '1cde6e285bfd3df0e77b50d88d1b058e') in 0.000841 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/Culling using Guid(27ed3e221887b3544bd9d6505d4a789f) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'a808de1a9cab35908466ac9dec6ffe88') in 0.000857 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/SpecializedCollections using Guid(f8ed4321a98682942b9980996131cf26) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'fad8facbd735b4687b96ff8ad2966b4e') in 0.000755 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/Layout using Guid(1999349e7f492c947bb6eb70f624382e) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '3642937669fb1c66e2c94f7e96b45e56') in 0.000726 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/EventSystem/InputModuleTests using Guid(7a892c920c8ad2848b469ec9579c5219) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '1bb8fb660546b4a43ddf8af11fedffa3') in 0.001441 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/MaterialModifiers using Guid(7c6295db74da28645bf49db58b7c9c65) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'f4815d69b29ec0165ec5679464a13a7c') in 0.000902 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/VertexModifiers using Guid(cfa73a847eeff06448bb50a8ac6a94e0) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '86e1aca01dda60752ea76f53d55a2d1e') in 0.000819 seconds
+Start importing Packages/com.unity.ugui/Editor/UnityEditor.UI.asmdef using Guid(343deaaf83e0cee4ca978e7df0b80d21) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '0d9a9ced776b673c9886fc90a33fe5bc') in 0.003701 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/UnityEngine.UI.Tests.asmdef using Guid(e9745f6a32442194c8dc5a43e9ab86f9) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '311ae763825935aaa5da3a9150680168') in 0.003215 seconds
+Start importing Packages/com.unity.ugui/Runtime/UnityEngine.UI.asmdef using Guid(2bafac87e7f4b9b418d9448d219b01ab) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'b60cb03738885a0fdf5c9378b72b96e7') in 0.003697 seconds
+Start importing Packages/com.unity.ugui/Tests/Editor/UnityEditor.UI.EditorTests.asmdef using Guid(7c04f0dfa9243c04681a55d90d3ff3fc) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '173dcac11a0bc549477804e17099a150') in 0.003920 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/Layout/LayoutRebuilder.cs using Guid(006633c8a6f4ae94aa9babf72234e1a2) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '5c04b4901c081bd13a60e152baacdc15') in 0.003888 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/ScrollBar/ScrollBarTests.cs using Guid(00f9a68859b850648902e0c98c25b590) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '132289e7920f550f8bc7f8e558624cdd') in 0.002936 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/MaterialModifiers/IMaterialModifier.cs using Guid(20ff4283f687e044087714f82c4d6d3f) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '4724567d321198704519d19220397747') in 0.003332 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/Layout/HorizontalLayoutGroup.cs using Guid(30649d3a9faa99c48a7b1166b86bf2a0) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '2cc88476a1b65ae1189e8500bd7fbc0f') in 0.002860 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Layout/ContentSizeFitterTests.cs using Guid(309b0604924786544a3786ec4073c5a1) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '7996c89c2e7beb3f4b2f7b5ecc78e5ba') in 0.002972 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/Layout/LayoutElement.cs using Guid(306cc8c2b49d7114eaa3623786fc2126) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'fb3d34a54b0f96c250f78f57e84d0da3') in 0.003223 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Graphic/RawImageTestHook.cs using Guid(40c83ba6a1a64cb4baac27028dd1acc1) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'a19e39f6684ac9a0ebae3b51b0799d22') in 0.002892 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Toggle/ToggleGroupTests.cs using Guid(50081206855385544a5ddd0e3b6ba9be) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '5bbd509693b9ad5a11d437943e0d63fc') in 0.003502 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/Toggle.cs using Guid(9085046f02f69544eb97fd06b6048fe2) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '7f5f1a80dc88bc2b27eeb93e090791af') in 0.002994 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/NestedLayout/SceneWithNestedLayoutElementsLoadScript.cs using Guid(a021b6d2ca2e9404b8a4d94343ecd068) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'db844d0f578041720beb916e70d4a306') in 0.003965 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Graphic/ImageTests.cs using Guid(a0bae4ff8f5baf64aad3b92b8aea0603) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'cf2768e8e9a9801cfc840cf0ad4ec5e7') in 0.003862 seconds
+Start importing Packages/com.unity.ugui/Runtime/EventSystem/EventTrigger.cs using Guid(d0b148fe25e99eb48b9724523833bab1) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '8d0578785070447cdad77f93c1b03588') in 0.004547 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Toggle/TestableToggleGroup.cs using Guid(e0e4f43a3816add4c86c9671d7961f2f) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '1a9c331c9ec8da5f34a13a53dcf31d0c') in 0.003771 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/NestedLayout/SceneWithNestedLayoutElementsLoads.cs using Guid(01df650e1b86e9f4a8e2b5dc9782506f) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '12523f5755a39df30e39e552f499bf29') in 0.005568 seconds
+Start importing Packages/com.unity.ugui/Editor/EventSystem/Physics2DRaycasterEditor.cs using Guid(1143ae6bb91836f4a8f8ebfaabb9396d) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '12ecbaed7a148c7c8ca343377d9c5cb6') in 0.006525 seconds
+Start importing Packages/com.unity.ugui/Editor/UI/InputFieldEditor.cs using Guid(21d2d5d6901f2ca43a8015c60ada4e2c) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '80665be714114360ccf297c22123c8f1') in 0.003999 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/Mask.cs using Guid(31a19414c41e5ae4aae2af33fee712f6) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '8c465553401f33fa0e70851cdaa4132f') in 0.003648 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/InputField/GenericInputFieldTests.cs using Guid(513613320b52fdb40a26dd5b73d89afe) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '71aa88ba6ad8130f54df269d04199050') in 0.003005 seconds
+Start importing Assets/Editor/SimulationConfigAssets.cs using Guid(51ea64b6f5436ad4d9cc576db6c829f3) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '46ca9941b973eb5b911fcfab2d26814d') in 0.014736 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/IMaskable.cs using Guid(61a20120cddc53849bbc10fc805ffe3e) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '51395d84bb0c7391c1768e828cb7c189') in 0.003538 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/Navigation.cs using Guid(61d491d99e9292c4a81d7d01a74781ea) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '259ffa36c03d7f326d3a73532cb5d07b') in 0.004282 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/VertexModifiers/BaseMeshEffect.cs using Guid(718966f960cb50643986195e5fe953ca) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '0a75e1cb366bec591f0244caf3f193f3') in 0.003092 seconds
+Start importing Assets/Scripts/BacteriaSim.Rendering.cs using Guid(71f9febf084003148bb350313bee22fb) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'b337e84cb53beda43e665edbdf6d2594') in 0.011200 seconds
+Start importing Packages/com.unity.ugui/Tests/Editor/Text/FontCreatedByScript.cs using Guid(812aaaefaab404448a3e4db49dfa5206) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '41b91509134413721ca40b816b290b64') in 0.002894 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Canvas/RectTransformValidAfterEnable.cs using Guid(811d999912a5f3f459a637aad029fbc8) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '0746b8892f573fd3b71f5e3a4b1d59e3') in 0.002718 seconds
+Start importing Packages/com.unity.ugui/Runtime/EventSystem/EventData/BaseEventData.cs using Guid(91f495459b6e34f419ac123740d798b1) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '5c271083451d220b4a44da6e3c77dbbf') in 0.003572 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Canvas/CanvasGroupInheritedAlpha.cs using Guid(a14a59f2a5c757e469c3e4e17b798c2e) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'b70709fe307262466113743eea77c10c') in 0.002627 seconds
+Start importing Packages/com.unity.ugui/Tests/Editor/Dropdown/DropdownOptionsListDrawer.cs using Guid(b180d0cec21671c45a32a9ce99bff2f5) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '30ed4642d84b2514847a4091955643cd') in 0.002516 seconds
+Start importing Packages/com.unity.ugui/Runtime/EventSystem/EventData/AxisEventData.cs using Guid(b180fd8310805e44dbbef545d0231418) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '821dff6829d6eb8f66a7ad6ea6820370') in 0.002759 seconds
+Start importing Packages/com.unity.ugui/Editor/UI/MaskEditor.cs using Guid(b10cb8fee5b39014d8a417bf413f5e5c) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'f7a82fae79a07e61dd98064c2fb8f2b6') in 0.003247 seconds
+Start importing Packages/com.unity.ugui/Editor/UI/PropertyDrawers/AnimationTriggersDrawer.cs using Guid(c18288a8d31fc9043a807ee8a9f1ae64) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '38549e10c83f1e2a5fbe672b384154ea') in 0.003178 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/InputField.cs using Guid(d199490a83bb2b844b9695cbf13b01ef) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '7afe3d20cdccc540b950aca6875d2931') in 0.002850 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/InputField/DesktopInputFieldTests.cs using Guid(e1b0ab339722791498cc804831a17ad3) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'a44307fdef93ad734d2efbdfb2247b39') in 0.003231 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/VertexModifiers/Outline.cs using Guid(e19747de3f5aca642ab2be37e372fb86) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'b2f069f1bbef96b994c7b8463295b4ba') in 0.002648 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/VertexModifiers/PositionAsUV1.cs using Guid(020ee4c1798a3d243a4b8cbfee6cac2d) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '84c5a4e137e2f405fe4be9dc88c10d03') in 0.003562 seconds
+Start importing Packages/com.unity.ugui/Editor/UI/InterceptedEventsPreview.cs using Guid(127023922adddf744b59fa7b0b0c3030) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '850bc654e05cef1221e208b2087cecaf') in 0.003101 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/ScrollBar/ScrollBarClamp.cs using Guid(32a4a0ea998dd6149937d2774781c436) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'bad7e882d07c081051eb6b8b2a62816d') in 0.003496 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/Layout/ContentSizeFitter.cs using Guid(3245ec927659c4140ac4f8d17403cc18) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '4e9b1079e17761e95d6f62e14221dbc2') in 0.003403 seconds
+Start importing Packages/com.unity.ugui/Runtime/EventSystem/Raycasters/BaseRaycaster.cs using Guid(426106349a0ff964fa4e7178c1d3a4f5) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'a840db47fa802d325710520d85eea699') in 0.003649 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/MaskClipping/RectMask2DClipping.cs using Guid(529fde071171dfd4e99d45ca81a3ac7b) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'f25eb3dd98ee9dd790892d5615539df7') in 0.003170 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Util/GraphicTestHelper.cs using Guid(621a76c0c3927aa45aba7d2ad0c8e1c8) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '21fcc3c97e9d744d3da4013d9f479bbd') in 0.003476 seconds
+Start importing Packages/com.unity.ugui/Runtime/EventSystem/ExecuteEvents.cs using Guid(623c79a1e113b4941afdbfc88d19e8fd) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '8c3c296f2c5d45dc3fb187658744ffd4') in 0.003403 seconds
+Start importing Packages/com.unity.ugui/Editor/UI/PropertyDrawers/SpriteStateDrawer.cs using Guid(728d2c19676ea3743aaa087aa28c4a16) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '284fc137a389ff9fef1e72caa05aff01') in 0.003622 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/Misc.cs using Guid(828075bc53f2de84982a943870529b7b) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'ecbc683df8cee1146fcdcab280d76851') in 0.003275 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/Layout/LayoutUtility.cs using Guid(82bf3f737dec0be43a60891958a8da87) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'ce3be4f66f34b8a896708ce7c40b225c') in 0.004001 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/IGraphicEnabledDisabled.cs using Guid(928dc55e2c8c3ee4dad33b6d561cb6ea) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'd5fb0b2743f10070dd90fd9f6dad8d1c') in 0.003240 seconds
+Start importing Assets/Editor/GameUIBuilder.cs using Guid(d243504ed94094847828a2d3bced77cc) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '08a935c30afb897fb4154f1510b53de5') in 0.013992 seconds
+Start importing Assets/Scripts/BacteriaSim.Population.cs using Guid(d224f8f64120dad48838af9646f7b012) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '3a4b4d405ec868a1bbc696d762f54a76') in 0.011626 seconds
+Start importing Assets/Scripts/BacteriaSim.WorldSettings.cs using Guid(d2e83bf1a15fc4a46acbaf2baee7ceda) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'b1f7056457c60ac2ea348a48b243dbe9') in 0.014829 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Canvas/CanvasScalerWithChildTextObjectDoesNotCrash.cs using Guid(13d161b14bb3ab74e8a9634e26fb7a5e) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'd2782bd76a9b832d71d9d8b623966451') in 0.004093 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/RawImage.cs using Guid(1344c3c82d62a2a41a3576d8abb8e3ea) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '810723779170fbfe683f8cbd9b029a75') in 0.003417 seconds
+Start importing Packages/com.unity.ugui/Editor/UI/PropertyDrawers/DropdownOptionListDrawer.cs using Guid(1385bc74f3945c943be16ecbb1381063) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '3245adbe44cc696697ad3d3e31c3f32d') in 0.004097 seconds
+Start importing Packages/com.unity.ugui/Editor/UI/TextEditor.cs using Guid(1336690ece4db2740b4ba38873e00dfb) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'cb2a6cd0c7b897ba849397d87244f27b') in 0.003901 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/EventSystem/InputModuleTests/FakeBaseInput.cs using Guid(138dbec4f8742654fbceb0a19d68b9c5) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'ab9283d358567a6f58dc7c2c89fa9ccf') in 0.004466 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/FontData.cs using Guid(13cd966480ec3354bb318ee1aeccff6f) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '8abd228a4b22fbfaf85e094dbc4ea3f4') in 0.003998 seconds
+Start importing Packages/com.unity.ugui/Runtime/EventSystem/EventInterfaces.cs using Guid(2359c66dee10c454c97f6aea84e3fe22) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '5057c9920e0e4be2b66f0527d119eae8') in 0.004633 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/InputField/InputFieldTests.cs using Guid(3371106faf8d06f47a73979a3c8d82a1) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '6b7a7b156bb537a109f26b8a8f1f4d46') in 0.003295 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/RectMask2D.cs using Guid(3312d7739989d2b4e91e6319e9a96d76) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '497e9b61d943029bfd8c54ad482e20fe') in 0.003760 seconds
+Start importing Packages/com.unity.ugui/Tests/Editor/UI/PropertyDrawers/PropertyDrawerTests.cs using Guid(433d3b96b2a40a5479d3d7d8495882ed) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'fe8f653c1407dca133036bd8b7106497') in 0.003623 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Canvas/RectMask2DWithNestedCanvasCullsUsingCorrectCanvasRect.cs using Guid(735d54f21944f834f931716514c87a84) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'f19f9cbafb641aee1fb91d25b24a2be0') in 0.003278 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/EventSystem/PhysicsRaycasterTests.cs using Guid(833143c443f979e44ae0b8ed899e3b59) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '9022f50e6272603f0d747f3a065a7f27') in 0.003534 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/ColorBlock.cs using Guid(83088ba2132cbc940b7ca0c679a02b0d) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'd6d9c5ce3e3dcfff30535989824cf676') in 0.002953 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Canvas/CheckMeshColorsAndColors32Match.cs using Guid(9390296e78291b543b2f4a9761ef8139) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '00fd9c1f7693fb1aa5cc0153216f6c48') in 0.007082 seconds
+Start importing Assets/Scripts/BuildScript.cs using Guid(c3d4e5f60718293a4b5c6d7e8f901122) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '4a1485e8474551167cb92d5283b8e051') in 0.002654 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Canvas/SiblingOrderChangesLayout.cs using Guid(c32df609537c54c46adf92992a673693) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '9f62d096218dedb9ddd04bc6cd7279e2') in 0.002430 seconds
+Start importing Packages/com.unity.ugui/Editor/UI/ToggleEditor.cs using Guid(d36a7c7a1ed377c4b8008e53032d7dcf) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '879485f6a247b0fb872d9409d26b9d66') in 0.003945 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Toggle/ToggleTests.cs using Guid(14427eecd0bccea468addc3492aaef57) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'ea48d29ad59f2fe63da4fc0ed217fb42') in 0.002766 seconds
+Start importing Packages/com.unity.ugui/Tests/Editor/RectMask2D/RectMask2DCulling.cs using Guid(4402dcee6e9969549bf5b33f11533208) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '712b8f54a8fec4386807e8f1e420c7d9') in 0.003433 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/GraphicRebuildTracker.cs using Guid(445cdcfc747eba94288b97f5869aa2fb) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '03dd077ecc7fbd0ffd889f878b2633b1') in 0.003528 seconds
+Start importing Assets/Scripts/BacteriaSim.World.cs using Guid(a41b21fb0a5862248ac50a7d1c5670aa) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '79330e57c9dd29164078d6af82c122b0') in 0.012839 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/Utility/VertexHelper.cs using Guid(c459424081436584c8cec10767f9ac38) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '794aa8856757563f1614725c7e853cc4') in 0.003543 seconds
+Start importing Packages/com.unity.ugui/Runtime/EventSystem/Raycasters/PhysicsRaycaster.cs using Guid(c49b4cc203aa6414fae5c798d1d0e7d6) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '239612577f6098e8257fb674f2c5d725') in 0.004032 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Canvas/CanvasResizeCorrectlyForRenderTexture.cs using Guid(d4dbe29df1b294c4f8f0a2fb529d19fd) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '97e3dc24e8f265b645a8a4ee47360c29') in 0.003679 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/EventSystem/InputModuleTests.cs using Guid(e4e290d31ab7fb54880746bb8f818e0d) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'ee66cea2a9488324ded6f8eb44206d36') in 0.002930 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/EventSystem/InputModuleTests/PointerClickCallbackCheck.cs using Guid(0573713975c6b8246b7544ed524ef1dc) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '33a0babb2fcd49cdec60aea259a755d3') in 0.003364 seconds
+Start importing Packages/com.unity.ugui/Editor/UI/DropdownEditor.cs using Guid(05f582d4fbc8e0c40afccb76bbbe0935) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '333374a2a5faee0ba9393c7588b39b54') in 0.002857 seconds
+Start importing Packages/com.unity.ugui/Runtime/EventSystem/InputModules/BaseInput.cs using Guid(1511ccae7919cfc46b603b9b337fdc94) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '39502bbedf068a6c31248183c6025742') in 0.003549 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/SpriteState.cs using Guid(25b01819c6e1649428db2a9b274cf364) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '9aa86c0be502a563e3befe0d892c651e') in 0.002918 seconds
+Start importing Packages/com.unity.ugui/Runtime/EventSystem/RaycastResult.cs using Guid(3550d8ec6f29ab34d895ae9a43d560c2) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '6004657ae86ba5710b35a8d27a8f3c6d') in 0.003798 seconds
+Start importing Packages/com.unity.ugui/Tests/Editor/Canvas/CanvasElementsMaintainValidPositionsWhenCameraOrthoSizeIsZero.cs using Guid(35a0d10199de49f4db0128003bfd3bda) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '8ed4a53c371ed744f279c1bf82647a10') in 0.003636 seconds
+Start importing Packages/com.unity.ugui/Editor/UI/ContentSizeFitterEditor.cs using Guid(35d143b352678294ab0f5feb97b67f88) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '04133f9e88ed2f27fc594ae783d1d1af') in 0.003665 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Dropdown/DropdownTests.cs using Guid(358a618bc6bd9354d81cc206fd2ed80e) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'baf8dab625b84e3a5d62eceb26a58950') in 0.002970 seconds
+Start importing Packages/com.unity.ugui/Tests/Editor/Canvas/CanvasWidthAssertionErrorWithRectTransform.cs using Guid(4585b5feb801bdb44b0e5eafdd95a3be) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'cb33411b1d3e513edd37d1c0bf8355af') in 0.005631 seconds
+Start importing Packages/com.unity.ugui/Runtime/EventSystem/EventData/PointerEventData.cs using Guid(75df57ccb1e44c64085399277405e1ca) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'b02904bdc3352d58b322768895f8ba10') in 0.003874 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Canvas/CoroutineWorksIfUIObjectIsAttached.cs using Guid(8573c56c34e616248a3881b2c56280ef) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'f0c448f2fae5bdf35e118ed4ce323e4b') in 0.003300 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/VertexModifiers/IMeshModifier.cs using Guid(85f3c3a3c2623cd4da1661b0479e2ef2) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '22d07939b883489ce34b6d3d22ebf951') in 0.002547 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/Layout/HorizontalOrVerticalLayoutGroup.cs using Guid(a5c214e5846a99242b348c37e49b2f59) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'd67371c21554a156a2dda2b6d6b38218') in 0.003045 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Image/ImageTests.cs using Guid(a598580d0cfc7224ebed8d2b627d9e00) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '8344d985ee065934c501d01bc6c89fff') in 0.002444 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/TextEditor/TextEditorBackspaceDelete.cs using Guid(b5f31b7e60df3e64796fb7ab6f54f489) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'b1d387263fa2c27911c1f8c960bf178c') in 0.002712 seconds
+Start importing Packages/com.unity.ugui/Editor/UI/AspectRatioFitterEditor.cs using Guid(b5f70efd2f7b286498ca6c00adbb4a13) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '8594cd6f1bde394dfee63b792c7225cf') in 0.003075 seconds
+Start importing Packages/com.unity.ugui/Editor/Properties/AssemblyInfo.cs using Guid(d51458b261e0ecc4a98904e53924dc1c) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'f74638aa52a54ce80a9cf8dc44a38b10') in 0.003150 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Util/UIBehaviourExtensions.cs using Guid(d548f82e7e9c0ed49ae5b4a5eecfb2f7) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'ce1b345cad863fc189e323cd1211f220') in 0.003262 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/ScrollRect/ScrollRectClamp.cs using Guid(d56dbb97f857c8040beef6dd1bfc97df) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '2a3f8d060af6ebf603723565ae5d2fd6') in 0.003176 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/InputField/FakeInputModule.cs using Guid(16c6414b77a90ff4098767dce485c495) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '84b103e6643d6d86fa7139db236ee2e9') in 0.004058 seconds
+Start importing Packages/com.unity.ugui/Runtime/EventSystem/RaycasterManager.cs using Guid(26570be2af04195458e6f1ac1f5c48e0) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '437a8dfc977248525878851091da5c52') in 0.003251 seconds
+Start importing Packages/com.unity.ugui/Editor/UI/SpriteDrawUtility.cs using Guid(260b531edc40677429c0198d6961e448) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '3971ad6924f8343bd470acdc794695b0') in 0.003241 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/Layout/ILayoutElement.cs using Guid(368d3a0498e78014da578aa5f45e2797) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'c98ed3d006292d9656f7d3fb22cca15e') in 0.003101 seconds
+Start importing Packages/com.unity.ugui/Runtime/EventSystem/Raycasters/Physics2DRaycaster.cs using Guid(56666c5a40171f54783dd416a44f42bf) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '8e258d4aec7a5b02e7dff75f03366db5') in 0.003440 seconds
+Start importing Assets/Scripts/BalanceConfig.cs using Guid(56172242361d029469c3ff01fffb14b1) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'f4a867e5988ae6da6992c89c177a38c2') in 0.011500 seconds
+Start importing Packages/com.unity.ugui/Editor/UI/ScrollRectEditor.cs using Guid(56ba6cb160ebfc042b48224bd1a35614) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'b27ca50164cfb65e07009fbe1189a2b6') in 0.003260 seconds
+Start importing Packages/com.unity.ugui/Editor/UI/LayoutElementEditor.cs using Guid(7693972390a4ed841a986c0c452c1058) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'ece5d2c550223b38ae1357588521701c') in 0.002624 seconds
+Start importing Packages/com.unity.ugui/Runtime/EventSystem/EventSystem.cs using Guid(76c392e42b5098c458856cdf6ecaaaa1) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '379e918216e23ea0a222219aac28a41e') in 0.003013 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/EventSystem/InputModuleTests/DragCallbackCheck.cs using Guid(76c82729ad712f14bae1a8a279c52ac3) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'd582a9fe906435162445d74d8add3a8a') in 0.002951 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/Layout/AspectRatioFitter.cs using Guid(86710e43de46f6f4bac7c8e50813a599) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '3d339353cfb91f9b37abcd9a89630c5d') in 0.003110 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/Graphic.cs using Guid(a6238e9452bfc704f82ff36791fe1a45) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '3693b61608a83ec4776e2257e25bc2e6') in 0.003215 seconds
+Start importing Packages/com.unity.ugui/Editor/UI/PrefabLayoutRebuilder.cs using Guid(a62706dc421fc9b4fa368a8050a930f7) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '325c414e3055b4a1f013898dccae059e') in 0.002519 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Graphic/MaskTests.cs using Guid(b611b0a598aeada419afa9737807c598) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '8a3fb967941dcdef7e7cd6f53441c6ed') in 0.002710 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/Culling/RectangularVertexClipper.cs using Guid(c606041f02fc7d542b1429806872292b) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '13f2b5ce77c6d15f9d6b93de62c88428') in 0.002759 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/AnimationTriggers.cs using Guid(c67ac6e40bbb6fe47a095b949b609ce0) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '3bfc3ca204f2e51f715cda9d83fe15b6') in 0.003147 seconds
+Start importing Packages/com.unity.ugui/Editor/UI/RawImageEditor.cs using Guid(e6413f4090046814d802ddbff9890878) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'b85c06e8ae2116a4eb0c0fd39acc4bc3') in 0.002881 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/EventSystem/GraphicRaycasterTests.cs using Guid(e6323ebef616fee4486ee155cd56d191) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '41aacc1b3ced46c978d4edcb52350271') in 0.002731 seconds
+Start importing Packages/com.unity.ugui/Editor/EventSystem/EventTriggerEditor.cs using Guid(37b164a494cd92a498526852ecceedef) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'ac7f3ef6e5555c7b33dff560f13f143e') in 0.002215 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/Culling/IClipRegion.cs using Guid(371b6b9c8adc50745ace66a6fdf67481) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '3c416dc81a955c44434263848dd88808') in 0.002402 seconds
+Start importing Packages/com.unity.ugui/Tests/Editor/Slider/SliderRectReferences.cs using Guid(373b4c78c0396334288fa5ff8e7b7350) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'f55519f598c5ae546ccc947d8549c99e') in 0.002343 seconds
+Start importing Packages/com.unity.ugui/Editor/UI/ButtonEditor.cs using Guid(472a6f18dd2f97c41af72271d22db869) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'cfe993c68b6c35f7575357c009c14833') in 0.002953 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/Culling/Clipping.cs using Guid(67e3583b91179094094c6a188b232262) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '2eccbcbc74a5ddcfdb5a5997e2585f56') in 0.003251 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/Slider.cs using Guid(67db9e8f0e2ae9c40bc1e2b64352a6b4) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '99da924a6f7ec68fa8731583a00a0c0e') in 0.003462 seconds
+Start importing Packages/com.unity.ugui/Tests/Editor/UnityEvent/UnityEventInvoke.cs using Guid(977190a4db46de442aed27279d247df4) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '61f50c5686a204977921e8759542d83b') in 0.003017 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Image/TestableImage.cs using Guid(9713795381722eb43b623dffba25d115) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '00c20742ccf9876a29028761c64c417b') in 0.004724 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/MaskableGraphic.cs using Guid(976acc75bfafe594cb01142ba21947be) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'ee0cd6ae79b7d60f7ba03b20e2e532f4') in 0.010508 seconds
+Start importing Packages/com.unity.ugui/Editor/UI/ImageEditor.cs using Guid(b759d61544e231c41bc88530b1d94ee8) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'e9195fdd64521e938fbb7b14f96ab8bb') in 0.003613 seconds
+Start importing Packages/com.unity.ugui/Editor/UI/ScrollbarEditor.cs using Guid(f700f31b2e40d7f4bb69753fdbbbc2b5) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '107d533ef6fffee16e6a76f3358bcb2e') in 0.003974 seconds
+Start importing Assets/Scripts/BacteriaSim.InspectPanel.cs using Guid(088f906b409426c4e9278d3124d2ddf0) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '09241ce1947446965b462604f27bf80a') in 0.012005 seconds
+Start importing Assets/Scripts/SimulationTelemetry.cs using Guid(18603314f26322e41b21ff09ab3f114a) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'cbbc6e4de804f174ad585f81c0ce009a') in 0.011024 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Layout/LayoutGroupScaling.cs using Guid(589533fb2413e3e4fba7df13a6a75bf2) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'f49b086d83540c4d4f7f3845e69ca7de') in 0.002346 seconds
+Start importing Packages/com.unity.ugui/Editor/UI/RectMask2DEditor.cs using Guid(58e7d991249847640b1534192721c5ea) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'b2076a0b28f1a3b12abcbc9fd3991e3b') in 0.003214 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/ScrollRect/ScrollRectStableLayout.cs using Guid(7883cd788d83a71478342eef943e8150) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '57fd93d24a0402e7e5ed4fb86894bac2') in 0.002542 seconds
+Start importing Assets/Scripts/BacteriaSim.Models.cs using Guid(784645112697b4f42b853b96925d6396) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '8bf3f6d7fd610f51216678d7e854bff2') in 0.010782 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/SpecializedCollections/IndexedSet.cs using Guid(a8604e8f13b3be84b8bc0c1507d8f3f6) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'da09ef2d179649a4fe323b2a9e8a8249') in 0.003171 seconds
+Start importing Packages/com.unity.ugui/Editor/UI/PropertyDrawers/ColorBlockDrawer.cs using Guid(b825fd5f27403b84f97726dd9c5a5e6f) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'd5b46d791257b5aaa59ab73e6e865c5b') in 0.002844 seconds
+Start importing Packages/com.unity.ugui/Editor/UI/GraphicEditor.cs using Guid(c890977a36bfdc849872b9337ab89098) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '0b74c165c5f370f331d89c811d2730cb') in 0.003544 seconds
+Start importing Packages/com.unity.ugui/Tests/Editor/CanvasRenderer/ChangingHierarchyOfCanvasRenderer.cs using Guid(c825bad77a42dd341a8f0a5ef9cd5f4c) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'd72a83da9eddf56b22ed8e314124de7d') in 0.003490 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Graphic/GraphicTests.cs using Guid(e88a766c2b8b47841936c136f4afbba9) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '95373b755a32d9004ff938a181e801ae') in 0.002528 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/InputField/TouchInputFieldTests.cs using Guid(e89ff5e7c669f70409de18c9948164d4) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '443de5790ed0055b2e4ab0cf7b834a39') in 0.003019 seconds
+Start importing Packages/com.unity.ugui/Editor/UI/MenuOptions.cs using Guid(f867743975592a743a3581ff042bcc25) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '6948a2d5744e3b3114db04645b92c3d6') in 0.003400 seconds
+Start importing Assets/Scripts/BacteriaSim.UpgradeUI.cs using Guid(093aecee64cc7fd4592664a9290a736f) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '26bebadda85bd3863c7b70f0d0040517') in 0.009991 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/EventSystem/InputModuleTests/MouseUpdate.cs using Guid(19c6f364c1e81cb4f829a057824639ad) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '5f7368c897576d8c96feed025f4ca72a') in 0.002939 seconds
+Start importing Assets/Scripts/BacteriaSim.UIHelpers.cs using Guid(295e8d50f4058b94387d6c8888cb94ef) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '81ecc93562d2405914d031373e62960a') in 0.011151 seconds
+Start importing Packages/com.unity.ugui/Tests/Editor/TestBehaviourBase.cs using Guid(393b15da08c88194dbbcacd6ee15a89c) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '2f7870875bc040ff3b974c12b0357351') in 0.003030 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/FontUpdateTracker.cs using Guid(39ab466162988eb4f83443f911bbf5c8) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '113ce8053778e6ee8b07498e130fc4e3') in 0.003867 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/EventSystem/SelectableTests.cs using Guid(39dcddcb5895328489c92214aa73e3bb) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '74d350d83dc05e32a649549981844542') in 0.003034 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/Layout/VerticalLayoutGroup.cs using Guid(59f8146938fff824cb5fd77236b75775) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '4dcb3deda044ad31b583b9cddd436a3d') in 0.004016 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/GraphicRegistry.cs using Guid(69e3979b7029e8a4da2d96b714ba5c3a) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '5266356ec7a4656625374e10ad81d755') in 0.003744 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/StencilMaterial.cs using Guid(69ae55f76840b2849ba56cfb53a17df0) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '913b1e2a943662fcf61c2372e6a68c45') in 0.003206 seconds
+Start importing Packages/com.unity.ugui/Tests/Editor/Canvas/RootCanvasTests.cs using Guid(798968d841703b54bb9d08b1da6bc52f) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'bb186c9d29752776d9216a7cb59266a5') in 0.002414 seconds
+Start importing Packages/com.unity.ugui/Editor/UI/LayoutPropertiesPreview.cs using Guid(794f3951c48395848920fdb593a2ae38) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'eacf9655bf3b898342116465296b9893') in 0.002482 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/SetPropertyUtility.cs using Guid(b9ba34e0b1884454fbc4257260e22b64) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'ace0959ef76ae94a1badc079f9a87f39') in 0.002824 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Layout/GridLayoutGroupTests.cs using Guid(b9eb962217e00bf4fbc734e109991fca) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '20a468eca4be1b271bae94c4470a0cd7') in 0.002570 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/ScrollRect/ScrollRectTests.cs using Guid(d925cabd9ecd5074aadab0726b96c38f) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '8d96b3b00bfefd8617d445a7080074a7') in 0.002608 seconds
+Start importing Assets/Scripts/BacteriaSim.SelectionUI.cs using Guid(d98a7f8a40ce19844bd7109f5533a0dd) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '8ed3253389c6a67bda36fd8a9d7a3c95') in 0.010581 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/LayoutGroup/LayoutGroupArrangement.cs using Guid(e9a32780b69dcdb438da3e3f43202f54) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '93f6da84e2b76a3507cb9c756d408cd6') in 0.003732 seconds
+Start importing Packages/com.unity.ugui/Editor/UI/SelectableEditor.cs using Guid(e9253e696cd45794d9aec6d4de366b6e) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'f1751620508edf78ce39f65197ae7e79') in 0.002800 seconds
+Start importing Packages/com.unity.ugui/Editor/EventSystem/PhysicsRaycasterEditor.cs using Guid(e976a5e755c7016418f66e15223c1b90) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '68d39307cbb820e4cf0fa15d327cddf9') in 0.003056 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/ScrollRect/ScrollRectScale.cs using Guid(e9cac674d67385249b2805670e618c24) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '5e8e699632db47d956393c2f64e4530b') in 0.002995 seconds
+Start importing Packages/com.unity.ugui/Runtime/EventSystem/UIBehaviour.cs using Guid(0aaa057ce5566e940b18a0ccd0344693) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '0776c19390cb8ad1573102823992e804') in 0.003165 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Image/ImageFilledGenerateWork.cs using Guid(1a70a790a43cd0d4a96f75746841f764) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '2550145a4dbc8d643d873bcae16ed03a') in 0.003371 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/ScrollRect.cs using Guid(1aa08ab6e0800fa44ae55d278d1423e3) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '6d7ce8e025a33e4827b486b97ab2e818') in 0.003267 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Canvas/BridgeScriptForRetainingObjects.cs using Guid(1a26e19d51cbfac42a02631ad1f9e39e) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '92851c4bbcdd1b5c1e761a7c6317c7db') in 0.003301 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/Scrollbar.cs using Guid(2a4db7a114972834c8e4117be1d82ba3) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '70e28e3050c6af38ecdfc7c8aed132f2') in 0.003150 seconds
+Start importing Packages/com.unity.ugui/Tests/Editor/EventSystem/InterceptedEventsPreviewTests.cs using Guid(2aff4fada0516c64a8537a20bfe1b699) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'ac9860ea4886acd9d9415b578cfd4108') in 0.003732 seconds
+Start importing Packages/com.unity.ugui/Tests/Editor/EventSystem/EventTriggerRemoveDuringExecution.cs using Guid(4adb1f65bbae8004a88d8f5bc3523298) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '72f4947df8dccadf0b59f8eb7373730b') in 0.003492 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Layout/HorizonalLayoutGroupTests.cs using Guid(5af3322745e78aa488fca5a2090f8755) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'db5fa932d20bca10221da05740c04940') in 0.003569 seconds
+Start importing Packages/com.unity.ugui/Tests/Editor/InputField/ContentValidation.cs using Guid(5a2e98b03511c6f43bc645238cd40857) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'ebd915bf31d84efa475345ebcf62cc70') in 0.002873 seconds
+Start importing Packages/com.unity.ugui/Editor/UI/GridLayoutGroupEditor.cs using Guid(6a981cd1456bec84b86e1c66773f57f5) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '1d40cc611743e9c198e05a07e6f42b22') in 0.003397 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/Selectable.cs using Guid(7a98125502f715b4b83cfb77b434e436) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '9b1160db41df82b5439d7cbb2f71c199') in 0.003123 seconds
+Start importing Packages/com.unity.ugui/Runtime/EventSystem/UIElements/PanelRaycaster.cs using Guid(7a79c4e23d4d4b64bfa5fa9e6671a460) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'd98cc5eaf2731d3d184b638f2a051491') in 0.002928 seconds
+Start importing Packages/com.unity.ugui/Runtime/EventSystem/UIElements/PanelEventHandler.cs using Guid(8a410b213209442fb15a69799f0240a5) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '383703bb3fe38c621ebdc6dc1a0ef6e4') in 0.002809 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/Layout/GridLayoutGroup.cs using Guid(8a8695521f0d02e499659fee002a26c2) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'd9057d2a83a077cc965f34aac9f3cad7') in 0.002897 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Layout/VerticalLayoutGroupTests.cs using Guid(8a4b6301a5afaec4cb87d21383ceb0b3) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '54d8b1e6ec8f9e8e4f88ccd78aba49bf') in 0.002932 seconds
+Start importing Assets/Scripts/SimulationRandom.cs using Guid(ca56de628b125a04780c68ddc810297a) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '8d929d8fbce3c79b1ab2c4c612acfcd1') in 0.009617 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Util/PrivateFieldSetter.cs using Guid(ea944378afa086f438b3352ad7b0e835) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'f4e8948a138302fc4eddc259da59873d') in 0.002242 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Util/ExceptionUtils.cs using Guid(0b2706df6fdff50448f84a3f6629b40f) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '2b9bb64b7bf46a8363f81b04b1e3c129') in 0.002308 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Canvas/RectMask2DReparentedToDifferentCanvas.cs using Guid(2ba506934dc2ce14591a37f3b00dca92) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '9ee50d1532cab30de053bf4350a4dc53') in 0.002150 seconds
+Start importing Packages/com.unity.ugui/Editor/UI/CanvasScalerEditor.cs using Guid(3bce033ee26244e419b3bb3bba95a37d) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '83dd977aad8bf43df023c23f2b0ad7cf') in 0.002261 seconds
+Start importing Packages/com.unity.ugui/Tests/Editor/InputField/CharacterLimitValidation.cs using Guid(4b8be68229770db4ea3c78ab0d854325) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '79361f426bd232a1241d2588be2fbc13') in 0.002468 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Animation/CoroutineTween.cs using Guid(7be84a49bb2cd7e4a9ed097ba22794d0) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'b0d8c4fca8f323066750e7a4945deb48') in 0.002949 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/MaskUtilities.cs using Guid(7bd96d76711152648a736c4d28d865f2) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'ee6e1207fde14a5c690978bc1faaadfd') in 0.002998 seconds
+Start importing Packages/com.unity.ugui/Editor/UI/HorizontalOrVerticalLayoutGroupEditor.cs using Guid(cb319974ad8ebd44aa1e1fbb02640b5b) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '4a0de16b7fbf41d31d312d2f96698893') in 0.002566 seconds
+Start importing Packages/com.unity.ugui/Runtime/EventSystem/InputModules/PointerInputModule.cs using Guid(cbab8835092323a4389f2dc7d8f6c781) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'e4a285fe4f4fb467a5f05d1aa2cf69aa') in 0.002462 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/Layout/LayoutGroup.cs using Guid(cb7c939a806f03341b682c180dc13f08) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '7d52df77e6e57ea8dea7b63442d42cc7') in 0.002881 seconds
+Start importing Assets/Scripts/SpeciesConfig.cs using Guid(cb5daf4633bbb4a449e873206ae68f32) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'dcb2c155ca8e53c4ee2a8610159fb071') in 0.010822 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Canvas/CreateSceneUtility.cs using Guid(db339ef553721e94999125c0b9f909dc) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'b9993098652da7e46a5b5085f28e2653') in 0.002819 seconds
+Start importing Packages/com.unity.ugui/Runtime/EventSystem/EventHandle.cs using Guid(db7dd43fe1278a9459cd6036f096b91d) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '4bb72cca7397eb752d1979d5da9d7e3f') in 0.002289 seconds
+Start importing Assets/Scripts/UpgradeDefinition.cs using Guid(eb20d77a57ea0a74a8f6356a66340ffc) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'b0f44a02989bee4df34ed1ad22579a65') in 0.008834 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/EventSystem/InputModuleTests/PointerEnterCallbackCheck.cs using Guid(eb4fb871430ff484e9ee3850946c504d) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '76ad8003ed3ea19c559036ebcc486609') in 0.002263 seconds
+Start importing Assets/Scripts/BacteriaSim.EconomyUI.cs using Guid(fb4369f92e33a654a8ac5a27a815b350) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'ef0d2ffcadcb62764e0c94fbdcdeff45') in 0.009070 seconds
+Start importing Packages/com.unity.ugui/Tests/Editor/RectMask2D/RectTransformPosition.cs using Guid(fb660d86885d89a499a31c6ab6f26269) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '8a7b75242f231d7a60cda273049e1438') in 0.002201 seconds
+Start importing Packages/com.unity.ugui/Editor/UI/PropertyDrawers/NavigationDrawer.cs using Guid(fb27f3049fe06c246803a4a4c5b7fda3) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '6531edfe1506edbaf996ad2f608b3d98') in 0.002412 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/EventSystem/RaycastSortingTests.cs using Guid(0ca2545d76d1fb34fa45a9f1e432d259) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '2884bbf36e47f13d9490213dcc2a0a1f') in 0.002460 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/Layout/CanvasScaler.cs using Guid(0cd44c1031e13a943bb63640046fad76) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '8f04981e71e8731b76704ae9194bc1c9') in 0.003352 seconds
+Start importing Packages/com.unity.ugui/Tests/Editor/Canvas/UISystemProfilerAddMarkerWithNullObjectDoesNotCrash.cs using Guid(0ca81982e37e893498abf804c12a22c7) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'cae7ac5589f5f9a4a6bde2ece0ac20e7') in 0.002456 seconds
+Start importing Assets/Scripts/BacteriaSim.Teams.cs using Guid(4c3142884c1a8904c877d2cddec1d3e9) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '775f1e86865bff581c046b34547be7bc') in 0.012907 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Graphic/ToggleTestImageHook.cs using Guid(5c004b1354944164fb076276c289afc1) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'b964c1d3ea931e24a7bae7bc7ff2b574') in 0.002532 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Canvas/NoActiveCameraInSceneDoesNotCrashEditor.cs using Guid(9c21cfda3336137438c3001d40564be0) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '2e7616fda1fd084a58f74f5cce3d31c0') in 0.002558 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Graphic/NavigationTests.cs using Guid(aca0de4e74f6cdf41a449805f345a4f5) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'e6c37a693fee136b570f37012a71ece7') in 0.002593 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Graphic/RawImageTest.cs using Guid(acfa3573efc38c844be021fdaa8cf8a6) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '13f4ed4bfafab6ea2cda156c3f49c394') in 0.003184 seconds
+Start importing Packages/com.unity.ugui/Editor/UI/SliderEditor.cs using Guid(bc98484caab3b6d4facbcff38be93380) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '103b23a11b9336401d73adefc50e95d1') in 0.002864 seconds
+Start importing Packages/com.unity.ugui/Editor/UI/SelfControllerEditor.cs using Guid(dcf00682bef4d264d84a5c92c8f5a40f) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '1cc451ec43a5f4abbc06124fa06be878') in 0.002645 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/GraphicRaycaster.cs using Guid(dc42784cf147c0c48a680349fa168899) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'b2219616b00b8df71e226ae9edafc2cf') in 0.002942 seconds
+Start importing Packages/com.unity.ugui/Tests/Editor/CanvasRenderer/ParentCanvasIsSane.cs using Guid(dcb49b07db5e5f64e876b498105314f1) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '8f985ccebf9d2399e727b758837734e3') in 0.003126 seconds
+Start importing Assets/Scripts/SettingRowMeta.cs using Guid(ece2aba35980bcb45a2753025d8a8d2c) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '4533576509210ca7962e118882e7b066') in 0.010418 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Canvas/CanvasSizeCorrectInAwakeAndStart.cs using Guid(ec35c13a8280a8d4e817bc4afd8a95de) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '46567f0583b4bff4490f902c0ec3834d') in 0.002546 seconds
+Start importing Packages/com.unity.ugui/Tests/Editor/WrapperWindowFixture.cs using Guid(fc31799bd6dc1f74a8adfee1acd05a9b) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '847252d5e25035568adb7b8d007d8519') in 0.002326 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Slider/SliderTests.cs using Guid(fc34cd6ea308f3940a729e1a44cd0e82) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '4523a28cbd3386719d13e886f88180b4') in 0.002510 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Canvas/NestedCanvas.cs using Guid(fc8d686a4c18b8d49bb1db4150de0459) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'a073e31f4c7c33e50f2fe589f108bd21') in 0.003007 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/Utility/ReflectionMethodsCache.cs using Guid(fcae021c30eccf74790a4e816ba97c19) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'b169e13414673ef488ad00195d51e272') in 0.002805 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/TextEditor/TextEditorTests.cs using Guid(0dc62a5955cf04ec298a2c3ca4b2edf2) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '676717a1f654eddfc852b273fa56c787') in 0.002638 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/Dropdown.cs using Guid(0d0b652f32a2cc243917e4028fa0f046) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'ed80efb94ec8c7e579c6f97a5c2cb0d7') in 0.002743 seconds
+Start importing Packages/com.unity.ugui/Runtime/EventSystem/InputModules/TouchInputModule.cs using Guid(2d49b7c1bcd2e07499844da127be038d) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '2bd0262870387ed4cc2652b7b123a8a8') in 0.003622 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/EventSystem/GraphicRaycasterWorldSpaceCanvasTests.cs using Guid(3d42c4854f9093e409cd90c00ef26de0) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '9ca42dadfd7a1c60f1c56d269c7a9c28') in 0.002504 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Util/ConcreteGraphic.cs using Guid(4d31e19fd539ac54c8d9151da43683e9) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '26364d5794fa5f6933d31de109fc47c9') in 0.003053 seconds
+Start importing Packages/com.unity.ugui/Runtime/EventSystem/MoveDirection.cs using Guid(4d2250412b81fe34abf39f246e274479) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '64eacbaa05896f1ec09634254b81e2da') in 0.003084 seconds
+Start importing Assets/Scripts/BacteriaSim.Species.cs using Guid(4d1bfb9e27b58444fa0d2d56be977e71) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '16e42ef07cbeee3c37b0b690fd5c3485') in 0.011762 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Util/ImageHook.cs using Guid(5da88f348abcbd94585671a69c672781) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '7c3c182fd9b1cf3d86faa68134d903c6') in 0.003197 seconds
+Start importing Packages/com.unity.ugui/Runtime/Properties/AssemblyInfo.cs using Guid(7d7bd4bcc815cfb44b9990c29dabdb9f) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '43d41f69353ccd7820fbb49956b6298a') in 0.002507 seconds
+Start importing Packages/com.unity.ugui/Runtime/EventSystem/InputModules/BaseInputModule.cs using Guid(1ea10891dd782154ca0fb67bce9e6f72) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'd6f787afe5d11add06cadfdc90fae242') in 0.003885 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Button/ButtonTests.cs using Guid(1ef2923b9c5521948a04299da53ae750) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '234b2b3a23ef311ee1745ebae9677e14') in 0.002849 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/Button.cs using Guid(4e29b1a8efbd4b44bb3f3716e73f07ff) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'b2a43fe96c188306b578669fb43378b9') in 0.003209 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/MultipleDisplayUtilities.cs using Guid(5ebeb75bd91642048bb3f6c1939fde66) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '31e276d697353169d020485e887e0bbb') in 0.003885 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Canvas/NestedCanvasMaintainsCorrectSize.cs using Guid(be07f70ee67e6d74e851a9333719bbb6) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '24171ac4ba51d305cfe2678e2a664896') in 0.003726 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Layout/AspectRatioFitterTests.cs using Guid(be1b04bc4d8a415469493848e6501020) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'fee0c379905d1e524919fe5432abb55d') in 0.003270 seconds
+Start importing Packages/com.unity.ugui/Tests/Editor/Canvas/AssertionFailureOnOutputVertexCount.cs using Guid(bede4033d9f359b41878c4cda6a910b3) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'b339c71677927455c8a6173846254e78') in 0.003792 seconds
+Start importing Assets/Scripts/BacteriaSim.FloatingText.cs using Guid(ced4924669c30de43acffb328f6a696c) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '732144523e7dcd089bb13e6c964d364b') in 0.011326 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/IMask.cs using Guid(ceb629fc661813d40986b4abbefe72c6) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'fb22cae3985473a56c9f4160ce1ef932') in 0.002951 seconds
+Start importing Assets/Scripts/BacteriaSim.Food.cs using Guid(ee7bce0bf6f11b64bb3f3a5a1be9cfde) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '097f889810f0f23bfc734672a3ac33a3') in 0.010615 seconds
+Start importing Packages/com.unity.ugui/Editor/UI/PropertyDrawers/FontDataDrawer.cs using Guid(fea12beeeb5a7a448b5e60f50e40975d) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '36f698c7ff56d464196ea6edfb1ef752') in 0.003597 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/Image.cs using Guid(fe87c0e1cc204ed48ad3b37840f39efc) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '8efe4a7ceea42371d6357ed873aa1097') in 0.003182 seconds
+Start importing Assets/Scripts/UpgradeCardView.cs using Guid(1fa15af450998e545b63b7ef1a4549de) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'e6cbab3151fc8955458c3374d23f0ef1') in 0.009376 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/ToggleGroup.cs using Guid(2fafe2cfe61f6974895a912c3755e8f1) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '14a0cda88318387e9c4dd3ce5b4ce82f') in 0.002632 seconds
+Start importing Packages/com.unity.ugui/Runtime/EventSystem/EventTriggerType.cs using Guid(3fa274f26b1574c40b949e114327022e) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'ce5001d600c4ac53ac68ea960213d16a') in 0.003544 seconds
+Start importing Packages/com.unity.ugui/Runtime/EventSystem/InputModules/StandaloneInputModule.cs using Guid(4f231c4fb786f3946a6b90b886c48677) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'c95f919feeac3d790dfcc1c2421f8006') in 0.002583 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Button/TestButton.cs using Guid(4f5ed95515938d14189b094f8654d0bd) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '23d1f87dec72e0eb629e89d649f8a915') in 0.002506 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/Text.cs using Guid(5f7201a12d95ffc409449d95f23cf332) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'd98f5ec37a322c6f33e4bdd7dd3b4864') in 0.003334 seconds
+Start importing Assets/Scripts/BacteriaSim.Camera.cs using Guid(5ff8387e5480cac459d89d570e476552) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '4316e70a231d7d77a897498bbe26842d') in 0.011535 seconds
+Start importing Packages/com.unity.ugui/Editor/EventSystem/EventSystemEditor.cs using Guid(6f72aa6eab9392548b9e9d92eb6b2ef8) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'd51e63cb6872892596ff03d4f6d8589d') in 0.003304 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/EventSystem/Physics2DRaycasterTests.cs using Guid(6fb761a492f57d84586a8264df7b3cc0) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'c868fc225fb032cab5964886a100853c') in 0.003087 seconds
+Start importing Assets/Scripts/BacteriaSim.Combat.cs using Guid(7fa9574c168b76045b5c106c1c09707c) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'c6d46cbc27433c061b5fe06e48ae4bf5') in 0.009630 seconds
+Start importing Assets/Scripts/BacteriaSim.cs using Guid(8f3a1c2d4e5b6a7c8d9e0f1a2b3c4d5e) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'bcf7e71d67dca401f891aabf01235576') in 0.002433 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/Culling/ClipperRegistry.cs using Guid(9f1026265f8e3d54fb6e9f082c43debf) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'fd94420c8ce3a858520431a3ba2f0950') in 0.002429 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/EventSystem/InputModuleTests/PointerExitCallbackCheck.cs using Guid(af94bd3a805f27e42ab86647265be74e) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'a4e41499eea46c8c045ae383bf27946a') in 0.002364 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/DefaultControls.cs using Guid(bf87e20fb5440ec498f441167b5291f8) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'a8b50e5a5c497ea849fbdbdee339dd78') in 0.003004 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/CanvasUpdateRegistry.cs using Guid(bfb788a43e03363419155b8af77da971) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'ec6a6e24927c146a9eddd16c509c29a0') in 0.002986 seconds
+Start importing Packages/com.unity.ugui/Runtime/UI/Core/VertexModifiers/Shadow.cs using Guid(cfabb0440166ab443bba8876756fdfa9) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'a95b4ca3f5df89b9a5816f6f7859ef43') in 0.003614 seconds
+Start importing Packages/com.unity.ugui/Tests/Runtime/Canvas/CanvasSizeCorrectInAwakeAndStartScript.cs using Guid(df1ba932d4ce4534e97a0f10c85cd3c9) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '19c5ebd766f28e56497ca3d5192c9ae3') in 0.003213 seconds
+Start importing Packages/com.unity.modules.ui/package.ModuleCompilationTrigger using Guid(51fa60bb2bd1e5bc74e8cc95a7bfd5b7) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'de6b732927334cdcd0a160fab7e0c0ba') in 0.036438 seconds
+Start importing Packages/com.unity.modules.unityanalytics/package.ModuleCompilationTrigger using Guid(71136fc5cf34f2cc10be0e33c0b08019) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '28443bd98fee583c3e370ae0d1280f29') in 0.000830 seconds
+Start importing Packages/com.unity.modules.tilemap/package.ModuleCompilationTrigger using Guid(a1c42005fe7c5d78585a77ce396a5eea) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'f4e7f56b0807ad41ede44dd4ddbc8ad1') in 0.000685 seconds
+Start importing Packages/com.unity.modules.assetbundle/package.ModuleCompilationTrigger using Guid(222fc39b0c85d800342910da2cd64781) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '65d89c73641bdd1854f79cbc51606c2c') in 0.000810 seconds
+Start importing Packages/com.unity.modules.unitywebrequest/package.ModuleCompilationTrigger using Guid(d2ec2d1228c8e67cdd913cb5609176a2) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '172c58f0c21bf4c946e0b186250e1d67') in 0.000983 seconds
+Start importing Packages/com.unity.modules.imageconversion/package.ModuleCompilationTrigger using Guid(830a36a23cf3ab1e61fa47940a6dc35e) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '45ef1d7240373ebfdfbde026e09b19ed') in 0.000865 seconds
+Start importing Packages/com.unity.modules.unitywebrequesttexture/package.ModuleCompilationTrigger using Guid(a31a332ce3485f00f7df8d987302a29c) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '174de67cc8335cb19301e6f51a0bbf07') in 0.000754 seconds
+Start importing Packages/com.unity.modules.audio/package.ModuleCompilationTrigger using Guid(042dc296246916648e55a43d0eeb2036) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'be05e67044c0e17bd077fbc81e6daf4f') in 0.000646 seconds
+Start importing Packages/com.unity.modules.unitywebrequestaudio/package.ModuleCompilationTrigger using Guid(553737203d61a8109f9544a97201e1aa) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '05b4da5c39031d20f996abbba25f2a42') in 0.000653 seconds
+Start importing Packages/com.unity.modules.unitywebrequestassetbundle/package.ModuleCompilationTrigger using Guid(7610600f5c83e01041a6fe849d39279f) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '89ae8295d436626749dccea3f1263729') in 0.000638 seconds
+Start importing Packages/com.unity.modules.jsonserialize/package.ModuleCompilationTrigger using Guid(e6a135e3ea9cb46795d1b0e05ac3e1e5) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '9ea15046aca71692d8a4dc5833bcdd5f') in 0.000649 seconds
+Start importing Packages/com.unity.modules.video/package.ModuleCompilationTrigger using Guid(f62135e79edb837b2d2ee3c524da864c) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '2497985b60510e90cafddde8e4d3d1be') in 0.001040 seconds
+Start importing Packages/com.unity.modules.particlesystem/package.ModuleCompilationTrigger using Guid(17f093324b67f5bd57e55b546736750e) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '6619675033c5b443ad1cd0a8019f6947') in 0.000966 seconds
+Start importing Packages/com.unity.modules.wind/package.ModuleCompilationTrigger using Guid(2adec19fac7df68adf1fd6eb83197bb1) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'f7c6d67054f5a72eaab3cc47de295ed5') in 0.000700 seconds
+Start importing Packages/com.unity.modules.uielements/package.ModuleCompilationTrigger using Guid(8a752aaaadd2410dd9a84e01c1bace9f) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'f47c08d8297413b7bb65b64358c8d75a') in 0.000664 seconds
+Start importing Packages/com.unity.modules.animation/package.ModuleCompilationTrigger using Guid(db8e609a39b9b231fccc54e5fa4cbd1b) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'c19e35bc818eacdec0d71fc29b6f419c') in 0.000647 seconds
+Start importing Packages/com.unity.modules.physics/package.ModuleCompilationTrigger using Guid(5c1ee4056d0ac7ad3c5a16597fcaa38a) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'e7d8d6b430389f69a13032c5a4e700b5') in 0.000701 seconds
+Start importing Packages/com.unity.modules.screencapture/package.ModuleCompilationTrigger using Guid(cd561f5f687aed43bf280c27a84f79e3) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'f0d56b5144b4707feba9a1b583a5d9ab') in 0.000671 seconds
+Start importing Packages/com.unity.modules.unitywebrequestwww/package.ModuleCompilationTrigger using Guid(ae87256f29d9c8b50490f4caf75b2c41) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '2bea182a0d15c36db9a34766a6e92ef6') in 0.000763 seconds
+Start importing Packages/com.unity.modules.imgui/package.ModuleCompilationTrigger using Guid(be13c398521e3c1ad21fb9da30ab2ab6) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'fb0254cf6fb92f161fb370419b870ba2') in 0.001033 seconds
+Start importing Packages/com.unity.modules.physics2d/package.ModuleCompilationTrigger using Guid(fe6a6957b37b61417b457a1e0541791d) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '6dd9dd594baf916b36a412720c0b0e0f') in 0.000989 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Native extension for WindowsStandalone target not found
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.467 seconds
+Domain Reload Profiling: 1637ms
+	BeginReloadAssembly (222ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (7ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (28ms)
+	RebuildCommonClasses (53ms)
+	RebuildNativeTypeToScriptingClass (15ms)
+	initialDomainReloadingComplete (38ms)
+	LoadAllAssembliesAndSetupDomain (841ms)
+		LoadAssemblies (950ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (19ms)
+			TypeCache.Refresh (13ms)
+				TypeCache.ScanAssembly (8ms)
+			ScanForSourceGeneratedMonoScriptInfo (3ms)
+			ResolveRequiredComponents (3ms)
+	FinalizeReload (468ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (311ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (9ms)
+			SetLoadedEditorAssemblies (9ms)
+			RefreshPlugins (0ms)
+			BeforeProcessingInitializeOnLoad (52ms)
+			ProcessInitializeOnLoadAttributes (206ms)
+			ProcessInitializeOnLoadMethodAttributes (21ms)
+			AfterProcessingInitializeOnLoad (14ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (8ms)
+Start importing Library/BuildPlayer.prefs using Guid(00000000000000005000000000000000) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '1d2399cfa7f39703e94ecc115c6bf35d') in 0.033402 seconds
+Start importing Assets/Scenes/MainScene.unity using Guid(d4e5f60718293a4b5c6d7e8f90112233) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '7a10c637429fd07a0c9942255f4d3bcb') in 0.001030 seconds
+Start importing Assets/UniversalRenderer.asset using Guid(525b4e209f96d724291728687a502048) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '8cb0f57b513d7185027b108da36f97fe') in 0.003497 seconds
+Start importing Assets/Rendering/GameUniversalRenderPipeline.asset using Guid(232898dcce04dd346a36baedc0c976a5) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'c1325221e18b8badcbc010e5dcf08488') in 0.002235 seconds
+Start importing Assets/UniversalRenderPipelineGlobalSettings.asset using Guid(d386c6420ccd7a741a873aee900ab6c1) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '1526779f39a583f5e3446be5a34ed7cc') in 0.007584 seconds
+Start importing Assets/Resources/Simulation/Species/Species_Spirochete.asset using Guid(89f0266a14733f748b1bd8fcedc75510) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'a57cb10ddaa1a7b6c869c6f6aba57232') in 0.003294 seconds
+Start importing Assets/Resources/Simulation/Species/Species_Coccus.asset using Guid(f98f18d6490bf8f498d5f346354ee5b2) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '95f763931518a7656dcd6f9c22a43a3c') in 0.002360 seconds
+Start importing Assets/Resources/Simulation/Species/Species_Bacillus.asset using Guid(fa7ba59f5e0e62043bb7aa87020ad37e) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '924e1f511334b71b4f719f498bd57f2e') in 0.003187 seconds
+Start importing Assets/DefaultVolumeProfile.asset using Guid(ab7f34de4df1e6f4c85479381ff5dfb4) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '88f7bdcd771f5e8926733e6e53881ad9') in 0.004707 seconds
+Start importing Assets/Resources/Simulation/BalanceConfig.asset using Guid(be2c5c8829e14694b988a221bea454bb) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '013cd6d39626b186a26992cb6e23b248') in 0.002738 seconds
+Start importing Assets/Resources/BillingMode.json using Guid(2064205588abcbd4c8099a51e241a383) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '69ee9704f9b798842387ead66eaa752f') in 0.002832 seconds
+Start importing Packages/com.unity.modules.jsonserialize/package.json using Guid(40bf3cec17fa0b49fe04443c8332d638) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '4cb97851f8d62df1e6ab2bcc1131bca8') in 0.003406 seconds
+Start importing Packages/com.unity.modules.screencapture/package.json using Guid(80beef77cb19e713c7c2d481b65ed485) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '915f33aea75ed0267003258428b87835') in 0.002536 seconds
+Start importing Packages/com.unity.modules.unitywebrequesttexture/package.json using Guid(d0e3ad91972c66f5238f5b9b7d5ae58a) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '5d4619d3dd70f55471b323f0759874dd') in 0.003543 seconds
+Start importing Packages/com.unity.ugui/README.md using Guid(e0ae6629cc70b514889df37fccb76832) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '127835ff37b26214b63af60619ac1f3f') in 0.003048 seconds
+Start importing Packages/com.unity.ugui/package.json using Guid(319b8889f363f5947acf209c17a94149) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'ece755b782d99bdc6631594476f6dd26') in 0.003380 seconds
+Start importing Packages/com.unity.modules.assetbundle/package.json using Guid(e1ef8466c8fd01a549f10baa4d51fa17) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '00baa3a46b502d8597c4828f0be746a9') in 0.002907 seconds
+Start importing Packages/com.unity.modules.imgui/package.json using Guid(42fe78c8fe682715a2cb531422e6ccb3) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '1c377cbac26d3be830176e541d4b45a8') in 0.003432 seconds
+Start importing Packages/com.unity.modules.tilemap/package.json using Guid(92a378669877c05c6071d0fed687bb95) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '42d795d4a2ae8918ee02dd8cb8eac696') in 0.003174 seconds
+Start importing Packages/com.unity.modules.unitywebrequestassetbundle/package.json using Guid(05f7f519769978b79b31d063a7fc6fa1) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'b98dd68fc8a61b1075d1d0e4d4f5ffca') in 0.003736 seconds
+Start importing Packages/com.unity.modules.imageconversion/package.json using Guid(953fab16d15d5885b3600fcd6388b2ad) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '7514fcff0f4cc89d60d1e08fdccdccf3') in 0.003022 seconds
+Start importing Packages/com.unity.modules.unityanalytics/package.json using Guid(26a4f29db434fd79025c91f6126382cc) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '4d6d3308a159db1f5d0550f9c3f17209') in 0.003376 seconds
+Start importing Packages/com.unity.modules.video/package.json using Guid(96d14b71b907bb52333b2886e665aba6) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '026bf71bfee7874d1cf9d8a35dc90f7f') in 0.003055 seconds
+Start importing Packages/com.unity.modules.particlesystem/package.json using Guid(87d720faa37005c08600090e04d8c739) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'e15a5ed90a5c0ee40a32ed4cae931ed8') in 0.003697 seconds
+Start importing Packages/com.unity.modules.physics2d/package.json using Guid(f7a8357347c80dc69c08d0b1a05e2122) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '2164253e6a9179f48e8eeeea5d2e8da0') in 0.003353 seconds
+Start importing Packages/com.unity.modules.wind/package.json using Guid(b83f06ac0c0696e9563230865ca72b81) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'bf90026cde92160287efdfe762ce5d06') in 0.003691 seconds
+Start importing Packages/com.unity.ugui/CHANGELOG.md using Guid(c851bee4305bddf438cc6ffc515991ce) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '0f52373eb7599a8ef53a47d53b3535ea') in 0.003308 seconds
+Start importing Packages/com.unity.modules.audio/package.json using Guid(e9df95f53f1c1d0c9199e235d6c42b50) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'bf7dd32a0adfdff02bb6e261fe2c65c6') in 0.003544 seconds
+Start importing Packages/com.unity.modules.physics/package.json using Guid(1a4266815e998967becf686f9c71f0a6) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '10a6264653d721e914ee67249cced61b') in 0.003505 seconds
+Start importing Packages/com.unity.modules.unitywebrequestwww/package.json using Guid(fa27413e9edb06a6058d6c894eca0338) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '507d0d7ec498ddc1685b3405f8ea52ab') in 0.003021 seconds
+Start importing Packages/com.unity.modules.unitywebrequestaudio/package.json using Guid(4b518b37798c97b0f860962cbf615533) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'd88540080fa16a30d0fd1cfbdbdf0305') in 0.003446 seconds
+Start importing Packages/com.unity.ugui/LICENSE.md using Guid(4d3d51749e989f747b2674e0b4d9b3d7) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '63c79248660561cac2f972f941c99088') in 0.002967 seconds
+Start importing Packages/com.unity.modules.animation/package.json using Guid(7ef8348b8ea834d7e1bc214b07f7fb87) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '039fdd10622960b57a5d589ea8ea1237') in 0.002978 seconds
+Start importing Packages/com.unity.modules.unitywebrequest/package.json using Guid(3fdd83b151eb8d25c5e2f82fc39dcb04) Importer(-1,00000000000000000000000000000000)  -> (artifact id: '1ea4a375232436d7c1c0861fcc1612cf') in 0.002915 seconds
+Start importing Packages/com.unity.modules.uielements/package.json using Guid(4f0f9b9f3ed97ad2b9ba8f1a8e4666c2) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'c4ab688705731c1f6061586accb3c3e4') in 0.003301 seconds
+Start importing Packages/com.unity.modules.ui/package.json using Guid(bfd567a3d1631a761bca9e99fa53d86d) Importer(-1,00000000000000000000000000000000)  -> (artifact id: 'caa1052cac6599612dc942fe5a1c934c') in 0.003159 seconds
+Failed to load 'C:/Users/drowe/OneDrive/Рабочий стол/Game/Library/SplashScreenCache/a1/a1643d33572457fa402d089ba470c058'. File may be corrupted or was serialized with a newer version of Unity.
+Loading style catalogs (6)
+	StyleSheets/Extensions/base/common.uss
+	UIPackageResources/StyleSheets/Default/Variables/Public/common.uss
+	StyleSheets/Northstar/common.uss
+	StyleSheets/Extensions/fonts/system font.uss
+	StyleSheets/Extensions/base/light.uss
+	UIPackageResources/StyleSheets/Default/Northstar/Palette/light.uss
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=f98da4ff96527104e93c0a0d83ab89d2): Total: 6.090 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	Summary:
+		Imports: total=406 (actual=406, local cache=0, cache server=0)
+		Asset DB Process Time: managed=32 ms, native=3073 ms
+		Asset DB Callback time: managed=292 ms, native=13 ms
+		Scripting: domain reloads=1, domain reload time=1673 ms, compile time=986 ms, other=17 ms
+		Project Asset Count: scripts=370, non-scripts=36
+		Asset File Changes: new=0, changed=1, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokeBeforeRefreshCallbacks: 0.622ms
+	ApplyChangesToAssetFolders: 0.064ms
+	Scan: 16.635ms
+	OnSourceAssetsModified: 3.589ms
+	GetAllGuidsForCategorization: 0.099ms
+	CategorizeAssets: 4.573ms
+	ImportOutOfDateAssets: 3480.409ms (-517.561ms without children)
+		ImportManagerImport: 3011.081ms (1585.311ms without children)
+			ImportInProcess: 1425.555ms
+			UpdateCategorizedAssets: 0.214ms
+		CompileScripts: 986.189ms
+		ReloadNativeAssets: 0.009ms
+		UnloadImportedAssets: 0.127ms
+		ReloadImportedAssets: 0.053ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.137ms
+		InitializingProgressBar: 0.027ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 0.347ms
+	PostProcessAllAssets: 303.489ms
+	Hotreload: 2.720ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.023ms
+	UnloadStreamsBegin: 0.226ms
+	PersistCurrentRevisions: 0.729ms
+	UnloadStreamsEnd: 0.015ms
+	GenerateScriptTypeHashes: 0.001ms
+	Untracked: 2276.399ms
+Application.AssetDatabase Initial Refresh End
+Scanning for USB devices : 4.413ms
+Initializing Unity extensions:
+[Licensing::Client] Successfully resolved entitlements
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-Bacteria Evolution Sim
+GetVirtualKey: Could not map char: z (122) to any virtual key
+GetVirtualKey: Could not map char: y (121) to any virtual key
+GetVirtualKey: Could not map char: u (117) to any virtual key
+GetVirtualKey: Could not map char: a (97) to any virtual key
+GetVirtualKey: Could not map char: d (100) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: r (114) to any virtual key
+GetVirtualKey: Could not map char: i (105) to any virtual key
+GetVirtualKey: Could not map char: x (120) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: v (118) to any virtual key
+GetVirtualKey: Could not map char: V (86) to any virtual key
+GetVirtualKey: Could not map char: d (100) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: k (107) to any virtual key
+GetVirtualKey: Could not map char: p (112) to any virtual key
+GetVirtualKey: Could not map char: p (112) to any virtual key
+GetVirtualKey: Could not map char: p (112) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: r (114) to any virtual key
+GetVirtualKey: Could not map char: l (108) to any virtual key
+GetVirtualKey: Could not map char: P (80) to any virtual key
+GetVirtualKey: Could not map char: n (110) to any virtual key
+GetVirtualKey: Could not map char: n (110) to any virtual key
+GetVirtualKey: Could not map char: g (103) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: a (97) to any virtual key
+GetVirtualKey: Could not map char: a (97) to any virtual key
+GetVirtualKey: Could not map char: n (110) to any virtual key
+GetVirtualKey: Could not map char: o (111) to any virtual key
+GetVirtualKey: Could not map char: s (115) to any virtual key
+GetVirtualKey: Could not map char: s (115) to any virtual key
+GetVirtualKey: Could not map char: b (98) to any virtual key
+GetVirtualKey: Could not map char: b (98) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+ProgressiveSceneManager::Cancel()
+Unloading 6 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 17 unused Assets / (475.7 KB). Loaded Objects now: 765.
+Memory consumption went from 84.2 MB to 83.7 MB.
+Total: 3.597600 ms (FindLiveObjects: 0.075500 ms CreateObjectMapping: 0.013200 ms MarkObjects: 3.270400 ms  DeleteObjects: 0.237700 ms)
+
+GetVirtualKey: Could not map char: z (122) to any virtual key
+GetVirtualKey: Could not map char: y (121) to any virtual key
+GetVirtualKey: Could not map char: u (117) to any virtual key
+GetVirtualKey: Could not map char: a (97) to any virtual key
+GetVirtualKey: Could not map char: d (100) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: r (114) to any virtual key
+GetVirtualKey: Could not map char: i (105) to any virtual key
+GetVirtualKey: Could not map char: x (120) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: v (118) to any virtual key
+GetVirtualKey: Could not map char: V (86) to any virtual key
+GetVirtualKey: Could not map char: d (100) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: k (107) to any virtual key
+GetVirtualKey: Could not map char: p (112) to any virtual key
+GetVirtualKey: Could not map char: p (112) to any virtual key
+GetVirtualKey: Could not map char: p (112) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: r (114) to any virtual key
+GetVirtualKey: Could not map char: l (108) to any virtual key
+GetVirtualKey: Could not map char: P (80) to any virtual key
+GetVirtualKey: Could not map char: n (110) to any virtual key
+GetVirtualKey: Could not map char: n (110) to any virtual key
+GetVirtualKey: Could not map char: g (103) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: a (97) to any virtual key
+GetVirtualKey: Could not map char: a (97) to any virtual key
+GetVirtualKey: Could not map char: n (110) to any virtual key
+GetVirtualKey: Could not map char: o (111) to any virtual key
+GetVirtualKey: Could not map char: s (115) to any virtual key
+GetVirtualKey: Could not map char: s (115) to any virtual key
+GetVirtualKey: Could not map char: b (98) to any virtual key
+GetVirtualKey: Could not map char: b (98) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+Batchmode quit successfully invoked - shutting down!
+Curl error 42: Callback aborted
+Curl error 42: Callback aborted
+[Licensing::IpcConnector] License Notification channel disconnected successfully.
+[Licensing::IpcConnector] License Client channel disconnected successfully.
+Cleanup mono
+abort_threads: Failed aborting id: 0000000000003724, mono_thread_manage will ignore it
+
+abort_threads: Failed aborting id: 0000000000003724, mono_thread_manage will ignore it
+
+debugger-agent: Unable to listen on 4524
+[Performance] WinEditorMain                                                                                                  :        1 samples, Peak.  1.33 s (1.0x), Avg.  1.33 s, Total. 1.334 s (13.0%)
+[Performance] WinEditorMain.ConfigureCrashHandler                                                                            :        1 samples, Peak.  22.2 us (1.0x), Avg.  22.2 us, Total. 22.20 us (0.0%)
+[Performance] WinEditorMain.CurlRequestInitialize                                                                            :        1 samples, Peak.   581 us (1.0x), Avg.   581 us, Total. 581.4 us (0.0%)
+[Performance] WinEditorMain.SetupLogFile                                                                                     :        1 samples, Peak.   603 us (1.0x), Avg.   603 us, Total. 603.1 us (0.0%)
+[Performance] WinEditorMain.RunNativeTestsIfRequiredAndExit                                                                  :        1 samples, Peak.   200 ns (1.0x), Avg.   200 ns, Total. 200.0 ns (0.0%)
+[Performance] WinEditorMain.Licensing                                                                                        :        1 samples, Peak.  1.32 s (1.0x), Avg.  1.32 s, Total. 1.316 s (12.8%)
+[Performance] WinEditorMain.InitializeCrashHandler                                                                           :        1 samples, Peak.  12.8 ms (1.0x), Avg.  12.8 ms, Total. 12.82 ms (0.1%)
+[Performance] WinEditorMain.CreateApplication                                                                                :        1 samples, Peak.   394 us (1.0x), Avg.   394 us, Total. 394.3 us (0.0%)
+[Performance] Application.InitializeProject                                                                                  :        1 samples, Peak.  8.14 s (1.0x), Avg.  8.14 s, Total. 8.141 s (79.1%)
+[Performance] Application.PackageManager.StartServer                                                                         :        1 samples, Peak.  6.41 ms (1.0x), Avg.  6.41 ms, Total. 6.410 ms (0.1%)
+[Performance] Application.AcquireProjectLock                                                                                 :        1 samples, Peak.  12.9 ms (1.0x), Avg.  12.9 ms, Total. 12.86 ms (0.1%)
+[Performance] Application.InitializeEngineNoGraphics                                                                         :        1 samples, Peak.  83.3 ms (1.0x), Avg.  83.3 ms, Total. 83.29 ms (0.8%)
+[Performance] Application.PackageManager.Initialize                                                                          :        1 samples, Peak.   580 ms (1.0x), Avg.   580 ms, Total. 580.2 ms (5.6%)
+[Performance] Connecting to Package Manager                                                                                  :       59 samples, Peak.  72.0 us (20.5x), Avg.  3.52 us, Total. 207.4 us (0.0%)
+[Performance] Application.EngineGraphics.Initialize                                                                          :        1 samples, Peak.  24.5 ms (1.0x), Avg.  24.5 ms, Total. 24.55 ms (0.2%)
+[Performance] Application.GI.Initialize                                                                                      :        1 samples, Peak.  3.27 ms (1.0x), Avg.  3.27 ms, Total. 3.267 ms (0.0%)
+[Performance] Application.LoadAllDefaultResourcesFromEditor                                                                  :        1 samples, Peak.  2.68 ms (1.0x), Avg.  2.68 ms, Total. 2.684 ms (0.0%)
+[Performance] Application.LoadMonoAssemblies                                                                                 :        1 samples, Peak.   797 ms (1.0x), Avg.   797 ms, Total. 797.0 ms (7.7%)
+[Performance] RestoreManagedReferences                                                                                       :        2 samples, Peak.  67.4 ms (2.0x), Avg.  33.7 ms, Total. 67.42 ms (0.7%)
+[Performance] InitializeOnLoad CacheServerWindow                                                                             :        2 samples, Peak.   486 us (1.1x), Avg.   426 us, Total. 852.8 us (0.0%)
+[Performance] InitializeOnLoad ProjectSearch                                                                                 :        2 samples, Peak.   201 us (1.1x), Avg.   183 us, Total. 366.0 us (0.0%)
+[Performance] InitializeOnLoad SettingsService                                                                               :        2 samples, Peak.  16.4 us (1.3x), Avg.  13.0 us, Total. 26.10 us (0.0%)
+[Performance] InitializeOnLoad CloudBuild                                                                                    :        2 samples, Peak.  5.00 us (1.2x), Avg.  4.20 us, Total. 8.400 us (0.0%)
+[Performance] InitializeOnLoad MixerEffectDefinitionReloader                                                                 :        2 samples, Peak.  4.74 ms (1.1x), Avg.  4.14 ms, Total. 8.274 ms (0.1%)
+[Performance] InitializeOnLoad EditMode                                                                                      :        2 samples, Peak.   776 us (1.1x), Avg.   687 us, Total. 1.373 ms (0.0%)
+[Performance] InitializeOnLoad UISystemProfilerRenderService                                                                 :        2 samples, Peak.  15.4 us (1.1x), Avg.  13.6 us, Total. 27.10 us (0.0%)
+[Performance] InitializeOnLoad SceneSearch                                                                                   :        2 samples, Peak.   395 us (1.6x), Avg.   242 us, Total. 483.5 us (0.0%)
+[Performance] InitializeOnLoad AddComponentWindow                                                                            :        2 samples, Peak.   156 us (1.0x), Avg.   151 us, Total. 302.4 us (0.0%)
+[Performance] InitializeOnLoad NativeFormatImporterUtility                                                                   :        2 samples, Peak.  2.75 ms (1.1x), Avg.  2.52 ms, Total. 5.037 ms (0.0%)
+[Performance] InitializeOnLoad DrivenRectTransformUndo                                                                       :        2 samples, Peak.   304 us (1.0x), Avg.   298 us, Total. 596.3 us (0.0%)
+[Performance] InitializeOnLoad PrefabInstanceChangedListener                                                                 :        2 samples, Peak.   196 us (1.1x), Avg.   186 us, Total. 371.8 us (0.0%)
+[Performance] InitializeOnLoad UnityConnect                                                                                  :        2 samples, Peak.  78.7 us (1.0x), Avg.  77.8 us, Total. 155.7 us (0.0%)
+[Performance] InitializeOnLoad SearchService                                                                                 :        2 samples, Peak.   191 us (1.2x), Avg.   159 us, Total. 318.8 us (0.0%)
+[Performance] InitializeOnLoad ObjectSelectorSearch                                                                          :        2 samples, Peak.  78.2 us (1.2x), Avg.  67.3 us, Total. 134.5 us (0.0%)
+[Performance] InitializeOnLoad MenuItems                                                                                     :        2 samples, Peak.   818 us (1.0x), Avg.   786 us, Total. 1.572 ms (0.0%)
+[Performance] InitializeOnLoad ManagedDebuggerWindow                                                                         :        2 samples, Peak.  1.30 ms (1.1x), Avg.  1.20 ms, Total. 2.409 ms (0.0%)
+[Performance] InitializeOnLoad WindowLayout                                                                                  :        2 samples, Peak.  72.6 us (1.1x), Avg.  68.7 us, Total. 137.4 us (0.0%)
+[Performance] InitializeOnLoad AssetStoreContext                                                                             :        2 samples, Peak.  37.7 ms (1.1x), Avg.  34.3 ms, Total. 68.63 ms (0.7%)
+[Performance] InitializeOnLoad ShortcutIntegration                                                                           :        2 samples, Peak.  97.0 us (1.1x), Avg.  88.0 us, Total. 175.9 us (0.0%)
+[Performance] InitializeOnLoad PlayModeDownload                                                                              :        2 samples, Peak.  6.87 ms (1.9x), Avg.  3.59 ms, Total. 7.182 ms (0.1%)
+[Performance] InitializeOnLoad ManagedDebugger                                                                               :        2 samples, Peak.  2.30 us (1.2x), Avg.  1.85 us, Total. 3.700 us (0.0%)
+[Performance] InitializeOnLoad EditorMonitor                                                                                 :        2 samples, Peak.   934 us (1.2x), Avg.   759 us, Total. 1.517 ms (0.0%)
+[Performance] InitializeOnLoad RetainedMode                                                                                  :        2 samples, Peak.  3.97 ms (1.2x), Avg.  3.34 ms, Total. 6.681 ms (0.1%)
+[Performance] InitializeOnLoad EditorShaderLoader                                                                            :        2 samples, Peak.  1.06 ms (1.1x), Avg.   954 us, Total. 1.909 ms (0.0%)
+[Performance] InitializeOnLoad EditorDelegateRegistration                                                                    :        2 samples, Peak.   847 us (1.2x), Avg.   692 us, Total. 1.385 ms (0.0%)
+[Performance] InitializeOnLoad LiveReloadTrackerCreator                                                                      :        2 samples, Peak.   367 us (1.4x), Avg.   269 us, Total. 537.5 us (0.0%)
+[Performance] InitializeOnLoad UxmlObjectEditorFactories                                                                     :        2 samples, Peak.   696 us (1.2x), Avg.   573 us, Total. 1.146 ms (0.0%)
+[Performance] InitializeOnLoad UIDocumentHierarchyWatcher                                                                    :        2 samples, Peak.   138 us (1.1x), Avg.   127 us, Total. 253.1 us (0.0%)
+[Performance] InitializeOnLoad UXMLEditorFactories                                                                           :        2 samples, Peak.  95.6 ms (1.1x), Avg.  88.0 ms, Total. 175.9 ms (1.7%)
+[Performance] InitializeOnLoad BuildService                                                                                  :        2 samples, Peak.  4.43 ms (1.1x), Avg.  4.13 ms, Total. 8.251 ms (0.1%)
+[Performance] InitializeOnLoad AdsService                                                                                    :        2 samples, Peak.  2.78 ms (1.1x), Avg.  2.49 ms, Total. 4.974 ms (0.0%)
+[Performance] InitializeOnLoad UDPService                                                                                    :        2 samples, Peak.  3.07 ms (1.3x), Avg.  2.28 ms, Total. 4.555 ms (0.0%)
+[Performance] InitializeOnLoad EditorGameServicesAnalytics                                                                   :        2 samples, Peak.  2.34 ms (1.2x), Avg.  1.88 ms, Total. 3.761 ms (0.0%)
+[Performance] InitializeOnLoad ServicesRepository                                                                            :        2 samples, Peak.  1.50 us (1.0x), Avg.  1.45 us, Total. 2.900 us (0.0%)
+[Performance] InitializeOnLoad CrashService                                                                                  :        2 samples, Peak.  2.07 ms (1.2x), Avg.  1.75 ms, Total. 3.499 ms (0.0%)
+[Performance] InitializeOnLoad PurchasingService                                                                             :        2 samples, Peak.  9.42 ms (1.0x), Avg.  9.29 ms, Total. 18.58 ms (0.2%)
+[Performance] InitializeOnLoad AnalyticsService                                                                              :        2 samples, Peak.  1.71 ms (1.1x), Avg.  1.61 ms, Total. 3.220 ms (0.0%)
+[Performance] InitializeOnLoad CloudBuildPoller                                                                              :        2 samples, Peak.   206 us (1.1x), Avg.   194 us, Total. 388.6 us (0.0%)
+[Performance] InitializeOnLoad SearchWindow                                                                                  :        2 samples, Peak.   214 us (1.0x), Avg.   207 us, Total. 413.9 us (0.0%)
+[Performance] InitializeOnLoad CustomIndexers                                                                                :        2 samples, Peak.  24.7 ms (1.1x), Avg.  23.3 ms, Total. 46.59 ms (0.5%)
+[Performance] InitializeOnLoad SearchMonitor                                                                                 :        2 samples, Peak.  1.51 ms (1.2x), Avg.  1.27 ms, Total. 2.533 ms (0.0%)
+[Performance] InitializeOnLoad ParameterControllerEditor                                                                     :        2 samples, Peak.  20.4 us (1.1x), Avg.  19.0 us, Total. 37.90 us (0.0%)
+[Performance] InitializeOnLoad LayerSettingsWindow                                                                           :        2 samples, Peak.  26.2 us (1.6x), Avg.  16.3 us, Total. 32.50 us (0.0%)
+[Performance] InitializeOnLoad PackageManagerHookGUIDConverter.RegisterPackagesEventHandler                                  :        2 samples, Peak.  1.04 ms (1.7x), Avg.   616 us, Total. 1.233 ms (0.0%)
+[Performance] InitializeOnLoad EditorDragAndDrop.RegisterEditorClient                                                        :        2 samples, Peak.   339 us (1.1x), Avg.   322 us, Total. 644.5 us (0.0%)
+[Performance] InitializeOnLoad EditorEventCallbacks.InitializeFontAssetResourceChangeCallBacks                               :        2 samples, Peak.  1.37 ms (1.0x), Avg.  1.31 ms, Total. 2.614 ms (0.0%)
+[Performance] InitializeOnLoad SceneTemplateService.Init                                                                     :        2 samples, Peak.  1.69 ms (1.0x), Avg.  1.67 ms, Total. 3.347 ms (0.0%)
+[Performance] InitializeOnLoad DiagnosticSwitchesConsoleMessage.Init                                                         :        2 samples, Peak.  6.83 ms (1.6x), Avg.  4.14 ms, Total. 8.284 ms (0.1%)
+[Performance] InitializeOnLoad RectSelection.RegisterShortcutContext                                                         :        2 samples, Peak.   315 us (1.0x), Avg.   315 us, Total. 629.1 us (0.0%)
+[Performance] InitializeOnLoad SceneViewMotion.RegisterShortcutContexts                                                      :        2 samples, Peak.   213 us (1.1x), Avg.   199 us, Total. 398.4 us (0.0%)
+[Performance] InitializeOnLoad ToolShortcutContext.Init                                                                      :        2 samples, Peak.   173 us (1.0x), Avg.   172 us, Total. 343.3 us (0.0%)
+[Performance] InitializeOnLoad SceneVisibilityManager.Initialize                                                             :        2 samples, Peak.  7.17 ms (1.8x), Avg.  4.09 ms, Total. 8.177 ms (0.1%)
+[Performance] InitializeOnLoad ScopedRegistryAddedPopup.SubscribeToRegistriesAdded                                           :        2 samples, Peak.  32.8 ms (1.5x), Avg.  21.6 ms, Total. 43.26 ms (0.4%)
+[Performance] InitializeOnLoad PackageManagerWindow.EditorInitializedInSafeMode                                              :        2 samples, Peak.   410 us (1.3x), Avg.   312 us, Total. 623.6 us (0.0%)
+[Performance] InitializeOnLoad SysrootManager.Initialize                                                                     :        2 samples, Peak.   580 us (1.0x), Avg.   570 us, Total. 1.140 ms (0.0%)
+[Performance] InitializeOnLoad EditorWindow.Initialize                                                                       :        2 samples, Peak.   377 us (1.1x), Avg.   357 us, Total. 714.1 us (0.0%)
+[Performance] InitializeOnLoad MemoryProfilerCompilationGuard.InjectCompileGuard                                             :        2 samples, Peak.   249 us (1.0x), Avg.   242 us, Total. 483.2 us (0.0%)
+[Performance] InitializeOnLoad AssetPostprocessingInternal.RefreshCustomDependencies                                         :        2 samples, Peak.  3.14 ms (1.2x), Avg.  2.51 ms, Total. 5.017 ms (0.0%)
+[Performance] AssemblyReloadEvents.afterAssemblyReload: UnityEditor.SceneTemplate.SceneTemplateService.AfterAssemblyReload   :        2 samples, Peak.  9.29 ms (1.9x), Avg.  4.81 ms, Total. 9.617 ms (0.1%)
+[Performance] ProcessService.EditorAfterLoadAllAssemblies                                                                    :        2 samples, Peak.   410 us (1.1x), Avg.   368 us, Total. 735.9 us (0.0%)
+[Performance] Application.ReadLicenseInfo                                                                                    :        1 samples, Peak.  13.4 ms (1.0x), Avg.  13.4 ms, Total. 13.38 ms (0.1%)
+[Performance] Application.InitialRefresh                                                                                     :        1 samples, Peak.  6.09 s (1.0x), Avg.  6.09 s, Total. 6.090 s (59.2%)
+[Performance] ShaderImporter.SourceAssetModified                                                                             :        2 samples, Peak.  1000 ns (1.3x), Avg.   750 ns, Total. 1.500 us (0.0%)
+[Performance] ShaderIncludeImporter.SourceAssetModified                                                                      :        2 samples, Peak.  1.00 us (1.2x), Avg.   850 ns, Total. 1.700 us (0.0%)
+[Performance] Compiling Scripts                                                                                              :        1 samples, Peak.   986 ms (1.0x), Avg.   986 ms, Total. 986.1 ms (9.6%)
+[Performance] AssemblyReloadEvents.beforeAssemblyReload: UnityEditor.SceneTemplate.SceneTemplateService.BeforeAssemblyReload :        1 samples, Peak.   659 us (1.0x), Avg.   659 us, Total. 658.8 us (0.0%)
+[Performance] PresetManagerPostProcessor.OnPreprocessAsset                                                                   :      406 samples, Peak.  1.77 ms (61.6x), Avg.  28.8 us, Total. 11.68 ms (0.1%)
+[Performance] CancelSplashScreenOnAssetChange.OnPreprocessAsset                                                              :      406 samples, Peak.   189 us (37.8x), Avg.  4.99 us, Total. 2.025 ms (0.0%)
+[Performance] VersionControl.Task.Wait                                                                                       :        1 samples, Peak.  29.6 us (1.0x), Avg.  29.6 us, Total. 29.60 us (0.0%)
+[Performance] InitializeOnLoad SimulationConfigAssets                                                                        :        1 samples, Peak.   214 us (1.0x), Avg.   214 us, Total. 214.1 us (0.0%)
+[Performance] InitializeOnLoad PrefabLayoutRebuilder                                                                         :        1 samples, Peak.   303 us (1.0x), Avg.   303 us, Total. 303.4 us (0.0%)
+[Performance] DidReloadScriptsAdvancedDropdownWindow.OnScriptReload                                                          :        1 samples, Peak.   204 us (1.0x), Avg.   204 us, Total. 204.3 us (0.0%)
+[Performance] AssetDatabase.ImportAssets                                                                                     :        3 samples, Peak.  1.20 us (1.8x), Avg.   667 ns, Total. 2.000 us (0.0%)
+[Performance] BuilderAssetPostprocessor.OnPostprocessAllAssets                                                               :        2 samples, Peak.  30.2 ms (1.0x), Avg.  30.1 ms, Total. 60.19 ms (0.6%)
+[Performance] ArtifactBrowserPostProcessor.OnPostprocessAllAssets                                                            :        2 samples, Peak.   735 us (1.0x), Avg.   731 us, Total. 1.463 ms (0.0%)
+[Performance] AssetEvents.OnPostprocessAllAssets                                                                             :        4 samples, Peak.   309 us (1.5x), Avg.   201 us, Total. 803.8 us (0.0%)
+[Performance] AudioMixerPostprocessor.OnPostprocessAllAssets                                                                 :        2 samples, Peak.   409 us (1.0x), Avg.   407 us, Total. 813.1 us (0.0%)
+[Performance] StyleCatalogPostProcessor.OnPostprocessAllAssets                                                               :        2 samples, Peak.   211 ms (1.0x), Avg.   211 ms, Total. 423.0 ms (4.1%)
+[Performance] BuildCatalog                                                                                                   :        1 samples, Peak.   210 ms (1.0x), Avg.   210 ms, Total. 209.9 ms (2.0%)
+[Performance] EditorResources.Load                                                                                           :        6 samples, Peak.  14.1 ms (3.0x), Avg.  4.65 ms, Total. 27.89 ms (0.3%)
+[Performance] ModelImporterPostProcessor.OnPostprocessAllAssets                                                              :        2 samples, Peak.  3.22 ms (1.0x), Avg.  3.22 ms, Total. 6.433 ms (0.1%)
+[Performance] RetainedModeAssetPostprocessor.OnPostprocessAllAssets                                                          :        2 samples, Peak.  5.63 ms (1.0x), Avg.  5.63 ms, Total. 11.25 ms (0.1%)
+[Performance] AssetChangedListener.OnPostprocessAllAssets                                                                    :        2 samples, Peak.  4.13 ms (1.0x), Avg.  4.13 ms, Total. 8.255 ms (0.1%)
+[Performance] SpeedTreePostProcessor.OnPostprocessAllAssets                                                                  :        2 samples, Peak.  8.71 ms (1.0x), Avg.  8.70 ms, Total. 17.40 ms (0.2%)
+[Performance] TextAssetPostProcessor.OnPostprocessAllAssets                                                                  :        2 samples, Peak.  7.34 ms (1.0x), Avg.  7.33 ms, Total. 14.67 ms (0.1%)
+[Performance] SyncVS.PostprocessSyncProject                                                                                  :        1 samples, Peak.  2.61 ms (1.0x), Avg.  2.61 ms, Total. 2.606 ms (0.0%)
+[Performance] EditorApplication.projectChanged: UnityEditor.Audio.MixerEffectDefinitionReloader.OnProjectChanged             :        1 samples, Peak.   583 us (1.0x), Avg.   583 us, Total. 583.3 us (0.0%)
+[Performance] Application.ImportPackagesAndSetTemplateWhenCreatingProject                                                    :        1 samples, Peak.  22.1 ms (1.0x), Avg.  22.1 ms, Total. 22.06 ms (0.2%)
+[Performance] Application.SyncCurrentColorSpace                                                                              :        1 samples, Peak.   600 ns (1.0x), Avg.   600 ns, Total. 600.0 ns (0.0%)
+[Performance] Application.OnUsbDevicesChanged                                                                                :        1 samples, Peak.  4.50 ms (1.0x), Avg.  4.50 ms, Total. 4.497 ms (0.0%)
+[Performance] Application.AssetInstanceCacheUpdate                                                                           :        1 samples, Peak.   400 ns (1.0x), Avg.   400 ns, Total. 400.0 ns (0.0%)
+[Performance] Application.UnityExtensions.Initialize                                                                         :        1 samples, Peak.   658 us (1.0x), Avg.   658 us, Total. 657.9 us (0.0%)
+[Performance] CodeEditorProjectSync.SyncEditorProject                                                                        :        1 samples, Peak.   120 us (1.0x), Avg.   120 us, Total. 120.3 us (0.0%)
+[Performance] Application.ExecuteStartups                                                                                    :        1 samples, Peak.  42.8 ms (1.0x), Avg.  42.8 ms, Total. 42.77 ms (0.4%)
+[Performance] Menu.RegisterMenuInterface                                                                                     :       26 samples, Peak.   900 ns (4.2x), Avg.   215 ns, Total. 5.600 us (0.0%)
+[Performance] Gizmo.RebuildRenderers                                                                                         :        1 samples, Peak.  42.1 ms (1.0x), Avg.  42.1 ms, Total. 42.07 ms (0.4%)
+[Performance] Gizmo.AddGizmoRenderers                                                                                        :       22 samples, Peak.  1.84 ms (12.9x), Avg.   143 us, Total. 3.141 ms (0.0%)
+[Performance] Application.editorInitializingProject                                                                          :        1 samples, Peak.   151 ms (1.0x), Avg.   151 ms, Total. 151.3 ms (1.5%)
+[Performance] Application.InitializeMenu                                                                                     :        1 samples, Peak.   113 ms (1.0x), Avg.   113 ms, Total. 113.0 ms (1.1%)
+[Performance] Menu.RebuildAll                                                                                                :        1 samples, Peak.   113 ms (1.0x), Avg.   113 ms, Total. 112.9 ms (1.1%)
+[Performance] Menu.BuildRegisteredMenuInterfaces                                                                             :        1 samples, Peak.   110 ms (1.0x), Avg.   110 ms, Total. 110.4 ms (1.1%)
+[Performance] Menu.FilterMenuItem                                                                                            :      488 samples, Peak.  31.3 ms (482.4x), Avg.  64.9 us, Total. 31.68 ms (0.3%)
+[Performance] UpdateAllMenus                                                                                                 :        1 samples, Peak.   629 us (1.0x), Avg.   629 us, Total. 629.1 us (0.0%)
+[Performance] Menu.RebuildOSMainMenu                                                                                         :        2 samples, Peak.  2.32 ms (1.1x), Avg.  2.04 ms, Total. 4.082 ms (0.0%)
+[Performance] EditorSceneManager.sceneClosing: UnityEditor.SceneVisibilityManager.EditorSceneManagerOnSceneClosing           :        1 samples, Peak.   506 us (1.0x), Avg.   506 us, Total. 505.7 us (0.0%)
+[Performance] GUIView.RepaintAll.PlayerLoopController                                                                        :        1 samples, Peak.  1.00 us (1.0x), Avg.  1.00 us, Total. 1.000 us (0.0%)
+[Performance] EditorSceneManager.newSceneCreated: UnityEditor.SceneTemplate.SceneTemplateService.OnNewSceneCreated           :        1 samples, Peak.   355 us (1.0x), Avg.   355 us, Total. 355.1 us (0.0%)
+[Performance] EditorSceneManager.newSceneCreated: UnityEditor.SceneVisibilityManager.EditorSceneManagerOnNewSceneCreated     :        1 samples, Peak.   309 us (1.0x), Avg.   309 us, Total. 308.9 us (0.0%)
+[Performance] EditorSceneManager.newSceneCreated: UnityEditor.SceneManagement.StageNavigationManager.OnNewSceneCreated       :        1 samples, Peak.  99.4 us (1.0x), Avg.  99.4 us, Total. 99.40 us (0.0%)
+[Performance] Application.InvokeFinishedLoadingProject                                                                       :        1 samples, Peak.  1.82 ms (1.0x), Avg.  1.82 ms, Total. 1.820 ms (0.0%)
+[Performance] ProcessService.OnProjectLoaded                                                                                 :        1 samples, Peak.  72.2 us (1.0x), Avg.  72.2 us, Total. 72.20 us (0.0%)
+[Performance] EditorApplication.quitting: callback in UnityEditor.TextCore.Text.EditorEventCallbacks                         :        1 samples, Peak.  4.51 ms (1.0x), Avg.  4.51 ms, Total. 4.508 ms (0.0%)
+[Performance] Application.Shutdown.PauseProfilerSession                                                                      :        1 samples, Peak.  33.3 us (1.0x), Avg.  33.3 us, Total. 33.30 us (0.0%)
+[Performance] Application.Shutdown.PauseAssetImportWorkers                                                                   :        1 samples, Peak.   108 us (1.0x), Avg.   108 us, Total. 108.0 us (0.0%)
+[Performance] Application.Shutdown.SaveAssets                                                                                :        1 samples, Peak.  10.5 ms (1.0x), Avg.  10.5 ms, Total. 10.48 ms (0.1%)
+[Performance] BuilderAssetModificationProcessor.OnWillSaveAssets                                                             :        1 samples, Peak.   614 us (1.0x), Avg.   614 us, Total. 614.2 us (0.0%)
+[Performance] TerrainModificationProcessor.OnWillSaveAssets                                                                  :        1 samples, Peak.  1.71 ms (1.0x), Avg.  1.71 ms, Total. 1.706 ms (0.0%)
+[Performance] Application.Shutdown.CleanupRenderPipeline                                                                     :        1 samples, Peak.  5.90 us (1.0x), Avg.  5.90 us, Total. 5.900 us (0.0%)
+[Performance] Application.Shutdown.StopPreloadManager                                                                        :        1 samples, Peak.  9.72 ms (1.0x), Avg.  9.72 ms, Total. 9.720 ms (0.1%)
+[Performance] Application.Shutdown.DestroyWorld                                                                              :        1 samples, Peak.   332 us (1.0x), Avg.   332 us, Total. 331.7 us (0.0%)
+[Performance] Application.Shutdown.CleanupAfterLoad                                                                          :        1 samples, Peak.  2.78 ms (1.0x), Avg.  2.78 ms, Total. 2.780 ms (0.0%)
+[Performance] Application.Shutdown.Progress                                                                                  :        1 samples, Peak.  5.80 us (1.0x), Avg.  5.80 us, Total. 5.800 us (0.0%)
+[Performance] Application.Shutdown.GICleanupManagers                                                                         :        1 samples, Peak.   963 us (1.0x), Avg.   963 us, Total. 962.8 us (0.0%)
+[Performance] Application.Shutdown.MenuCleanupClass                                                                          :        1 samples, Peak.   190 us (1.0x), Avg.   190 us, Total. 189.8 us (0.0%)
+[Performance] Application.Shutdown.ADBSaveStateBeforeShutdown                                                                :        1 samples, Peak.  7.70 us (1.0x), Avg.  7.70 us, Total. 7.700 us (0.0%)
+[Performance] Application.Shutdown.RemoteShutdown                                                                            :        1 samples, Peak.   800 ns (1.0x), Avg.   800 ns, Total. 800.0 ns (0.0%)
+[Performance] Application.Shutdown.CleanupVCProvider                                                                         :        1 samples, Peak.  13.5 us (1.0x), Avg.  13.5 us, Total. 13.50 us (0.0%)
+[Performance] Application.Shutdown.InputShutdown                                                                             :        1 samples, Peak.  3.10 us (1.0x), Avg.  3.10 us, Total. 3.100 us (0.0%)
+[Performance] Application.Shutdown.GizmoManagerDestroy                                                                       :        1 samples, Peak.  1.34 ms (1.0x), Avg.  1.34 ms, Total. 1.338 ms (0.0%)
+[Performance] Application.Shutdown.ProfilerSession                                                                           :        1 samples, Peak.   313 us (1.0x), Avg.   313 us, Total. 312.8 us (0.0%)
+[Performance] Application.Shutdown.ReleaseGfxWindowOnAllGUIViews                                                             :        1 samples, Peak.   200 ns (1.0x), Avg.   200 ns, Total. 200.0 ns (0.0%)
+[Performance] Application.Shutdown.CleanupEngine                                                                             :        1 samples, Peak.   505 ms (1.0x), Avg.   505 ms, Total. 504.7 ms (4.9%)
+[Performance] Application.Shutdown.CleanupAssetDatabase                                                                      :        1 samples, Peak.  3.36 ms (1.0x), Avg.  3.36 ms, Total. 3.359 ms (0.0%)
+[Performance] Application.Shutdown.ScriptCompilationCleanUp                                                                  :        1 samples, Peak.  12.1 ms (1.0x), Avg.  12.1 ms, Total. 12.12 ms (0.1%)
+[Performance] Application.Shutdown.DestroyJobSystem                                                                          :        1 samples, Peak.   104 us (1.0x), Avg.   104 us, Total. 104.0 us (0.0%)
+[Performance] Application.Shutdown.CleanupPersistentManager                                                                  :        1 samples, Peak.   369 us (1.0x), Avg.   369 us, Total. 368.7 us (0.0%)
+[Performance] Application.Shutdown.CleanupAsyncReadManager                                                                   :        1 samples, Peak.   252 us (1.0x), Avg.   252 us, Total. 251.8 us (0.0%)
+[Performance] Application.Shutdown.CleanupProgressBar                                                                        :        1 samples, Peak.   200 ns (1.0x), Avg.   200 ns, Total. 200.0 ns (0.0%)
+[Performance] Application.Shutdown.CleanupMono                                                                               :        1 samples, Peak.  49.3 ms (1.0x), Avg.  49.3 ms, Total. 49.30 ms (0.5%)
+[Performance] Application.Shutdown.CleanupStdConverters                                                                      :        1 samples, Peak.  8.90 us (1.0x), Avg.  8.90 us, Total. 8.900 us (0.0%)
+[Performance] Application.Shutdown.UnloadAllPlatformSupportModuleNativeDlls                                                  :        1 samples, Peak.   900 ns (1.0x), Avg.   900 ns, Total. 900.0 ns (0.0%)
+[Performance] Application.Shutdown.UnloadAllPlatformSupportNativeLibraries                                                   :        1 samples, Peak. 100.0 ns (1.0x), Avg. 100.0 ns, Total. 100.00 ns (0.0%)
+[Performance] Application.Shutdown.CleanupAutoDocumentation                                                                  :        1 samples, Peak.   450 us (1.0x), Avg.   450 us, Total. 450.2 us (0.0%)
+[Performance] Application.Shutdown.ShaderNameManagerDestroy                                                                  :        1 samples, Peak.  58.2 us (1.0x), Avg.  58.2 us, Total. 58.20 us (0.0%)
+[Performance] Application.Shutdown.CleanupCacheServer                                                                        :        1 samples, Peak.   200 ns (1.0x), Avg.   200 ns, Total. 200.0 ns (0.0%)
+[Performance] Application.Shutdown.Virtualization_Shutdown                                                                   :        1 samples, Peak.   400 ns (1.0x), Avg.   400 ns, Total. 400.0 ns (0.0%)
+[Performance] Application.Shutdown.DevConnections                                                                            :        1 samples, Peak.  83.7 us (1.0x), Avg.  83.7 us, Total. 83.70 us (0.0%)
+Exiting batchmode successfully now!
+Exiting without the bug reporter. Application will terminate with return code 0

@@ -1,0 +1,37 @@
+using UnityEngine;
+
+[CreateAssetMenu(menuName = "Bacteria Simulation/Balance Config", fileName = "BalanceConfig")]
+public sealed class BalanceConfig : ScriptableObject
+{
+    [Header("Reproducibility")]
+    public int randomSeed = 67321;
+
+    [Header("Energy costs (energy per simulation second)")]
+    [Min(0f)] public float baseMaintenanceCost = 1f;
+    [Min(0f)] public float kSpeed = 0.05f;
+    [Min(0f)] public float kSearch = 0.02f;
+    [Min(0f)] public float kAttack = 0.01f;
+    [Min(0f)] public float kDefense = 0.01f;
+    [Range(0f, 2f)] public float foodEnergyGainMultiplier = 1f;
+    [Min(0.1f)] public float globalEnergyCapacityMultiplier = 1f;
+
+    [Header("Food")]
+    [Min(0f)] public float foodSpawnRate = 2f;
+    [Min(1)] public int maxFood = 200;
+    [Min(0.1f)] public float foodEnergy = 10f;
+    [Min(0.05f)] public float foodRadius = 0.15f;
+
+    [Header("Initial state")]
+    [Range(0f, 1f)] public float initialPlayerEnergyFraction = 0.5f;
+    [Range(0f, 1f)] public float initialEnemyEnergyFraction = 0.5f;
+
+    [Header("Enemy ecology (simple)")]
+    public bool enemyEvolution = false;
+    [Min(0)] public int initialEnemyPopulation = 5;
+    [Min(1)] public int enemyCarryingCapacity = 20;
+    [Min(0f)] public float enemySpawnRate = 0.5f;
+
+    [Header("World")]
+    [Min(1f)] public float worldWidth = 50f;
+    [Min(1f)] public float worldHeight = 50f;
+}

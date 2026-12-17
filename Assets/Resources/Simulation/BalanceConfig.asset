@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56172242361d029469c3ff01fffb14b1, type: 3}
+  m_Name: BalanceConfig
+  m_EditorClassIdentifier: Assembly-CSharp::BalanceConfig
+  randomSeed: 67321
+  baseMaintenanceCost: 2.2
+  kSpeed: 0.14
+  kSearch: 0.05
+  kAttack: 0.008
+  kDefense: 0.008
+  foodEnergyGainMultiplier: 1
+  globalEnergyCapacityMultiplier: 1.2
+  growthEnergyStartFraction: 0.35
+  growthMaximumScale: 1.35
+  foodAttackRate: 0.1
+  foodSpawnRate: 1.17647
+  maxFood: 1200
+  foodPatchScale: 0.075
+  foodPatchMinimum: 0.25
+  foodPatchMaximum: 1.8
+  foodDensityNoiseScale: 0.11
+  foodDensityScale: 20
+  foodRegenerationFloor: 0.08
+  initialPlayerFoodPieces: 2
+  initialEnemyFoodPiecesPerCell: 1
+  initialSideFoodAmountScale: 0.5
+  foodYieldMutationFloor: 0.1
+  divisionRatePerSecond: 0.1
+  divisionChildEnergyFraction: 0.5
+  divisionStructureFraction: 0.3
+  divisionMinimumKFraction: 0.65
+  starvationGraceSeconds: 3
+  sporeMaintenanceFraction: 0.15
+  maxCellAgeSeconds: 0
+  playerPopulationLimit: 250
+  enemyEvolution: 1
+  initialEnemyPopulation: 3
+  enemyCarryingCapacity: 12
+  enemyImmigrationRate: 0.035
+  enemyPerCapitaGrowthRate: 0.005
+  enemySpawnInset: 0.35
+  enemyPreySearchRadius: 7
+  enemyHuntAttackScale: 0.1
+  preyDensityAreaScale: 20
+  defenseResistanceScale: 0.04
+  contactDamageScale: 0.3
+  combatEnergyGainFraction: 0.35
+  contactRangePadding: 0.12
+  contactAttackInterval: 0.9
+  statMutationSigma: 0.05
+  traitInheritanceRate: 0.08
+  traitMutationRate: 0.015
+  minimumStat: 0.01
+  maximumStat: 500
+  initialPlayerEnergyFraction: 0.9
+  initialEnemyEnergyFraction: 0.72
+  combatChildRecoveryFraction: 0.46
+  deathFoodMinimumPieces: 3
+  deathFoodMaximumPieces: 5
+  deathFoodEnergyAmount: 10
+  csvLogInterval: 2
