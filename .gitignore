@@ -37,3 +37,4 @@ sysinfo.txt
 .vs/
 .idea/
 .DS_Store
+build.log
