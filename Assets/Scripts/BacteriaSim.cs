@@ -983,7 +983,7 @@ public class BacteriaSim : MonoBehaviour
     private void ClampCellToWorld(Bacterium cell)
     {
         Rect bounds = foodSystem.GetWorldBounds();
-        float margin = 0.5f;
+        float margin = 1.5f;
 
         if (cell.pos.x < bounds.xMin + margin) { cell.pos.x = bounds.xMin + margin; cell.vel.x = Mathf.Abs(cell.vel.x); }
         if (cell.pos.x > bounds.xMax - margin) { cell.pos.x = bounds.xMax - margin; cell.vel.x = -Mathf.Abs(cell.vel.x); }
