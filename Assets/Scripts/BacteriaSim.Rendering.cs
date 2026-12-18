@@ -49,7 +49,7 @@ public sealed class BacteriaRenderSystem
             renderer.transform.position = position;
             renderer.sprite = foodSprites[variant];
             float pulse = 1f + Mathf.Sin(totalTime * 2.4f + i * 0.7f) * 0.10f;
-            float size = foods[i].radius * 2f * pulse;
+            float size = foods[i].radius * 2.4f * pulse;
             renderer.transform.localScale = new Vector3(size, size, 1f);
             renderer.color = foodColors[variant];
         }
@@ -108,7 +108,7 @@ public sealed class BacteriaRenderSystem
                     ghostBody.transform.localScale = new Vector3(0.6f * ghostScale, 0.6f * ghostScale, 1f);
                     ghostCore.transform.localScale = new Vector3(0.6f * 0.55f * ghostScale, 0.6f * 0.55f * ghostScale, 1f);
                     // Ghost body color
-                    Color ghostBodyColor = Color.Lerp(bacterium.baseColor, Color.white, 0.15f);
+                    Color ghostBodyColor = Color.Lerp(bacterium.baseColor, Color.white, 0.05f);
                     ghostBodyColor.a = t;
                     ghostBody.color = ghostBodyColor;
                     // Ghost core color (energy-based)
@@ -137,7 +137,7 @@ public sealed class BacteriaRenderSystem
                     float ghostScale = t;
                     ghostBody.transform.localScale = new Vector3(0.6f * ghostScale, 0.6f * ghostScale, 1f);
                     ghostCore.transform.localScale = new Vector3(0.6f * 0.55f * ghostScale, 0.6f * 0.55f * ghostScale, 1f);
-                    Color ghostBodyColor = Color.Lerp(bacterium.baseColor, Color.white, 0.15f);
+                    Color ghostBodyColor = Color.Lerp(bacterium.baseColor, Color.white, 0.05f);
                     ghostBodyColor.a = t;
                     ghostBody.color = ghostBodyColor;
                     float energyFraction = bacterium.energyCapacity > 0f
@@ -170,7 +170,7 @@ public sealed class BacteriaRenderSystem
                 coreRenderer.transform.localScale = new Vector3(coreSize, coreSize, 1f);
 
                 // Fade out
-                Color bodyColor = Color.Lerp(bacterium.baseColor, Color.white, 0.15f);
+                Color bodyColor = Color.Lerp(bacterium.baseColor, Color.white, 0.05f);
                 bodyColor.a = 1f - t;
                 bodyRenderer.color = bodyColor;
                 bodyRenderer.sortingOrder = 10;
@@ -212,8 +212,8 @@ public sealed class BacteriaRenderSystem
                 coreRenderer.transform.rotation = Quaternion.Euler(0f, 0f, targetAngle);
 
                 // Body: constant color (no energy dimming)
-                Color bodyColor = Color.Lerp(bacterium.baseColor, Color.white, 0.15f);
-                bodyColor = Color.Lerp(bodyColor, Color.white, bacterium.eatingPulse * 0.18f);
+                Color bodyColor = Color.Lerp(bacterium.baseColor, Color.white, 0.05f);
+                bodyColor = Color.Lerp(bodyColor, Color.white, bacterium.eatingPulse * 0.10f);
                 bodyRenderer.color = bodyColor;
                 bodyRenderer.sortingOrder = 10;
 

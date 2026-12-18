@@ -35,16 +35,28 @@ public class BacteriaSim : MonoBehaviour
     // Player stats (replacing upgrade system)
     private float playerSpeed = 2f;
     private float playerEnergyCapacity = 100f;
-    private float playerFoodSearchRadius = 3f;
+    private float playerDetectionRadius = 3f;
+    private float playerDivisionChancePercent = 4f;
     private const float playerAttack = 5f;
     private const float playerDefense = 5f;
 
     // Enemy species stats
     private float enemySpeed = 2f;
     private float enemyEnergyCapacity = 100f;
-    private float enemyFoodSearchRadius = 3f;
+    private float enemyDetectionRadius = 3f;
+    private float enemyDivisionChancePercent = 4f;
     private const float enemyAttack = 5f;
     private const float enemyDefense = 5f;
+
+    // Energy cost model (also used by start-screen preview)
+    private const float MaintenanceSpeedFactor = 0.08f;
+    private const float MaintenanceSearchFactor = 0.05f;
+    private const float MaintenanceCapacityFactor = 0.15f;
+    private const float DivisionCostPerPercent = 0.8f;
+
+    // Wander ally sampling buffers (reused)
+    private Vector2[] wanderAllyPositions = new Vector2[64];
+    private int[] wanderAllyTeamIds = new int[64];
 
     private float enemySpawnAccumulator = 0f;
     private int enemyCarryingCapacity = 20;
@@ -91,6 +103,9 @@ public class BacteriaSim : MonoBehaviour
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
 
+        Screen.fullScreenMode = FullScreenMode.FullScreenWindow;
+        Screen.fullScreen = true;
+
         balanceConfig = Resources.Load<BalanceConfig>("Simulation/BalanceConfig");
         if (balanceConfig == null)
         {
@@ -102,10 +117,10 @@ public class BacteriaSim : MonoBehaviour
         // Apply balance config to local vars
         playerSpeed = balanceConfig.kSpeed > 0 ? 2f : 2f;
         playerEnergyCapacity = 100f * balanceConfig.globalEnergyCapacityMultiplier;
-        playerFoodSearchRadius = 3f;
+        playerDetectionRadius = 3f;
         enemySpeed = 2f;
         enemyEnergyCapacity = 100f * balanceConfig.globalEnergyCapacityMultiplier;
-        enemyFoodSearchRadius = 3f;
+        enemyDetectionRadius = 3f;
         enemyCarryingCapacity = balanceConfig.enemyCarryingCapacity;
         enemySpawnRate = balanceConfig.enemySpawnRate;
 
@@ -122,7 +137,7 @@ public class BacteriaSim : MonoBehaviour
         cam.transform.position = new Vector3(0f, 0f, -10f);
         cameraController = new BacteriaCameraController(cam, worldRect, mapViewportWidth);
         cam.clearFlags = CameraClearFlags.SolidColor;
-        cam.backgroundColor = new Color(0.043f, 0.071f, 0.125f, 1f);
+        cam.backgroundColor = VisualTokens.FieldDeep;
 
         CreateDotSprite();
         CreateFoodSprites();
@@ -172,6 +187,15 @@ public class BacteriaSim : MonoBehaviour
         // Apply custom food spawn rate and energy to food system
         foodSystem.SetCustomSpawnRate(startScreen.FoodSpawnRate);
         foodSystem.SetCustomFoodEnergy(startScreen.FoodEnergy);
+
+        playerSpeed = startScreen.PlayerSpeed;
+        playerEnergyCapacity = startScreen.PlayerEnergyCapacity * balanceConfig.globalEnergyCapacityMultiplier;
+        playerDetectionRadius = startScreen.PlayerSearchRadius;
+        playerDivisionChancePercent = startScreen.PlayerDivisionChance;
+        enemySpeed = startScreen.EnemySpeed;
+        enemyEnergyCapacity = startScreen.EnemyEnergyCapacity * balanceConfig.globalEnergyCapacityMultiplier;
+        enemyDetectionRadius = startScreen.EnemySearchRadius;
+        enemyDivisionChancePercent = startScreen.EnemyDivisionChance;
     }
 
     private void StartSimulation()
@@ -514,7 +538,9 @@ public class BacteriaSim : MonoBehaviour
         {
             string teamName = inspectedBacterium.isEnemy ? "враг" : "игрок";
             float energyFraction = inspectedBacterium.energyCapacity > 0 ? inspectedBacterium.energy / inspectedBacterium.energyCapacity : 0f;
-            float divisionChancePercent = minDivisionChance * Mathf.Pow(maxDivisionChance / minDivisionChance, energyFraction) * 100f;
+            float maxChance = Mathf.Max(0.0001f, inspectedBacterium.divisionChanceMax);
+            float minChance = Mathf.Min(minDivisionChance, maxChance);
+            float divisionChancePercent = minChance * Mathf.Pow(maxChance / minChance, energyFraction) * 100f;
             float energyCost = CalculateEnergyMaintenanceCost(inspectedBacterium);
             float deathFoodEnergy = inspectedBacterium.divisionMemoryEnergy;
 
@@ -523,8 +549,9 @@ public class BacteriaSim : MonoBehaviour
                 $"Скорость: {inspectedBacterium.speed:F1}\n" +
                 $"Шанс деления: {divisionChancePercent:F1}% / сек\n" +
                 $"Энергия: {inspectedBacterium.energy:F1} / {inspectedBacterium.energyCapacity:F1}\n" +
-                $"Радиус поиска: {inspectedBacterium.foodSearchRadius:F1}\n" +
+                $"Радиус обнаружения: {inspectedBacterium.detectionRadius:F1}\n" +
                 $"Расход: {energyCost:F2} / сек\n" +
+                $"Плата за деление: {DivisionCost(inspectedBacterium):F1}\n" +
                 $"При смерти: {deathFoodEnergy:F1} энергии еды";
             if (inspectActionsRow != null) inspectActionsRow.SetActive(true);
         }
@@ -670,6 +697,9 @@ public class BacteriaSim : MonoBehaviour
                 if (cell.divisionSpeedRampTimer < 0f) cell.divisionSpeedRampTimer = 0f;
             }
 
+            // Determine attack chance based on enemy presence, ally density, and energy
+            DetermineAttackChance(cell, deltaTime);
+
             // Energy maintenance cost per second
             float energyCost = CalculateEnergyMaintenanceCost(cell);
             cell.energy -= energyCost * deltaTime;
@@ -695,12 +725,17 @@ public class BacteriaSim : MonoBehaviour
             {
                 float energyFraction = cell.energyCapacity > 0f ? cell.energy / cell.energyCapacity : 0f;
                 // Exponential growth: chance = min * (max/min)^energyFraction
-                float divisionChance = minDivisionChance * Mathf.Pow(maxDivisionChance / minDivisionChance, energyFraction);
+                float maxChance = Mathf.Max(0.0001f, cell.divisionChanceMax);
+                float minChance = Mathf.Min(minDivisionChance, maxChance);
+                float divisionChance = minChance * Mathf.Pow(maxChance / minChance, energyFraction);
                 if (simulationRandom.Value() < divisionChance)
                 {
                     StartDivisionAnimation(cell);
                 }
             }
+
+            // Battle: enemy detection, attack decision, collision damage
+            HandleBattle(cell, deltaTime);
         }
 
         // Simple enemy population control
@@ -711,28 +746,97 @@ public class BacteriaSim : MonoBehaviour
     {
         Vector2 desiredDir = Vector2.zero;
 
-        // Find nearest food within search radius
-        int foodIndex = FindNearestFoodIndex(cell.pos, cell.foodSearchRadius);
-        if (foodIndex >= 0)
+        // If cell wants to attack, move toward nearest enemy
+        if (cell.wantToAttack)
         {
-            Food food = foods[foodIndex];
-            Vector2 toFood = food.pos - cell.pos;
-            if (toFood.sqrMagnitude > 0.0001f)
+            Bacterium enemy = FindNearestEnemyInDetectionRadius(cell);
+            if (enemy != null)
             {
-                desiredDir = toFood.normalized;
+                Vector2 toEnemy = enemy.pos - cell.pos;
+                float distSq = toEnemy.sqrMagnitude;
+                float attackRadius = 0.3f * 0.3f; // Collision radius
+
+                if (distSq > attackRadius)
+                {
+                    // Move toward enemy
+                    desiredDir = toEnemy.normalized;
+                }
+                else
+                {
+                    // Already colliding - handle collision damage and impulse
+                    ApplyBattleCollision(cell, enemy);
+                    // After collision, randomly decide to continue attacking or flee
+                    float energyFraction = cell.energyCapacity > 0f ? cell.energy / cell.energyCapacity : 0f;
+                    cell.wantToAttack = simulationRandom.Value() < Mathf.Lerp(1.0f, 0.3f, energyFraction);
+                    
+                    if (cell.wantToAttack)
+                    {
+                        // Continue attacking: move toward enemy again
+                        desiredDir = toEnemy.normalized;
+                    }
+                    else
+                    {
+                        // Flee: move away from enemy
+                        desiredDir = -toEnemy.normalized;
+                    }
+                }
+            }
+            else
+            {
+                // No enemy found in radius, stop wanting to attack
+                cell.wantToAttack = false;
             }
         }
-        else
+
+        // If still no desired direction, seek food or wander
+        if (desiredDir.sqrMagnitude < 0.0001f)
         {
-            // Wander behavior
-            cell.wanderTimer -= deltaTime;
-            if (cell.wanderTimer <= 0f)
+            // Find nearest food within search radius (skip food claimed by closer ally)
+            int foodIndex = FindNearestFoodIndex(cell);
+            if (foodIndex >= 0)
             {
-                cell.wanderAngle += simulationRandom.Range(-1f, 1f);
-                cell.wanderTimer = simulationRandom.Range(0.5f, 2f);
+                Food food = foods[foodIndex];
+                Vector2 toFood = food.pos - cell.pos;
+                if (toFood.sqrMagnitude > 0.0001f)
+                {
+                    desiredDir = toFood.normalized;
+                }
+                else
+                {
+                    // Wander behavior: prefer directions with fewer allies
+                    cell.wanderTimer -= deltaTime;
+                    if (cell.wanderTimer <= 0f)
+                    {
+                        int allyCount = FillWanderAllies(cell);
+                        cell.wanderAngle = WanderDirectionSelector.Choose(
+                            cell.pos, cell.wanderAngle, cell.teamId,
+                            wanderAllyPositions, wanderAllyTeamIds, allyCount,
+                            simulationRandom.Value());
+                        cell.wanderTimer = simulationRandom.Range(0.5f, 2f);
+                    }
+                    desiredDir = new Vector2(Mathf.Cos(cell.wanderAngle), Mathf.Sin(cell.wanderAngle));
+                }
             }
-            desiredDir = new Vector2(Mathf.Cos(cell.wanderAngle), Mathf.Sin(cell.wanderAngle));
+            else
+            {
+                // Wander behavior
+                cell.wanderTimer -= deltaTime;
+                if (cell.wanderTimer <= 0f)
+                {
+                    int allyCount = FillWanderAllies(cell);
+                    cell.wanderAngle = WanderDirectionSelector.Choose(
+                        cell.pos, cell.wanderAngle, cell.teamId,
+                        wanderAllyPositions, wanderAllyTeamIds, allyCount,
+                        simulationRandom.Value());
+                    cell.wanderTimer = simulationRandom.Range(0.5f, 2f);
+                }
+                desiredDir = new Vector2(Mathf.Cos(cell.wanderAngle), Mathf.Sin(cell.wanderAngle));
+            }
         }
+
+        desiredDir = ApplyWorldBoundaryAvoidance(cell, desiredDir);
+
+        desiredDir = ApplyWorldBoundaryAvoidance(cell, desiredDir);
 
         // Speed multiplier for post-division ramp-up (0% to 100% over 2 seconds)
         float speedMultiplier = 1f;
@@ -796,33 +900,84 @@ public class BacteriaSim : MonoBehaviour
         }
     }
 
+    public static float PreviewMaintenanceCost(float speed, float searchRadius, float energyCapacity)
+    {
+        return MaintenanceSpeedFactor * speed * speed +
+            MaintenanceSearchFactor * searchRadius +
+            MaintenanceCapacityFactor * Mathf.Sqrt(Mathf.Max(0f, energyCapacity));
+    }
+
+    public static float PreviewDivisionCost(float divisionChancePercent)
+    {
+        return Mathf.Max(0f, divisionChancePercent) * DivisionCostPerPercent;
+    }
+
+    private float DivisionCost(Bacterium cell)
+    {
+        return cell.divisionChanceMax * 100f * DivisionCostPerPercent;
+    }
+
     private float CalculateEnergyMaintenanceCost(Bacterium cell)
     {
         return balanceConfig.baseMaintenanceCost +
-            balanceConfig.kSpeed * cell.speed +
-            balanceConfig.kSearch * cell.foodSearchRadius +
+            MaintenanceSpeedFactor * cell.speed * cell.speed +
+            MaintenanceSearchFactor * cell.detectionRadius +
             balanceConfig.kAttack * cell.attack +
-            balanceConfig.kDefense * cell.defense;
+            balanceConfig.kDefense * cell.defense +
+            MaintenanceCapacityFactor * Mathf.Sqrt(Mathf.Max(0f, cell.energyCapacity));
     }
 
-    private int FindNearestFoodIndex(Vector2 position, float maxRadius)
+    private int FindNearestFoodIndex(Bacterium cell)
     {
         int best = -1;
-        float bestDistSq = maxRadius * maxRadius;
+        float bestDistSq = cell.detectionRadius * cell.detectionRadius;
 
         for (int i = 0; i < foods.Count; i++)
         {
             Food food = foods[i];
             if (food.eaterId != 0) continue; // Already being eaten
 
-            float distSq = (food.pos - position).sqrMagnitude;
-            if (distSq < bestDistSq)
-            {
-                bestDistSq = distSq;
-                best = i;
-            }
+            float distSq = (food.pos - cell.pos).sqrMagnitude;
+            if (distSq >= bestDistSq) continue;
+            if (IsFoodClaimedByCloserAlly(cell, i, distSq)) continue;
+
+            bestDistSq = distSq;
+            best = i;
         }
         return best;
+    }
+
+    private bool IsFoodClaimedByCloserAlly(Bacterium self, int foodIndex, float selfDistSq)
+    {
+        Food food = foods[foodIndex];
+        for (int i = 0; i < bacteria.Count; i++)
+        {
+            Bacterium other = bacteria[i];
+            if (other == self) continue;
+            if (other.teamId != self.teamId) continue;
+            if (other.animState != Bacterium.AnimState.None) continue;
+
+            float otherDistSq = (food.pos - other.pos).sqrMagnitude;
+            if (otherDistSq > other.detectionRadius * other.detectionRadius) continue;
+            if (otherDistSq < selfDistSq) return true;
+        }
+        return false;
+    }
+
+    private Vector2 ApplyWorldBoundaryAvoidance(Bacterium cell, Vector2 desiredDir)
+    {
+        Rect bounds = foodSystem.GetWorldBounds();
+        float margin = 1.5f;
+        Vector2 inward = Vector2.zero;
+
+        if (cell.pos.x < bounds.xMin + margin) inward.x = 1f;
+        if (cell.pos.x > bounds.xMax - margin) inward.x = -1f;
+        if (cell.pos.y < bounds.yMin + margin) inward.y = 1f;
+        if (cell.pos.y > bounds.yMax - margin) inward.y = -1f;
+
+        if (inward.sqrMagnitude < 0.0001f) return desiredDir;
+        if (desiredDir.sqrMagnitude < 0.0001f) return inward.normalized;
+        return (desiredDir.normalized + inward.normalized * 2f).normalized;
     }
 
     private void ClampCellToWorld(Bacterium cell)
@@ -834,6 +989,150 @@ public class BacteriaSim : MonoBehaviour
         if (cell.pos.x > bounds.xMax - margin) { cell.pos.x = bounds.xMax - margin; cell.vel.x = -Mathf.Abs(cell.vel.x); }
         if (cell.pos.y < bounds.yMin + margin) { cell.pos.y = bounds.yMin + margin; cell.vel.y = Mathf.Abs(cell.vel.y); }
         if (cell.pos.y > bounds.yMax - margin) { cell.pos.y = bounds.yMax - margin; cell.vel.y = -Mathf.Abs(cell.vel.y); }
+    }
+
+    /// <summary>Handles battle mechanics: enemy detection and attack decision.</summary>
+    /// <returns>True if cell wants to attack, false if fleeing or no enemy.</returns>
+    private bool HandleBattle(Bacterium cell, float deltaTime)
+    {
+        // Find nearest enemy within detection radius
+        Bacterium enemy = FindNearestEnemyInDetectionRadius(cell);
+        if (enemy == null) return cell.wantToAttack;
+
+        // Decide attack: lower energy = higher chance to attack (inverse relationship)
+        // Less energy = more desperate, more likely to attack
+        // 1.0 at 0 energy, 0.3 at full energy
+        float energyFraction = cell.energyCapacity > 0f ? cell.energy / cell.energyCapacity : 0f;
+        float attackChance = Mathf.Lerp(1.0f, 0.3f, energyFraction);
+        cell.wantToAttack = simulationRandom.Value() < attackChance;
+
+        // If enemy died this frame, skip
+        if (cell.animState != Bacterium.AnimState.None) return cell.wantToAttack;
+
+        // If cell wants to attack, return true - UpdateMovement will handle moving toward enemy
+        return cell.wantToAttack;
+    }
+
+    /// <summary>Finds the nearest enemy cell within this cell's detection radius.</summary>
+    private Bacterium FindNearestEnemyInDetectionRadius(Bacterium cell)
+    {
+        Bacterium nearest = null;
+        float nearestDistSq = cell.detectionRadius * cell.detectionRadius;
+
+        for (int i = 0; i < bacteria.Count; i++)
+        {
+            Bacterium other = bacteria[i];
+            if (other == cell) continue;
+            if (other.teamId == cell.teamId) continue; // Same team = ignore
+            if (other.animState != Bacterium.AnimState.None) continue; // Dying/dividing cells don't count
+
+            float distSq = (other.pos - cell.pos).sqrMagnitude;
+            if (distSq >= nearestDistSq) continue;
+
+            nearestDistSq = distSq;
+            nearest = other;
+        }
+        return nearest;
+    }
+
+    /// <summary>Applies damage to both cells on collision and pushes them apart.</summary>
+    private void ApplyBattleCollision(Bacterium attacker, Bacterium defender)
+    {
+        // Damage calculation: attack vs defense
+        float damageToDefender = Mathf.Max(1f, attacker.attack - defender.defense);
+        float damageToAttacker = Mathf.Max(1f, defender.attack - attacker.defense);
+
+        // Apply damage (energy serves as health)
+        attacker.energy -= damageToDefender;
+        defender.energy -= damageToAttacker;
+
+        // Apply impulse (push away from each other)
+        // Calculate direction from attacker to defender
+        Vector2 toDefender = defender.pos - attacker.pos;
+        float dist = toDefender.magnitude;
+        if (dist > 0f)
+        {
+            Vector2 impulseDir = toDefender.normalized;
+            const float impulseMagnitude = 2.5f;
+            attacker.vel = -impulseDir * impulseMagnitude; // Push attacker away from defender
+            defender.vel = impulseDir * impulseMagnitude;  // Push defender away from attacker
+        }
+
+        // Post-impulse timer: after this, cell re-evaluates flee vs attack
+        attacker.postImpulseFleeTimer = 0.3f;
+        defender.postImpulseFleeTimer = 0.3f;
+
+        // Check for immediate death
+        if (attacker.energy <= 0f) StartDeathAnimation(attacker);
+        if (defender.energy <= 0f) StartDeathAnimation(defender);
+    }
+
+    /// <summary>
+    /// Determines attack chance using formula: P = allyEnergy / (allyEnergy + 3 × enemyEnergy)
+    // This naturally gives: 100% if allies have all energy,
+    // 0% if enemies have all energy, 25% if equal energy
+    /// </summary>
+    private void DetermineAttackChance(Bacterium cell, float deltaTime)
+    {
+        // Sum total energy of allies and enemies within detection radius
+        float allyEnergySum = 0f;
+        float enemyEnergySum = 0f;
+        
+        for (int i = 0; i < bacteria.Count; i++)
+        {
+            Bacterium other = bacteria[i];
+            if (other == cell) continue;
+            
+            float distSq = (other.pos - cell.pos).sqrMagnitude;
+            float radiusSq = cell.detectionRadius * cell.detectionRadius;
+            
+            if (distSq >= radiusSq) continue;
+            
+            if (other.teamId == cell.teamId)
+            {
+                allyEnergySum += other.energy;
+            }
+            else
+            {
+                enemyEnergySum += other.energy;
+            }
+        }
+        
+        // Formula: P = allyEnergy / (allyEnergy + 3 × enemyEnergy)
+        // The factor 3 makes enemies count 3x more than allies in the decision
+        float denominator = allyEnergySum + 3f * enemyEnergySum;
+        
+        // Avoid divide by zero (shouldn't happen since denominator >= 0, but be safe)
+        float attackChance = denominator > 0f ? allyEnergySum / denominator : 0.5f;
+        
+        // Clamp to valid range (should already be 0-1, but safety check)
+        attackChance = Mathf.Clamp01(attackChance);
+        
+        cell.wantToAttack = simulationRandom.Value() < attackChance;
+    }
+
+    private int FillWanderAllies(Bacterium self)
+    {
+        int count = 0;
+        for (int i = 0; i < bacteria.Count; i++)
+        {
+            Bacterium other = bacteria[i];
+            if (other == self) continue;
+            if (other.teamId != self.teamId) continue;
+            if (other.animState != Bacterium.AnimState.None) continue;
+
+            if (count >= wanderAllyPositions.Length)
+            {
+                int newSize = wanderAllyPositions.Length * 2;
+                System.Array.Resize(ref wanderAllyPositions, newSize);
+                System.Array.Resize(ref wanderAllyTeamIds, newSize);
+            }
+
+            wanderAllyPositions[count] = other.pos;
+            wanderAllyTeamIds[count] = other.teamId;
+            count++;
+        }
+        return count;
     }
 
     private void UpdateEnemyPopulation(float deltaTime)
@@ -876,7 +1175,7 @@ public class BacteriaSim : MonoBehaviour
             energy = daughterEnergy,
             energyCapacity = parent.energyCapacity,
             speed = parent.speed,
-            foodSearchRadius = parent.foodSearchRadius,
+            detectionRadius = parent.detectionRadius,
             attack = parent.attack,
             defense = parent.defense,
             age = 0f,
@@ -887,7 +1186,8 @@ public class BacteriaSim : MonoBehaviour
             wanderAngle = simulationRandom.Range(0f, 360f) * Mathf.Deg2Rad,
             wanderTimer = simulationRandom.Range(0.5f, 2f),
             acceleration = 50f,
-            divisionMemoryEnergy = divisionMemoryEnergy
+            divisionMemoryEnergy = divisionMemoryEnergy,
+            divisionChanceMax = parent.divisionChanceMax
         };
 
         // Parent becomes one daughter: new energy + memorized division energy
@@ -900,6 +1200,15 @@ public class BacteriaSim : MonoBehaviour
 
     private void StartDivisionAnimation(Bacterium parent)
     {
+        float cost = DivisionCost(parent);
+        if (parent.energy <= cost)
+        {
+            parent.energy = 0f;
+            StartDeathAnimation(parent);
+            return;
+        }
+        parent.energy -= cost;
+
         // Pick random direction for the two cells to fly apart
         float angle = simulationRandom.Range(0f, 360f) * Mathf.Deg2Rad;
         parent.animDirection = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
@@ -929,7 +1238,7 @@ public class BacteriaSim : MonoBehaviour
             energy = daughterEnergy,
             energyCapacity = parent.energyCapacity,
             speed = parent.speed,
-            foodSearchRadius = parent.foodSearchRadius,
+            detectionRadius = parent.detectionRadius,
             attack = parent.attack,
             defense = parent.defense,
             age = 0f,
@@ -944,7 +1253,8 @@ public class BacteriaSim : MonoBehaviour
             divisionSpeedRampTimer = divisionSpeedRampDuration, // Start at max, counts down to 0
             animState = Bacterium.AnimState.None,
             animTimer = 0f,
-            animScale = 1f
+            animScale = 1f,
+            divisionChanceMax = parent.divisionChanceMax
         };
 
         // Parent becomes one daughter: flies in opposite direction
@@ -983,7 +1293,8 @@ public class BacteriaSim : MonoBehaviour
     {
         float energyCapacity = isEnemy ? enemyEnergyCapacity : playerEnergyCapacity;
         float speed = isEnemy ? enemySpeed : playerSpeed;
-        float foodSearchRadius = isEnemy ? enemyFoodSearchRadius : playerFoodSearchRadius;
+        float detectionRadius = isEnemy ? enemyDetectionRadius : playerDetectionRadius;
+        float divisionChanceMax = (isEnemy ? enemyDivisionChancePercent : playerDivisionChancePercent) * 0.01f;
         float attack = isEnemy ? enemyAttack : playerAttack;
         float defense = isEnemy ? enemyDefense : playerDefense;
 
@@ -997,7 +1308,7 @@ public class BacteriaSim : MonoBehaviour
             energy = energyCapacity,
             energyCapacity = energyCapacity,
             speed = speed,
-            foodSearchRadius = foodSearchRadius,
+            detectionRadius = detectionRadius,
             attack = attack,
             defense = defense,
             age = 0f,
@@ -1008,7 +1319,8 @@ public class BacteriaSim : MonoBehaviour
             wanderAngle = simulationRandom.Range(0f, 360f) * Mathf.Deg2Rad,
             wanderTimer = simulationRandom.Range(0.5f, 2f),
             acceleration = 50f,
-            divisionMemoryEnergy = 0f
+            divisionMemoryEnergy = 0f,
+            divisionChanceMax = divisionChanceMax
         };
 
         return b;
@@ -1040,20 +1352,93 @@ public class BacteriaSim : MonoBehaviour
     private void CreateCellSprites()
     {
         // Create detailed cell-like sprites for player and enemy
-        cellSprites["player"] = CreateCellSprite(new Color(0.24f, 0.58f, 1f, 1f), new Color(0.4f, 0.7f, 1f, 1f));
-        cellSprites["enemy"] = CreateCellSprite(new Color(1f, 0.26f, 0.22f, 1f), new Color(1f, 0.5f, 0.4f, 1f));
+        cellSprites["player"] = CreateCellSprite(VisualTokens.PlayerMembrane, VisualTokens.PlayerCytoplasm);
+        cellSprites["enemy"] = CreateCellSprite(VisualTokens.EnemyMembrane, VisualTokens.EnemyCytoplasm);
     }
 
     private Sprite CreateCellSprite(Color membraneColor, Color cytoplasmColor)
+    {
+        int size = 96;
+        Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        tex.filterMode = FilterMode.Bilinear;
+        Color[] pixels = new Color[size * size];
+        float center = (size - 1) * 0.5f;
+        float outer = size * 0.37f;
+        float halo = size * 0.49f;
+
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float dx = x - center;
+                float dy = y - center;
+                float dist = Mathf.Sqrt(dx * dx + dy * dy);
+
+                if (dist > halo)
+                {
+                    pixels[y * size + x] = Color.clear;
+                    continue;
+                }
+
+                if (dist > outer)
+                {
+                    float t = (halo - dist) / (halo - outer);
+                    Color glowColor = membraneColor;
+                    glowColor.a = 0f;
+                    pixels[y * size + x] = glowColor;
+                    continue;
+                }
+
+                float edge = dist / outer;
+                float light = Mathf.Clamp01(0.5f + (-dx * 0.55f + dy * 0.83f) / (outer * 1.6f));
+                Color c = Color.Lerp(cytoplasmColor * 0.55f, Color.Lerp(cytoplasmColor, Color.white, 0.20f), light);
+                c = Color.Lerp(c, membraneColor * 0.80f, Mathf.SmoothStep(0.78f, 0.96f, edge));
+
+                float innerRing = Mathf.SmoothStep(0.58f, 0.74f, edge) * (1f - Mathf.SmoothStep(0.74f, 0.86f, edge));
+                c = Color.Lerp(c, Color.Lerp(membraneColor, Color.white, 0.35f), innerRing * 0.25f);
+
+                float nucleus = 1f - Mathf.SmoothStep(0f, 0.34f, edge);
+                c = Color.Lerp(c, cytoplasmColor * 0.45f, nucleus * 0.55f);
+
+                float hx = dx + outer * 0.35f;
+                float hy = dy - outer * 0.35f;
+                float spec = Mathf.Clamp01(1f - Mathf.Sqrt(hx * hx + hy * hy) / (outer * 0.28f));
+                c = Color.Lerp(c, Color.white, spec * 0.22f);
+
+                float noise = Mathf.PerlinNoise(x * 0.18f, y * 0.18f);
+                c *= 0.92f + noise * 0.16f;
+                c.a = 1f;
+                pixels[y * size + x] = c;
+            }
+        }
+        tex.SetPixels(pixels);
+        tex.Apply();
+        return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
+    }
+
+    private void CreateFoodSprites()
+    {
+        foodSprites = new Sprite[3];
+        foodColors = new Color[3];
+
+        Color[] membranes = { VisualTokens.FoodGreen, VisualTokens.FoodMint, VisualTokens.FoodLime };
+
+        for (int i = 0; i < foodSprites.Length; i++)
+        {
+            foodSprites[i] = CreateFoodCellSprite(membranes[i], Color.Lerp(membranes[i], Color.white, 0.60f));
+            foodColors[i] = Color.white;
+        }
+    }
+
+    private Sprite CreateFoodCellSprite(Color membraneColor, Color innerColor)
     {
         int size = 64;
         Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
         tex.filterMode = FilterMode.Bilinear;
         Color[] pixels = new Color[size * size];
-        float center = size * 0.5f - 0.5f;
-        float outerRadius = size * 0.45f;
-        float innerRadius = outerRadius * 0.75f;
-        float nucleusRadius = outerRadius * 0.35f;
+        float center = (size - 1) * 0.5f;
+        float outer = size * 0.30f;
+        float halo = size * 0.49f;
 
         for (int y = 0; y < size; y++)
         {
@@ -1063,213 +1448,132 @@ public class BacteriaSim : MonoBehaviour
                 float dy = y - center;
                 float dist = Mathf.Sqrt(dx * dx + dy * dy);
 
-                if (dist > outerRadius)
+                if (dist > halo)
                 {
-                    pixels[y * size + x] = new Color(0, 0, 0, 0);
+                    pixels[y * size + x] = Color.clear;
                     continue;
                 }
 
-                // Membrane (outer ring)
-                float membraneThickness = outerRadius * 0.12f;
-                float membraneAlpha = 0f;
-                if (dist > outerRadius - membraneThickness)
+                if (dist > outer)
                 {
-                    float t = (dist - (outerRadius - membraneThickness)) / membraneThickness;
-                    membraneAlpha = Mathf.SmoothStep(1f, 0f, t) * 0.9f;
+                    float t = (halo - dist) / (halo - outer);
+                    Color glow = membraneColor;
+                    glow.a = 0f;
+                    pixels[y * size + x] = glow;
+                    continue;
                 }
 
-                // Cytoplasm (inner area)
-                float cytoAlpha = 0f;
-                if (dist <= outerRadius - membraneThickness)
-                {
-                    cytoAlpha = Mathf.Lerp(0.6f, 0.9f, 1f - dist / (outerRadius - membraneThickness));
-                }
+                float edge = dist / outer;
+                Color c = Color.Lerp(innerColor, membraneColor, Mathf.SmoothStep(0.55f, 1f, edge));
+                float core = 1f - Mathf.SmoothStep(0f, 0.55f, edge);
+                c = Color.Lerp(c, Color.white, core * 0.45f);
 
-                // Nucleus (center)
-                float nucleusAlpha = 0f;
-                if (dist < nucleusRadius)
-                {
-                    nucleusAlpha = Mathf.SmoothStep(0.8f, 0.3f, dist / nucleusRadius);
-                }
-
-                // Combine layers
-                Color c = Color.clear;
-                if (dist > outerRadius - membraneThickness)
-                {
-                    c = Color.Lerp(cytoplasmColor, membraneColor, membraneAlpha);
-                    c.a = Mathf.Max(cytoAlpha, membraneAlpha);
-                }
-                else if (dist < nucleusRadius)
-                {
-                    // Nucleus - slightly darker version of cytoplasm
-                    Color nucleusColor = cytoplasmColor * 0.7f;
-                    c = Color.Lerp(cytoplasmColor, nucleusColor, nucleusAlpha);
-                    c.a = cytoAlpha;
-                }
-                else
-                {
-                    c = cytoplasmColor;
-                    c.a = cytoAlpha;
-                }
-
-                // Add some organelle noise
-                float noise = Mathf.PerlinNoise(x * 0.15f, y * 0.15f);
-                c.r = Mathf.Lerp(c.r, c.r * 0.9f, noise * 0.1f);
-                c.g = Mathf.Lerp(c.g, c.g * 0.9f, noise * 0.1f);
-                c.b = Mathf.Lerp(c.b, c.b * 0.9f, noise * 0.1f);
-
+                float vertical = Mathf.Clamp01(1f - Mathf.Abs(dx) / (outer * 0.10f)) *
+                    Mathf.Clamp01(1f - Mathf.Abs(dy) / (outer * 0.70f));
+                float horizontal = Mathf.Clamp01(1f - Mathf.Abs(dy) / (outer * 0.10f)) *
+                    Mathf.Clamp01(1f - Mathf.Abs(dx) / (outer * 0.70f));
+                c = Color.Lerp(c, Color.white, Mathf.Max(vertical, horizontal) * 0.35f);
+                c.a = 1f;
                 pixels[y * size + x] = c;
             }
         }
         tex.SetPixels(pixels);
         tex.Apply();
-        return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 64f);
-    }
-
-    private void CreateFoodSprites()
-    {
-        foodSprites = new Sprite[1];
-        foodColors = new Color[1];
-
-        // All food - green nutrient cells
-        foodSprites[0] = CreateFoodCellSprite(new Color(0.3f, 0.9f, 0.4f, 1f), new Color(0.5f, 1f, 0.6f, 1f));
-        foodColors[0] = new Color(0.3f, 0.9f, 0.4f, 1f);
-    }
-
-    private Sprite CreateFoodCellSprite(Color membraneColor, Color innerColor)
-    {
-        int size = 32;
-        Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
-        tex.filterMode = FilterMode.Bilinear;
-        Color[] pixels = new Color[size * size];
-        float center = size * 0.5f - 0.5f;
-        float outerRadius = size * 0.42f;
-        float innerRadius = outerRadius * 0.6f;
-
-        for (int y = 0; y < size; y++)
-        {
-            for (int x = 0; x < size; x++)
-            {
-                float dx = x - center;
-                float dy = y - center;
-                float dist = Mathf.Sqrt(dx * dx + dy * dy);
-
-                if (dist > outerRadius)
-                {
-                    pixels[y * size + x] = new Color(0, 0, 0, 0);
-                    continue;
-                }
-
-                // Membrane
-                float membraneThickness = outerRadius * 0.18f;
-                float membraneAlpha = 0f;
-                if (dist > outerRadius - membraneThickness)
-                {
-                    float t = (dist - (outerRadius - membraneThickness)) / membraneThickness;
-                    membraneAlpha = Mathf.SmoothStep(1f, 0f, t) * 0.95f;
-                }
-
-                // Inner content
-                float innerAlpha = 0f;
-                if (dist <= outerRadius - membraneThickness)
-                {
-                    innerAlpha = Mathf.Lerp(0.7f, 0.95f, 1f - dist / (outerRadius - membraneThickness));
-                }
-
-                Color c;
-                if (dist > outerRadius - membraneThickness)
-                {
-                    c = Color.Lerp(innerColor, membraneColor, membraneAlpha);
-                    c.a = Mathf.Max(innerAlpha, membraneAlpha);
-                }
-                else if (dist < innerRadius)
-                {
-                    // Core
-                    Color coreColor = innerColor * 1.2f;
-                    c = Color.Lerp(innerColor, coreColor, 1f - dist / innerRadius);
-                    c.a = innerAlpha;
-                }
-                else
-                {
-                    c = innerColor;
-                    c.a = innerAlpha;
-                }
-
-                pixels[y * size + x] = c;
-            }
-        }
-        tex.SetPixels(pixels);
-        tex.Apply();
-        return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 32f);
+        return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
     }
 
     private void CreateBackground()
     {
-        // Create a bacterial environment background
-        int size = 512;
+        int size = 1024;
         backgroundTexture = new Texture2D(size, size, TextureFormat.RGBA32, false);
         backgroundTexture.filterMode = FilterMode.Bilinear;
-        backgroundTexture.wrapMode = TextureWrapMode.Repeat;
+        backgroundTexture.wrapMode = TextureWrapMode.Clamp;
         Color[] pixels = new Color[size * size];
 
-        // Base color - ~55% brightness bluish/greenish microscopic environment
-        Color baseColor = new Color(0.38f, 0.43f, 0.50f, 1f);
+        Color deep = VisualTokens.FieldDeep;
+        Color lit = VisualTokens.FieldLit;
 
         for (int y = 0; y < size; y++)
         {
             for (int x = 0; x < size; x++)
             {
-                // Multi-layered noise for organic feel
-                float noise1 = Mathf.PerlinNoise(x * 0.01f, y * 0.01f);
-                float noise2 = Mathf.PerlinNoise(x * 0.03f + 100f, y * 0.03f + 100f);
-                float noise3 = Mathf.PerlinNoise(x * 0.08f + 500f, y * 0.08f + 500f);
+                float cloud = Mathf.PerlinNoise(x * 0.004f, y * 0.004f) * 0.65f +
+                    Mathf.PerlinNoise(x * 0.014f + 40f, y * 0.014f + 40f) * 0.35f;
+                Color c = Color.Lerp(deep, lit, cloud);
 
-                // Combine noises for organic texture
-                float combined = noise1 * 0.5f + noise2 * 0.3f + noise3 * 0.2f;
+                float gx = Mathf.Abs(Mathf.Repeat(x / 64f, 1f) - 0.5f) * 2f;
+                float gy = Mathf.Abs(Mathf.Repeat(y / 64f, 1f) - 0.5f) * 2f;
+                float grid = Mathf.SmoothStep(0.965f, 1f, Mathf.Max(gx, gy)) * 0.045f;
+                c += new Color(grid * 0.5f, grid * 0.9f, grid * 0.8f, 0f);
 
-                // Add subtle grid-like structure (microscopic grid)
-                float gridX = Mathf.Abs(Mathf.Repeat(x * 0.05f, 1f) - 0.5f) * 2f;
-                float gridY = Mathf.Abs(Mathf.Repeat(y * 0.05f, 1f) - 0.5f) * 2f;
-                float grid = Mathf.Max(gridX, gridY);
-                float gridPattern = Mathf.SmoothStep(0f, 1f, grid - 0.95f) * 0.02f;
+                float speck = Mathf.PerlinNoise(x * 0.09f + 700f, y * 0.09f + 700f);
+                if (speck > 0.94f)
+                {
+                    float a = (speck - 0.94f) * 0.45f;
+                    c += new Color(a * 0.35f, a * 0.55f, a * 0.50f, 0f);
+                }
 
-                // Add some "floating particles" in the medium
-                float particles = 0f;
-                float p1 = Mathf.PerlinNoise(x * 0.1f + 1000f, y * 0.1f + 1000f);
-                float p2 = Mathf.PerlinNoise(x * 0.15f + 2000f, y * 0.15f + 2000f);
-                if (p1 > 0.97f) particles += (p1 - 0.97f) * 0.1f;
-                if (p2 > 0.98f) particles += (p2 - 0.98f) * 0.08f;
-
-                Color c = baseColor;
-                // Subtle color variation
-                c.r += combined * 0.015f;
-                c.g += combined * 0.02f;
-                c.b += combined * 0.025f;
-                // Grid lines
-                c.r += gridPattern;
-                c.g += gridPattern * 0.5f;
-                c.b += gridPattern * 0.3f;
-                // Particles
-                c.r += particles;
-                c.g += particles * 0.8f;
-                c.b += particles * 0.6f;
+                float u = x / (float)(size - 1);
+                float v = y / (float)(size - 1);
+                float vignette = Mathf.SmoothStep(0.28f, 0.72f,
+                    Mathf.Sqrt((u - 0.5f) * (u - 0.5f) + (v - 0.5f) * (v - 0.5f)));
+                c *= 1f - vignette * 0.22f;
 
                 pixels[y * size + x] = c;
             }
         }
         backgroundTexture.SetPixels(pixels);
         backgroundTexture.Apply();
-        backgroundSprite = Sprite.Create(backgroundTexture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+        float pixelsPerUnit = size / Mathf.Max(worldRect.width, worldRect.height);
+        backgroundSprite = Sprite.Create(backgroundTexture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), pixelsPerUnit);
 
-        // Create background GameObject
         GameObject bgGo = new GameObject("Background");
         bgGo.transform.SetParent(transform, false);
-        bgGo.transform.position = new Vector3(0, 0, 10f); // Behind everything
+        bgGo.transform.position = new Vector3(0, 0, 10f);
         SpriteRenderer bgRenderer = bgGo.AddComponent<SpriteRenderer>();
         bgRenderer.sprite = backgroundSprite;
         bgRenderer.sortingOrder = -100;
-        bgRenderer.drawMode = SpriteDrawMode.Tiled;
-        bgRenderer.size = new Vector2(worldRect.width, worldRect.height);
+
+        CreateBorderLines(bgGo.transform);
+    }
+
+    private void CreateBorderLines(Transform parent)
+    {
+        Texture2D lineTex = new Texture2D(4, 4, TextureFormat.RGBA32, false);
+        Color[] pixels = new Color[16];
+        for (int i = 0; i < pixels.Length; i++) pixels[i] = Color.white;
+        lineTex.SetPixels(pixels);
+        lineTex.Apply();
+        Sprite line = Sprite.Create(lineTex, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 4f);
+
+        float cx = worldRect.center.x;
+        float cy = worldRect.center.y;
+        float w = worldRect.width;
+        float h = worldRect.height;
+        Color glow = new Color(VisualTokens.Accent.r, VisualTokens.Accent.g, VisualTokens.Accent.b, 0.12f);
+        Color core = new Color(VisualTokens.Accent.r, VisualTokens.Accent.g, VisualTokens.Accent.b, 0.42f);
+
+        AddBorderLine(parent, line, new Vector2(cx, worldRect.yMin), new Vector2(w, 0.14f), glow, -60);
+        AddBorderLine(parent, line, new Vector2(cx, worldRect.yMax), new Vector2(w, 0.14f), glow, -60);
+        AddBorderLine(parent, line, new Vector2(worldRect.xMin, cy), new Vector2(0.14f, h), glow, -60);
+        AddBorderLine(parent, line, new Vector2(worldRect.xMax, cy), new Vector2(0.14f, h), glow, -60);
+
+        AddBorderLine(parent, line, new Vector2(cx, worldRect.yMin), new Vector2(w, 0.028f), core, -55);
+        AddBorderLine(parent, line, new Vector2(cx, worldRect.yMax), new Vector2(w, 0.028f), core, -55);
+        AddBorderLine(parent, line, new Vector2(worldRect.xMin, cy), new Vector2(0.028f, h), core, -55);
+        AddBorderLine(parent, line, new Vector2(worldRect.xMax, cy), new Vector2(0.028f, h), core, -55);
+    }
+
+    private void AddBorderLine(Transform parent, Sprite sprite, Vector2 pos, Vector2 size, Color color, int order)
+    {
+        GameObject go = new GameObject("Border");
+        go.transform.SetParent(parent, false);
+        go.transform.position = new Vector3(pos.x, pos.y, 9f);
+        go.transform.localScale = new Vector3(size.x, size.y, 1f);
+        SpriteRenderer renderer = go.AddComponent<SpriteRenderer>();
+        renderer.sprite = sprite;
+        renderer.color = color;
+        renderer.sortingOrder = order;
     }
 
     private void CreateRoots()
@@ -1287,8 +1591,8 @@ public class BacteriaSim : MonoBehaviour
     {
         Color[] teamPalette =
         {
-            new Color(0.24f, 0.58f, 1f, 1f), // Blue for player
-            new Color(1f, 0.26f, 0.22f, 1f)  // Red for enemy
+            VisualTokens.PlayerCytoplasm, // Blue for player
+            VisualTokens.EnemyCytoplasm   // Red for enemy
         };
         return teamPalette[Mathf.Clamp(teamId, 0, teamPalette.Length - 1)];
     }
@@ -1297,5 +1601,48 @@ public class BacteriaSim : MonoBehaviour
     {
         if (dotTex != null) Destroy(dotTex);
         if (backgroundTexture != null) Destroy(backgroundTexture);
+    }
+
+    private void OnDrawGizmos()
+    {
+        bool showWorldBounds = startScreen == null || startScreen.showWorldBounds;
+        bool showFoodSpawnBounds = startScreen == null || startScreen.showFoodSpawnBounds;
+        bool showDetectionRanges = startScreen == null || startScreen.showDetectionRanges;
+
+        if (showWorldBounds)
+        {
+            Gizmos.color = new Color(0.2f, 0.7f, 0.9f, 0.3f);
+            Gizmos.DrawWireCube(new Vector3(worldRect.center.x, worldRect.center.y, 0f), new Vector3(worldRect.width, worldRect.height, 1f));
+        }
+
+        if (showFoodSpawnBounds)
+        {
+            // Random food spawns within world bounds inset by 1 (see BacteriaFoodSystem.SpawnRandomFood)
+            Gizmos.color = new Color(1f, 0.8f, 0.2f, 0.3f);
+            Gizmos.DrawWireCube(new Vector3(worldRect.center.x, worldRect.center.y, 0f),
+                new Vector3(worldRect.width - 2f, worldRect.height - 2f, 1f));
+        }
+
+        if (showDetectionRanges || inspectedBacterium != null)
+        {
+            Gizmos.color = new Color(0.8f, 0.5f, 0.2f, 0.4f);
+            if (showDetectionRanges)
+            {
+                foreach (var cell in bacteria)
+                {
+                    DrawDetectionRadius(cell);
+                }
+            }
+            if (inspectedBacterium != null)
+            {
+                DrawDetectionRadius(inspectedBacterium);
+            }
+        }
+    }
+
+    private void DrawDetectionRadius(Bacterium cell)
+    {
+        if (cell == null || cell.detectionRadius <= 0f) return;
+        Gizmos.DrawWireSphere(new Vector3(cell.pos.x, cell.pos.y, 0f), cell.detectionRadius);
     }
 }

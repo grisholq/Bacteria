@@ -66,6 +66,11 @@ public sealed class BacteriaFoodSystem
                 if (food.vel.sqrMagnitude < 0.0001f)
                     food.vel = Vector2.zero;
             }
+            // Keep food within world bounds - clamp position if it went outside
+            if (food.pos.x < worldBounds.xMin) food.pos.x = worldBounds.xMin;
+            if (food.pos.x > worldBounds.xMax) food.pos.x = worldBounds.xMax;
+            if (food.pos.y < worldBounds.yMin) food.pos.y = worldBounds.yMin;
+            if (food.pos.y > worldBounds.yMax) food.pos.y = worldBounds.yMax;
         }
 
         // Clean up eaten food (eaterId != 0 but amount <= 0)
@@ -136,6 +141,10 @@ public sealed class BacteriaFoodSystem
     private void SpawnAt(Vector2 pos, float energy, Vector2 velocity = default)
     {
         if (foodSprites == null || foodSprites.Length == 0) return;
+
+        // Clamp food position to world bounds to prevent spawning outside the world
+        pos.x = Mathf.Clamp(pos.x, worldBounds.xMin, worldBounds.xMax);
+        pos.y = Mathf.Clamp(pos.y, worldBounds.yMin, worldBounds.yMax);
 
         Food food = new Food
         {

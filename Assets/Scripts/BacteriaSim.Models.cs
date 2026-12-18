@@ -7,7 +7,7 @@ public sealed class Bacterium
     public float energy;
     public float energyCapacity;
     public float speed;
-    public float foodSearchRadius;
+    public float detectionRadius; // Radius within which cell notices any objects (food, enemies)
     public float attack;
     public float defense;
     public float age;
@@ -20,6 +20,9 @@ public sealed class Bacterium
     public float wanderAngle;
     public float wanderTimer;
     public float acceleration = 50f;
+
+    public bool wantToAttack = true; // Whether cell currently wants to attack (for compatibility)
+    public float postImpulseFleeTimer = 0f; // Timer after impulse collision - determines flee vs attack
 
     // Visual feedback
     public float eatingPulse;
@@ -37,6 +40,9 @@ public sealed class Bacterium
 
     // Post-division speed ramp-up (0 to 1 over 2 seconds)
     public float divisionSpeedRampTimer = 0f;
+
+    // Per-bacterium tunables (from start settings)
+    public float divisionChanceMax = 0.07f;
 }
 
 public sealed class Food
