@@ -38,3 +38,16 @@ sysinfo.txt
 .idea/
 .DS_Store
 build.log
+build_compile*.txt
+build_log*.txt
+build_windows*.log
+build_windows_log*.txt
+build_android*.log
+configure_urp.log
+game_ui_builder_log*.txt
+simulation_assets.log
+urp_migration.log
+test_run*.log
+test_results.xml
+compile_check.log
+*.log
