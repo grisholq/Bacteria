@@ -1,31 +1,12 @@
 [Licensing::Module] Trying to connect to existing licensing client channel...
 Built from '6000.5/staging' branch; Version is '6000.5.4f1 (d550df8bd089) revision 13979871'; Using compiler version '194234433'; Build Type 'Release'
 OS: 'Windows 11  (10.0.26300) Core' Language: 'ru' Physical Memory: 16173 MB
-[Licensing::IpcConnector] Successfully connected to: "LicenseClient-drowe" at "2026-12-17T14:55:07.9892993Z"
+[Licensing::IpcConnector] Channel LicenseClient-drowe doesn't exist
 BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
 System  architecture: x64
 Process architecture: x64
-Date: 2026-12-17T14:55:07Z
-[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 13132, path: "C:/Program Files/Unity/Hub/Editor/6000.5.4f1/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
-[Licensing::Module] LicensingClient has failed validation; ignoring
-[Licensing::Client] Handshaking with LicensingClient:
-  Version:                 1.18.1+9fbee8e
-  Session Id:              56ebcd82c54745a0b3cfdcbbbbc33340
-  Correlation Id:          06bfc4a801aecbed43495b062b84f4f2
-  External correlation Id: 895213181088832627
-  Machine Id:              j4RoyK4O0xxmWckFiETMKqCMKfo=
-[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-drowe" (connect: 0.00s, validation: 0.00s, handshake: 0.06s)
-[Licensing::IpcConnector] Successfully connected to: "LicenseClient-drowe-notifications" at "2026-12-17T14:55:08.0550495Z"
-[Licensing::Module] Error: Access token is unavailable; failed to update
-[Licensing::Client] Successfully resolved entitlement details
-[Licensing::Module] License group:
-  Id: 10170566853543-UnityPersXXXX
-  Product: Unity Personal
-  Type: Assigned
-  Expiration: Unlimited
-[Licensing::Client] Successfully updated license, isAsync: True, time: 0.00
-[Licensing::Client] Successfully resolved entitlement details
-[Licensing::Module] Licensing Background thread has ended after 0.08s
+Date: 2026-12-19T11:51:07Z
+[Licensing::Module] Successfully launched the LicensingClient (PId: 11596)
 
 COMMAND LINE ARGUMENTS:
 C:\Program Files\Unity\Hub\Editor\6000.5.4f1\Editor\Unity.exe
@@ -33,13 +14,13 @@ C:\Program Files\Unity\Hub\Editor\6000.5.4f1\Editor\Unity.exe
 -quit
 -nographics
 -projectPath
-C:\Users\drowe\OneDrive\Рабочий стол\Game
+C:\Game
 -executeMethod
 BuildScript.BuildWindows64
 -logFile
-C:\Users\drowe\OneDrive\Рабочий стол\Game\build_windows.log
-Successfully changed project path to: C:\Users\drowe\OneDrive\Рабочий стол\Game
-C:/Users/drowe/OneDrive/Рабочий стол/Game
+C:\Game\build_windows.log
+Successfully changed project path to: C:\Game
+C:/Game
 [UnityMemory] Configuration Parameters - Can be set up in boot.config
     "memorysetup-temp-allocator-size-gi-baking-worker=262144"
     "memorysetup-temp-allocator-size-gi-baking-worker=262144"
@@ -76,18 +57,42 @@ C:/Users/drowe/OneDrive/Рабочий стол/Game
     "memorysetup-job-temp-allocator-block-size=2097152"
     "memorysetup-job-temp-allocator-block-size-background=1048576"
     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
-Logging is directed to a specific file, skipping project log.Player connection [21648]  Target information:
+Logging is directed to a specific file, skipping project log.Player connection [15680]  Target information:
 
-Player connection [21648]  * "[IP] 192.168.0.47 [Port] 55504 [Flags] 2 [Guid] 1566152533 [EditorId] 1566152533 [Version] 1048832 [Id] WindowsEditor(7,grisholq) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+Player connection [15680]  * "[IP] 192.168.0.47 [Port] 55504 [Flags] 2 [Guid] 3260473746 [EditorId] 3260473746 [Version] 1048832 [Id] WindowsEditor(7,grisholq) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
 
-Player connection [21648]  * "[IP] 10.0.85.2 [Port] 55504 [Flags] 2 [Guid] 1566152533 [EditorId] 1566152533 [Version] 1048832 [Id] WindowsEditor(7,grisholq) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+Player connection [15680]  * "[IP] 172.19.0.1 [Port] 55504 [Flags] 2 [Guid] 3260473746 [EditorId] 3260473746 [Version] 1048832 [Id] WindowsEditor(7,grisholq) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
 
-Player connection [21648] Host joined multi-casting on [225.0.0.222:54997]...
-Player connection [21648] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Player connection [15680] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [15680] Host joined alternative multi-casting on [225.0.0.222:34997]...
 Input System module state changed to: Initialized.
 [Physics::Module] Initialized fallback backend.
 [Physics::Module] Id: 0xdecafbad
-[Package Manager] Connected to IPC stream "Upm-13756" after 0.4 seconds.
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-drowe" at "2026-12-19T11:51:07.6910146Z"
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 11596, path: "C:/Program Files/Unity/Hub/Editor/6000.5.4f1/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Package Manager] Connected to IPC stream "Upm-10948" after 0.3 seconds.
+[Licensing::Module] Licensing is not yet initialized.
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.18.1+9fbee8e
+  Session Id:              263025427361480283f737c30fbcc5b8
+  Correlation Id:          9d3b2e4639cc89ca90f7cffc7be13945
+  External correlation Id: 5396884761723516032
+  Machine Id:              j4RoyK4O0xxmWckFiETMKqCMKfo=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-drowe" (connect: 0.37s, validation: 0.05s, handshake: 0.04s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-drowe-notifications" at "2026-12-19T11:51:07.783299Z"
+[Licensing::Module] Connected to LicensingClient (PId: 11596, launch time: 0.00, total connection time: 0.47s)
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 10170566853543-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.01
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.50s
+[Licensing::Module] Licensing is initialized (took 0.07s).
 [Licensing::Client] Successfully resolved entitlement details
 Library Redirect Path: Library/
 [Physics::Module] Selected backend.
@@ -98,7 +103,7 @@ Library Redirect Path: Library/
 [Physics::Module] Threading Mode: Multi-Threaded
 Initialize engine version: 6000.5.4f1 (d550df8bd089)
 [Subsystems] Discovering subsystems at path C:/Program Files/Unity/Hub/Editor/6000.5.4f1/Editor/Data/Resources/UnitySubsystems
-[Subsystems] Discovering subsystems at path C:/Users/drowe/OneDrive/Рабочий стол/Game/Assets
+[Subsystems] Discovering subsystems at path C:/Game/Assets
 Forcing GfxDevice: Null
 GfxDevice: creating device client; kGfxThreadingModeNonThreaded
 NullGfxDevice:
@@ -110,7 +115,7 @@ Mono path[0] = 'C:/Program Files/Unity/Hub/Editor/6000.5.4f1/Editor/Data/Managed
 Mono path[1] = 'C:/Program Files/Unity/Hub/Editor/6000.5.4f1/Editor/Data/BCLExtensions/runtime/netstandard2.1'
 Mono path[2] = 'C:/Program Files/Unity/Hub/Editor/6000.5.4f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
 Mono config path = 'C:/Program Files/Unity/Hub/Editor/6000.5.4f1/Editor/Data/MonoBleedingEdge/etc'
-Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56756
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56948
 CodeReloadManager initialized
 ImportWorker Server TCP listen port: 0
 AcceleratorClientConnectionCallback - disconnected - :0
@@ -119,171 +124,143 @@ Registering precompiled unity dll's ...
 Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.5.4f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
 [Licensing::Client] Successfully resolved entitlement details
 Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.5.4f1/Editor/Data/PlaybackEngines/AndroidPlayer/UnityEditor.Android.Extensions.dll
-Registered in 0.008093 seconds.
+Registered in 0.005085 seconds.
 Native extension for Android target not found
 Native extension for WindowsStandalone target not found
 Package Manager log level set to [2]
 ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:True
 Mono: successfully reloaded assembly
-- Finished resetting the current domain, in  0.767 seconds
-Domain Reload Profiling: 1883ms
-	BeginReloadAssembly (288ms)
-		CreateAndSetChildDomain (19ms)
-	RebuildCommonClasses (10ms)
-	RebuildNativeTypeToScriptingClass (40ms)
-	initialDomainReloadingComplete (154ms)
-	LoadAllAssembliesAndSetupDomain (617ms)
-		LoadAssemblies (264ms)
-		AnalyzeDomain (461ms)
-			TypeCache.Refresh (459ms)
-				TypeCache.ScanAssembly (432ms)
-	FinalizeReload (774ms)
+- Finished resetting the current domain, in  0.490 seconds
+Domain Reload Profiling: 1153ms
+	BeginReloadAssembly (160ms)
+		CreateAndSetChildDomain (10ms)
+	RebuildCommonClasses (6ms)
+	RebuildNativeTypeToScriptingClass (21ms)
+	initialDomainReloadingComplete (83ms)
+	LoadAllAssembliesAndSetupDomain (389ms)
+		LoadAssemblies (147ms)
+		AnalyzeDomain (290ms)
+			TypeCache.Refresh (288ms)
+				TypeCache.ScanAssembly (267ms)
+	FinalizeReload (494ms)
 		SetupLoadedEditorAssemblies (0ms)
-			InitializePlatformSupportModulesInManaged (16ms)
-			BeforeProcessingInitializeOnLoad (189ms)
-			ProcessInitializeOnLoadAttributes (183ms)
-			ProcessInitializeOnLoadMethodAttributes (244ms)
+			InitializePlatformSupportModulesInManaged (11ms)
+			BeforeProcessingInitializeOnLoad (121ms)
+			ProcessInitializeOnLoadAttributes (113ms)
+			ProcessInitializeOnLoadMethodAttributes (146ms)
 [Licensing::Client] Successfully resolved entitlement details
 Application.AssetDatabase Initial Refresh Start
 [Package Manager] Restoring resolved packages state from cache
 [Licensing::Client] Successfully resolved entitlement details
-[Package Manager] Registered 29 packages:
+[Package Manager] Registered 31 packages:
   Built-in packages:
-    com.unity.multiplayer.center@1.0.1 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.multiplayer.center@b860850997d0)
-    com.unity.ugui@2.5.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.ugui@f2d87ebaaa32)
-    com.unity.modules.accessibility@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.accessibility)
-    com.unity.modules.adaptiveperformance@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.adaptiveperformance)
-    com.unity.modules.animation@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.animation)
-    com.unity.modules.assetbundle@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.assetbundle)
-    com.unity.modules.audio@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.audio)
-    com.unity.modules.imageconversion@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.imageconversion)
-    com.unity.modules.jsonserialize@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.jsonserialize)
-    com.unity.modules.particlesystem@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.particlesystem)
-    com.unity.modules.physics@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.physics)
-    com.unity.modules.physics2d@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.physics2d)
-    com.unity.modules.physicscore2d@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.physicscore2d)
-    com.unity.modules.screencapture@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.screencapture)
-    com.unity.modules.tilemap@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.tilemap)
-    com.unity.modules.ui@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.ui)
-    com.unity.modules.uielements@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.uielements)
-    com.unity.modules.unityanalytics@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.unityanalytics)
-    com.unity.modules.unitywebrequest@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.unitywebrequest)
-    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.unitywebrequestassetbundle)
-    com.unity.modules.unitywebrequestaudio@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.unitywebrequestaudio)
-    com.unity.modules.unitywebrequesttexture@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.unitywebrequesttexture)
-    com.unity.modules.unitywebrequestwww@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.unitywebrequestwww)
-    com.unity.modules.vectorgraphics@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.vectorgraphics)
-    com.unity.modules.video@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.video)
-    com.unity.modules.wind@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.wind)
-    com.unity.modules.imgui@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.imgui)
-    com.unity.modules.hierarchycore@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.hierarchycore)
-    com.unity.modules.subsystems@1.0.0 (location: C:\Users\drowe\OneDrive\Рабочий стол\Game\Library\PackageCache\com.unity.modules.subsystems)
+    com.unity.multiplayer.center@1.0.1 (location: C:\Game\Library\PackageCache\com.unity.multiplayer.center@b860850997d0)
+    com.unity.test-framework@1.7.0 (location: C:\Game\Library\PackageCache\com.unity.test-framework@1405238725ab)
+    com.unity.ugui@2.5.0 (location: C:\Game\Library\PackageCache\com.unity.ugui@f2d87ebaaa32)
+    com.unity.modules.accessibility@1.0.0 (location: C:\Game\Library\PackageCache\com.unity.modules.accessibility)
+    com.unity.modules.adaptiveperformance@1.0.0 (location: C:\Game\Library\PackageCache\com.unity.modules.adaptiveperformance)
+    com.unity.modules.animation@1.0.0 (location: C:\Game\Library\PackageCache\com.unity.modules.animation)
+    com.unity.modules.assetbundle@1.0.0 (location: C:\Game\Library\PackageCache\com.unity.modules.assetbundle)
+    com.unity.modules.audio@1.0.0 (location: C:\Game\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.imageconversion@1.0.0 (location: C:\Game\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.jsonserialize@1.0.0 (location: C:\Game\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.particlesystem@1.0.0 (location: C:\Game\Library\PackageCache\com.unity.modules.particlesystem)
+    com.unity.modules.physics@1.0.0 (location: C:\Game\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.physics2d@1.0.0 (location: C:\Game\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.modules.physicscore2d@1.0.0 (location: C:\Game\Library\PackageCache\com.unity.modules.physicscore2d)
+    com.unity.modules.screencapture@1.0.0 (location: C:\Game\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.tilemap@1.0.0 (location: C:\Game\Library\PackageCache\com.unity.modules.tilemap)
+    com.unity.modules.ui@1.0.0 (location: C:\Game\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: C:\Game\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.unityanalytics@1.0.0 (location: C:\Game\Library\PackageCache\com.unity.modules.unityanalytics)
+    com.unity.modules.unitywebrequest@1.0.0 (location: C:\Game\Library\PackageCache\com.unity.modules.unitywebrequest)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: C:\Game\Library\PackageCache\com.unity.modules.unitywebrequestassetbundle)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: C:\Game\Library\PackageCache\com.unity.modules.unitywebrequestaudio)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: C:\Game\Library\PackageCache\com.unity.modules.unitywebrequesttexture)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: C:\Game\Library\PackageCache\com.unity.modules.unitywebrequestwww)
+    com.unity.modules.vectorgraphics@1.0.0 (location: C:\Game\Library\PackageCache\com.unity.modules.vectorgraphics)
+    com.unity.modules.video@1.0.0 (location: C:\Game\Library\PackageCache\com.unity.modules.video)
+    com.unity.modules.wind@1.0.0 (location: C:\Game\Library\PackageCache\com.unity.modules.wind)
+    com.unity.modules.imgui@1.0.0 (location: C:\Game\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.hierarchycore@1.0.0 (location: C:\Game\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.modules.subsystems@1.0.0 (location: C:\Game\Library\PackageCache\com.unity.modules.subsystems)
+    com.unity.ext.nunit@2.1.0 (location: C:\Game\Library\PackageCache\com.unity.ext.nunit@44f7d31723bd)
 [Subsystems] No new subsystems found in resolved package list.
-[Package Manager] Done registering packages in 0.02 seconds
-[ScriptCompilation] Requested script compilation because: AssetDatabase observed changes in script compilation related files
+[Package Manager] Done registering packages in 0.01 seconds
 Starting: C:\Program Files\Unity\Hub\Editor\6000.5.4f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aEDbg.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
-WorkingDir: C:/Users/drowe/OneDrive/Рабочий стол/Game
+WorkingDir: C:/Game
 DisplayProgressbar: Compiling Scripts
-ExitCode: 0 Duration: 3s87ms
-[231/234    2s] Csc Library/Bee/artifacts/1900b0aEDbg.dag/Assembly-CSharp.dll (+2 others)
-Assets\Scripts\BacteriaSim.cs(134,23): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindAnyObjectByType instead.'
-
-Assets\Scripts\BacteriaSim.cs(157,24): warning CS0618: 'Object.FindObjectsOfType<T>()' is obsolete: 'Object.FindObjectsOfType has been deprecated. Use Object.FindObjectsByType instead which lets you decide whether you need the results sorted or not.  FindObjectsOfType sorts the results by InstanceID but if you do not need this using FindObjectSortMode.None is considerably faster.'
-
-Assets\Scripts\BacteriaSim.Rendering.cs(272,13): warning CS0219: The variable 'maxAnim' is assigned but its value is never used
-[232/234    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.pdb
-[233/234    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.dll
-*** Tundra build success (3.03 seconds), 3 items updated, 234 evaluated
-Assets\Scripts\BacteriaSim.cs(134,23): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindAnyObjectByType instead.'
-Assets\Scripts\BacteriaSim.cs(157,24): warning CS0618: 'Object.FindObjectsOfType<T>()' is obsolete: 'Object.FindObjectsOfType has been deprecated. Use Object.FindObjectsByType instead which lets you decide whether you need the results sorted or not.  FindObjectsOfType sorts the results by InstanceID but if you do not need this using FindObjectSortMode.None is considerably faster.'
-Assets\Scripts\BacteriaSim.Rendering.cs(272,13): warning CS0219: The variable 'maxAnim' is assigned but its value is never used
-AssetDatabase: script compilation time: 4.042788s
+ExitCode: 0 Duration: 0s147ms
+*** Tundra build success (0.11 seconds), 0 items updated, 268 evaluated
+AssetDatabase: script compilation time: 0.650697s
 Begin MonoManager ReloadAssembly
 Native extension for Android target not found
 Native extension for WindowsStandalone target not found
 ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
 Mono: successfully reloaded assembly
-- Finished resetting the current domain, in  1.061 seconds
-Domain Reload Profiling: 2018ms
-	BeginReloadAssembly (568ms)
-		DisableScriptedObjects (59ms)
-		CreateAndSetChildDomain (192ms)
-	RebuildCommonClasses (17ms)
-	RebuildNativeTypeToScriptingClass (32ms)
-	initialDomainReloadingComplete (79ms)
-	LoadAllAssembliesAndSetupDomain (255ms)
-		LoadAssemblies (206ms)
-		AnalyzeDomain (54ms)
-			TypeCache.Refresh (36ms)
-				TypeCache.ScanAssembly (25ms)
-			BuildScriptInfoCaches (11ms)
-			ResolveRequiredComponents (3ms)
-	FinalizeReload (1067ms)
+- Finished resetting the current domain, in  0.522 seconds
+Domain Reload Profiling: 1270ms
+	BeginReloadAssembly (384ms)
+		DisableScriptedObjects (26ms)
+		CreateAndSetChildDomain (168ms)
+	RebuildCommonClasses (11ms)
+	RebuildNativeTypeToScriptingClass (21ms)
+	initialDomainReloadingComplete (54ms)
+	LoadAllAssembliesAndSetupDomain (276ms)
+		LoadAssemblies (251ms)
+		AnalyzeDomain (45ms)
+			TypeCache.Refresh (31ms)
+				TypeCache.ScanAssembly (23ms)
+			BuildScriptInfoCaches (10ms)
+	FinalizeReload (526ms)
 		SetupLoadedEditorAssemblies (0ms)
-			InitializePlatformSupportModulesInManaged (26ms)
-			BeforeProcessingInitializeOnLoad (258ms)
-			ProcessInitializeOnLoadAttributes (182ms)
-			ProcessInitializeOnLoadMethodAttributes (189ms)
-			AfterProcessingInitializeOnLoad (12ms)
-		AwakeInstancesAfterBackupRestoration (64ms)
-Starting new worker id: 0 with log in C:/Users/drowe/OneDrive/Рабочий стол/Game/Logs/AssetImportWorkerHW0.log
+			InitializePlatformSupportModulesInManaged (9ms)
+			BeforeProcessingInitializeOnLoad (118ms)
+			ProcessInitializeOnLoadAttributes (87ms)
+			ProcessInitializeOnLoadMethodAttributes (99ms)
+			AfterProcessingInitializeOnLoad (8ms)
+		AwakeInstancesAfterBackupRestoration (30ms)
+Starting new worker id: 0 with log in C:/Game/Logs/AssetImportWorkerHW0.log
 
-Asset Pipeline Refresh (id=0c51dfd574cf4cb47a15f2ae35a74711): Total: 6.556 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+Asset Pipeline Refresh (id=2b9a25205b533a04fbda8a1039811aaa): Total: 2.192 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
 	(Values over 0.05ms)
 	Summary:
 		Imports: total=0 (actual=0, local cache=0, cache server=0)
-		Asset DB Process Time: managed=0 ms, native=1269 ms
-		Asset DB Callback time: managed=151 ms, native=27 ms
-		Scripting: domain reloads=1, domain reload time=1023 ms, compile time=4052 ms, other=32 ms
-		Project Asset Count: scripts=188, non-scripts=124
-		Asset File Changes: new=0, changed=1, moved=0, deleted=0
+		Asset DB Process Time: managed=0 ms, native=674 ms
+		Asset DB Callback time: managed=32 ms, native=14 ms
+		Scripting: domain reloads=1, domain reload time=787 ms, compile time=655 ms, other=28 ms
+		Project Asset Count: scripts=246, non-scripts=132
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
 		Scan Filter Count: 0
-	InvokePackagesCallback: 23.120ms
-	ApplyChangesToAssetFolders: 0.719ms
-	Scan: 48.678ms
-	Collect global state as custom dependencies: 8.505ms
-	OnSourceAssetsModified: 1.176ms
-	CategorizeScriptCompilationAssets: 1.853ms
-	ProcessAssetsWithTransientArtifactChanges: 14.863ms
-	CategorizeAssets: 5.053ms
-	CompileScripts: 4051.573ms
-	ImportOutOfDateAssets: 1089.651ms (1071.585ms without children)
-		UnloadImportedAssets: 0.172ms
-		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.107ms
-		ImportSchedulerStart: 17.775ms
-	PostProcessAllAssets: 155.524ms
-		VCAutoAddAssetPostprocess 2.824ms
-		MonoPostProcessAllAssets: 150.543ms
-			AssetPostprocessor.OnPostprocessAllAssets 40.025ms
-			StyleCatalogPostProcessor.OnPostprocessAllAssets 38.447ms
-			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 15.788ms
-			BuilderAssetPostprocessor.OnPostprocessAllAssets 9.243ms
-			AssetChangedListener.OnPostprocessAllAssets 6.270ms
-			SyncVS.PostprocessSyncProject 3.491ms
-			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 2.857ms
-			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.834ms
-			EditModeScopePostprocessor.OnPostprocessAllAssets 1.786ms
-			TextAssetPostProcessor.OnPostprocessAllAssets 1.310ms
-			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.987ms
-			AudioMixerPostprocessor.OnPostprocessAllAssets 0.884ms
-			TMPro_TexturePostProcessor.OnPostprocessAllAssets 0.746ms
-			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.602ms
-			AssetEvents.OnPostprocessAllAssets 0.445ms
-			SpeedTreePostProcessor.OnPostprocessAllAssets 0.434ms
-			ConfigAssetsTracker.OnPostprocessAllAssets 0.358ms
-			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.310ms
-			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.292ms
-			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.244ms
-			AudioContainerPostProcessor.OnPostprocessAllAssets 0.234ms
-			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.230ms
-	PostAssetChangesProfiler: 3.955ms
-	UnloadStreamsBegin: 2.854ms
-	GenerateScriptTypeHashes: 0.831ms
-	GenerateScriptTypeSerializationHashes: 1.810ms
-	Untracked: 1140.448ms
+	InvokePackagesCallback: 16.316ms
+	ApplyChangesToAssetFolders: 0.392ms
+	Scan: 36.493ms
+	Collect global state as custom dependencies: 5.038ms
+	CategorizeScriptCompilationAssets: 6.221ms
+	ProcessAssetsWithTransientArtifactChanges: 13.212ms
+	CategorizeAssets: 3.060ms
+	CompileScripts: 654.803ms
+	ImportOutOfDateAssets: 537.398ms (528.236ms without children)
+		UnloadImportedAssets: 0.157ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.090ms
+		ImportSchedulerStart: 8.906ms
+	PostProcessAllAssets: 32.239ms
+		MonoPostProcessAllAssets: 32.096ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 16.350ms
+			SyncVS.PostprocessSyncProject 1.757ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 1.415ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 0.776ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.272ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.204ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.184ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.086ms
+	UnloadStreamsBegin: 2.397ms
+	GenerateScriptTypeHashes: 0.404ms
+	GenerateScriptTypeSerializationHashes: 0.819ms
+	Untracked: 879.675ms
 
 Application.AssetDatabase Initial Refresh End
-Scanning for USB devices : 6.715ms
+Scanning for USB devices : 4.442ms
 Initializing Unity extensions:
 [MODES] ModeService[none].Initialize
 [MODES] ModeService[none].LoadModes
@@ -327,84 +304,64 @@ GetVirtualKey: Could not map char: b (98) to any virtual key
 GetVirtualKey: Could not map char: c (99) to any virtual key
 GetVirtualKey: Could not map char: u (117) to any virtual key
 Unloading 4 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 447 unused Assets / (0.7 MB). Loaded Objects now: 1083.
-Memory consumption went from 197.8 MB to 197.1 MB.
-Total: 9.327800 ms (FindLiveObjects: 0.121100 ms CreateObjectMapping: 0.119600 ms MarkObjects: 8.470400 ms  DeleteObjects: 0.613300 ms)
+Unloading 845 unused Assets / (0.9 MB). Loaded Objects now: 1483.
+Memory consumption went from 202.2 MB to 201.3 MB.
+Total: 5.511900 ms (FindLiveObjects: 0.176000 ms CreateObjectMapping: 0.203000 ms MarkObjects: 4.625700 ms  DeleteObjects: 0.504500 ms)
 
-GetVirtualKey: Could not map char: z (122) to any virtual key
-GetVirtualKey: Could not map char: y (121) to any virtual key
-GetVirtualKey: Could not map char: x (120) to any virtual key
-GetVirtualKey: Could not map char: c (99) to any virtual key
-GetVirtualKey: Could not map char: v (118) to any virtual key
-GetVirtualKey: Could not map char: V (86) to any virtual key
-GetVirtualKey: Could not map char: d (100) to any virtual key
-GetVirtualKey: Could not map char: f (102) to any virtual key
-GetVirtualKey: Could not map char: f (102) to any virtual key
-GetVirtualKey: Could not map char: a (97) to any virtual key
-GetVirtualKey: Could not map char: d (100) to any virtual key
-GetVirtualKey: Could not map char: c (99) to any virtual key
-GetVirtualKey: Could not map char: r (114) to any virtual key
-GetVirtualKey: Could not map char: i (105) to any virtual key
-GetVirtualKey: Could not map char: l (108) to any virtual key
-GetVirtualKey: Could not map char: f (102) to any virtual key
-GetVirtualKey: Could not map char: k (107) to any virtual key
-GetVirtualKey: Could not map char: p (112) to any virtual key
-GetVirtualKey: Could not map char: p (112) to any virtual key
-GetVirtualKey: Could not map char: p (112) to any virtual key
-GetVirtualKey: Could not map char: c (99) to any virtual key
-GetVirtualKey: Could not map char: r (114) to any virtual key
-GetVirtualKey: Could not map char: P (80) to any virtual key
-GetVirtualKey: Could not map char: n (110) to any virtual key
-GetVirtualKey: Could not map char: n (110) to any virtual key
-GetVirtualKey: Could not map char: g (103) to any virtual key
-GetVirtualKey: Could not map char: f (102) to any virtual key
-GetVirtualKey: Could not map char: f (102) to any virtual key
-GetVirtualKey: Could not map char: a (97) to any virtual key
-GetVirtualKey: Could not map char: a (97) to any virtual key
-GetVirtualKey: Could not map char: n (110) to any virtual key
-GetVirtualKey: Could not map char: o (111) to any virtual key
-GetVirtualKey: Could not map char: s (115) to any virtual key
-GetVirtualKey: Could not map char: s (115) to any virtual key
-GetVirtualKey: Could not map char: b (98) to any virtual key
-GetVirtualKey: Could not map char: b (98) to any virtual key
-GetVirtualKey: Could not map char: c (99) to any virtual key
-GetVirtualKey: Could not map char: u (117) to any virtual key
-Launched and connected shader compiler UnityShaderCompiler.exe after 0.02 seconds
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.01 seconds
 Starting: C:\Program Files\Unity\Hub\Editor\6000.5.4f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aEDbgSkipCompile.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssembliesAndTypeDB
-WorkingDir: C:/Users/drowe/OneDrive/Рабочий стол/Game
-ExitCode: 0 Duration: 0s623ms
+WorkingDir: C:/Game
+ExitCode: 0 Duration: 0s389ms
 [2/3        0s] BuildPlayerDataGenerator Library/BuildPlayerData/Editor/TypeDb-All.json
-*** Tundra build success (0.55 seconds), 1 items updated, 3 evaluated
-Asset Pipeline Refresh (id=a34a22573b153224a8e4fea18224011a): Total: 0.010 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+*** Tundra build success (0.35 seconds), 1 items updated, 3 evaluated
+Asset Pipeline Refresh (id=310ffddaf39ad0a4aa378ef20c9a3a18): Total: 0.008 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
 [ScriptCompilation] Requested script compilation because: Recompiling scripts for player build.
 BuildPlayer: start building target 19
 Starting: C:\Program Files\Unity\Hub\Editor\6000.5.4f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aP.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssembliesAndTypeDB
-WorkingDir: C:/Users/drowe/OneDrive/Рабочий стол/Game
+WorkingDir: C:/Game
 Worker ready: AssetImportWorkerHW0 0
-Total cache size 268314424
-Total cache size after purge 268314424, took 00:00:01.0565354
-ExitCode: 0 Duration: 2s87ms
-[104/120    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.InternalAPIEngineBridge.004.pdb
-[105/120    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.InternalAPIEngineBridge.004.dll
-[106/120    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.UI.dll
-[107/120    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.TextMeshPro.pdb
-[108/120    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.UI.pdb
-[109/120    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.TextMeshPro.dll
-[111/120    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Multiplayer.Center.Common.dll
-[112/120    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Multiplayer.Center.Common.pdb
-[115/120    0s] Csc Library/Bee/artifacts/1900b0aP.dag/Assembly-CSharp.dll (+2 others)
-Assets\Scripts\BacteriaSim.cs(134,23): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindAnyObjectByType instead.'
+Total cache size 267874576
+Total cache size after purge 267874576, took 00:00:00.5601613
+ExitCode: 4 Duration: 1s772ms
+[113/128    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/BacteriaSim.Wander.dll
+[114/128    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.UI.dll
+[115/128    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/BacteriaSim.Wander.pdb
+[116/128    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.InternalAPIEngineBridge.004.pdb
+[117/128    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Multiplayer.Center.Common.dll
+[118/128    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.UI.pdb
+[119/128    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.InternalAPIEngineBridge.004.dll
+[120/128    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Multiplayer.Center.Common.pdb
+[121/128    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.TextMeshPro.pdb
+[122/128    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.TextMeshPro.dll
+Rebuilding DAG because FileSignature timestamp changed: Library/Bee/1900b0aP-inputdata.json
+*** Tundra requires additional run (1.74 seconds), 11 items updated, 122 evaluated
+Starting: C:\Program Files\Unity\Hub\Editor\6000.5.4f1\Editor\Data\netcorerun\netcorerun.exe "C:\Program Files\Unity\Hub\Editor\6000.5.4f1\Editor\Data\Tools\BuildPipeline\ScriptCompilationBuildProgram.exe" "Library/Bee/1900b0aP.dag.json" "Library/Bee/1900b0aP-inputdata.json" "Library\Bee\buildprogram0.traceevents"
+WorkingDir: C:/Game
+ExitCode: 0 Duration: 0s274ms
+Starting: C:\Program Files\Unity\Hub\Editor\6000.5.4f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aP.dag" --continue-on-failure --dagfilejson="Library\Bee\1900b0aP.dag.json" --profile="Library/Bee/backend2.traceevents" ScriptAssembliesAndTypeDB
+WorkingDir: C:/Game
+ExitCode: 0 Duration: 1s351ms
+Finished compiling graph: 129 nodes, 780 flattened edges (728 ToBuild, 12 ToUse), maximum node priority 59
+[ 98/128    0s] WriteText Library/Bee/artifacts/1900b0aP.dag/Assembly-CSharp.rsp
+[123/128    0s] Csc Library/Bee/artifacts/1900b0aP.dag/Assembly-CSharp.dll (+2 others)
+Assets\Scripts\BacteriaSim.cs(166,23): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindAnyObjectByType instead.'
 
-Assets\Scripts\BacteriaSim.cs(157,24): warning CS0618: 'Object.FindObjectsOfType<T>()' is obsolete: 'Object.FindObjectsOfType has been deprecated. Use Object.FindObjectsByType instead which lets you decide whether you need the results sorted or not.  FindObjectsOfType sorts the results by InstanceID but if you do not need this using FindObjectSortMode.None is considerably faster.'
+Assets\Scripts\BacteriaSim.cs(351,24): warning CS0618: 'Object.FindObjectsOfType<T>()' is obsolete: 'Object.FindObjectsOfType has been deprecated. Use Object.FindObjectsByType instead which lets you decide whether you need the results sorted or not.  FindObjectsOfType sorts the results by InstanceID but if you do not need this using FindObjectSortMode.None is considerably faster.'
 
-Assets\Scripts\BacteriaSim.Rendering.cs(272,13): warning CS0219: The variable 'maxAnim' is assigned but its value is never used
-[116/120    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Assembly-CSharp.pdb
-[117/120    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Assembly-CSharp.dll
-[119/120    0s] BuildPlayerDataGenerator Library/BuildPlayerData/Player/RuntimeInitializeOnLoads.json (+1 other)
-*** Tundra build success (2.04 seconds), 12 items updated, 120 evaluated
-Assets\Scripts\BacteriaSim.cs(134,23): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindAnyObjectByType instead.'
-Assets\Scripts\BacteriaSim.cs(157,24): warning CS0618: 'Object.FindObjectsOfType<T>()' is obsolete: 'Object.FindObjectsOfType has been deprecated. Use Object.FindObjectsByType instead which lets you decide whether you need the results sorted or not.  FindObjectsOfType sorts the results by InstanceID but if you do not need this using FindObjectSortMode.None is considerably faster.'
-Assets\Scripts\BacteriaSim.Rendering.cs(272,13): warning CS0219: The variable 'maxAnim' is assigned but its value is never used
+Assets\Scripts\BacteriaSim.Rendering.cs(282,13): warning CS0219: The variable 'maxAnim' is assigned but its value is never used
+
+Assets\Scripts\FoodPhysicsAgent.cs(5,17): warning UAC1001: Field 'food' type 'Food' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.5/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+
+Assets\Scripts\BacteriaPhysicsAgent.cs(6,22): warning UAC1001: Field 'cell' type 'Bacterium' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.5/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+[124/128    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Assembly-CSharp.pdb
+[125/128    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Assembly-CSharp.dll
+[127/128    0s] BuildPlayerDataGenerator Library/BuildPlayerData/Player/RuntimeInitializeOnLoads.json (+1 other)
+*** Tundra build success (1.33 seconds), 5 items updated, 128 evaluated
+Assets\Scripts\BacteriaSim.cs(166,23): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindAnyObjectByType instead.'
+Assets\Scripts\BacteriaSim.cs(351,24): warning CS0618: 'Object.FindObjectsOfType<T>()' is obsolete: 'Object.FindObjectsOfType has been deprecated. Use Object.FindObjectsByType instead which lets you decide whether you need the results sorted or not.  FindObjectsOfType sorts the results by InstanceID but if you do not need this using FindObjectSortMode.None is considerably faster.'
+Assets\Scripts\BacteriaSim.Rendering.cs(282,13): warning CS0219: The variable 'maxAnim' is assigned but its value is never used
+Assets\Scripts\FoodPhysicsAgent.cs(5,17): warning UAC1001: Field 'food' type 'Food' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.5/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+Assets\Scripts\BacteriaPhysicsAgent.cs(6,22): warning UAC1001: Field 'cell' type 'Bacterium' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.5/Documentation/Manual/script-serialization-analyzer.html#uac1001)
 Not rebuilding Data files -- no changes
 
 
@@ -501,6 +458,7 @@ Dependency assembly - System.Security.Cryptography.Encryption.dll
 Dependency assembly - System.Net.Utilities.dll
 Dependency assembly - I18N.Other.dll
 Dependency assembly - System.Web.Mvc.dll
+Dependency assembly - BacteriaSim.Wander.dll
 Dependency assembly - System.Net.Cache.dll
 Dependency assembly - System.Net.Requests.dll
 Dependency assembly - System.Security.Cryptography.OpenSsl.dll
@@ -709,17 +667,17 @@ Dependency assembly - System.Threading.dll
 Dependency assembly - System.Diagnostics.DiagnosticSource.dll
 
 Starting: C:\Program Files\Unity\Hub\Editor\6000.5.4f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --dagfile="Library/Bee/Playerf60b8629.dag" --profile="Library/Bee/backend1.traceevents" Player
-WorkingDir: C:/Users/drowe/OneDrive/Рабочий стол/Game
+WorkingDir: C:/Game
 DisplayProgressbar: Incremental Player Build
-Total cache size 268314424
-Total cache size after purge 268314424, took 00:00:01.2820664
-ExitCode: 4 Duration: 3s467ms
+Total cache size 267874576
+Total cache size after purge 267874576, took 00:00:00.5529662
 Starting: C:\Program Files\Unity\Hub\Editor\6000.5.4f1\Editor\Data\netcorerun\netcorerun.exe "C:\Program Files\Unity\Hub\Editor\6000.5.4f1\Editor\Data\PlaybackEngines\WindowsStandaloneSupport\WinPlayerBuildProgram.exe" "C:/Program Files/Unity/Hub/Editor/6000.5.4f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/Bee;C:/Program Files/Unity/Hub/Editor/6000.5.4f1/Editor/Data/Tools/BuildPipeline" "Library/Bee/Playerf60b8629.dag.json" "Library/Bee/Playerf60b8629-inputdata.json" "Library\Bee\buildprogram0.traceevents"
-WorkingDir: C:/Users/drowe/OneDrive/Рабочий стол/Game
-ExitCode: 0 Duration: 0s914ms
+WorkingDir: C:/Game
+ExitCode: 4 Duration: 1s729ms
+ExitCode: 0 Duration: 0s389ms
 Starting: C:\Program Files\Unity\Hub\Editor\6000.5.4f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --dagfile="Library/Bee/Playerf60b8629.dag" --dagfilejson="Library\Bee\Playerf60b8629.dag.json" --profile="Library/Bee/backend2.traceevents" Player
-WorkingDir: C:/Users/drowe/OneDrive/Рабочий стол/Game
-ExitCode: 0 Duration: 0s280ms
+WorkingDir: C:/Game
+ExitCode: 0 Duration: 0s134ms
 
 -------------------------------------------------------------------------------
 Build Report
@@ -727,23 +685,23 @@ Information on used Assets is not available, since player data was not rebuilt.
 Do a clean build to view the Asset build report information.
 -------------------------------------------------------------------------------
 Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 33 unused Assets / (1.2 MB). Loaded Objects now: 1101.
-Memory consumption went from 203.8 MB to 202.7 MB.
-Total: 13.277600 ms (FindLiveObjects: 0.247500 ms CreateObjectMapping: 0.080100 ms MarkObjects: 11.598700 ms  DeleteObjects: 1.349700 ms)
+Unloading 34 unused Assets / (1.2 MB). Loaded Objects now: 1501.
+Memory consumption went from 208.6 MB to 207.4 MB.
+Total: 6.131400 ms (FindLiveObjects: 0.099000 ms CreateObjectMapping: 0.092900 ms MarkObjects: 5.411400 ms  DeleteObjects: 0.527000 ms)
 
 DisplayProgressNotification: Build Successful
 Build Finished, Result: Success.
-##utp:{"success":true,"type":"PlayerBuildInfo","version":2,"phase":"Immediate","time":1797519328146,"processId":13756,"steps":[{"description":"Preprocess Player","duration":23},{"description":"Prepare For Build","duration":22},{"description":"ProducePlayerScriptAssemblies","duration":3184},{"description":"Verify Build setup","duration":135},{"description":"Prepare assets for target platform","duration":6},{"description":"Prepare splash screen","duration":1},{"description":"Run script only build","duration":34},{"description":"Build scripts DLLs","duration":90},{"description":"Postprocess built player","duration":5194}],"duration":8689}
+##utp:{"success":true,"type":"PlayerBuildInfo","version":2,"phase":"Immediate","time":1797681079068,"processId":10948,"steps":[{"description":"Preprocess Player","duration":12},{"description":"Prepare For Build","duration":11},{"description":"ProducePlayerScriptAssemblies","duration":4070},{"description":"Verify Build setup","duration":73},{"description":"Prepare assets for target platform","duration":3},{"description":"Prepare splash screen","duration":0},{"description":"Run script only build","duration":17},{"description":"Build scripts DLLs","duration":42},{"description":"Postprocess built player","duration":2489}],"duration":6717}
 Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
 Loaded scene 'Temp/__Backupscenes/0.backup'
-	Deserialize:            0.908 ms
-	Integration:            7.713 ms
-	Integration of assets:  0.003 ms
-	Thread Wait Time:       0.016 ms
-	Total Operation Time:   8.640 ms
-Unloading 0 unused Assets / (0 B). Loaded Objects now: 1101.
-Memory consumption went from 202.4 MB to 202.4 MB.
-Total: 10.546600 ms (FindLiveObjects: 0.105400 ms CreateObjectMapping: 0.066900 ms MarkObjects: 10.365700 ms  DeleteObjects: 0.007300 ms)
+	Deserialize:            0.592 ms
+	Integration:            4.436 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.010 ms
+	Total Operation Time:   5.041 ms
+Unloading 0 unused Assets / (0 B). Loaded Objects now: 1501.
+Memory consumption went from 207.1 MB to 207.1 MB.
+Total: 8.549000 ms (FindLiveObjects: 0.106600 ms CreateObjectMapping: 0.106600 ms MarkObjects: 8.323200 ms  DeleteObjects: 0.010600 ms)
 
 Build succeeded: Builds/Windows\BacteriaEvolutionSim.exe
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
@@ -756,11 +714,11 @@ BuildScript:BuildWindows64 () (at Assets/Scripts/BuildScript.cs:72)
 
 (Filename: Assets/Scripts/BuildScript.cs Line: 72)
 
-MonoPathRemapper: Attempts to remap: 20738; Successful remaps: 294
+MonoPathRemapper: Attempts to remap: 20777; Successful remaps: 294
 Serialized file version minimum: 22, current 23
-Total cache size 268314424
-Total cache size after purge 268314424, took 00:00:01.2458896
-Killing ADB server in 2,1119447 seconds.
+Total cache size 267874576
+Total cache size after purge 267874576, took 00:00:00.5630230
+Killing ADB server in 2,0762104 seconds.
 [Physics::Module] Cleanup current backend.
 [Physics::Module] Id: 0xf2b8ea05
 Input System module state changed to: ShutdownInProgress.
@@ -774,4 +732,4 @@ CodeReloadManager destroyed
 Checking for leaked weakptr:
   Found no leaked weakptrs.
 [Package Manager] Server process was shutdown
-##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1797519332375,"processId":13756,"allocatedMemory":11559297,"memoryLabels":[{"Default":190488},{"Permanent":15516},{"NewDelete":67291},{"Thread":4197560},{"Manager":32389},{"VertexData":8},{"Geometry":816},{"Texture":24},{"Shader":840605},{"Material":24},{"GfxDevice":55328},{"Animation":952},{"Audio":1544},{"FreeType":8},{"FontEngine":736},{"Physics":2146},{"Physics2D":16},{"Serialization":1016},{"Input":42840},{"JobScheduler":256},{"TextLib":280},{"Mono":48},{"ScriptingNativeRuntime":654356},{"BaseObject":1621960},{"Resource":1208},{"Renderer":3080},{"Transform":4685},{"File":1032},{"WebCam":616},{"Culling":32},{"Terrain":11442},{"Wind":24},{"STL":40},{"String":30267},{"StaticString":3808},{"Utility":2673238},{"Curl":2696},{"PoolAlloc":2168},{"AI":80},{"TypeTree":18701},{"CodeReload":448},{"RuntimeInitializeOnLoadManager":64},{"Sprites":102},{"SpriteAtlas":120},{"GI":7816},{"Director":8296},{"CloudService":12136},{"WebRequest":552},{"VR":47114},{"SceneManager":608},{"Video":64},{"LazyScriptCache":32},{"Camera":17},{"Secure":2377},{"SerializationCache":1576},{"APIUpdating":10320},{"Subsystems":336},{"VirtualTexturing":57888},{"StaticSafetyDebugInfo":278528},{"Analytics":728},{"Hierarchy":1176},{"UIElements":72},{"CoreStats":13688},{"Identifiers":6768},{"Gui":128},{"EditorUtility":80617},{"VersionControl":8},{"Undo":931},{"AssetDatabase":491389},{"AssetImporter":40},{"EditorGi":328},{"UnityConnect":38952},{"Upm":1912},{"UpmDiagnostics":8},{"AssetCompliance":64},{"DrivenProperties":72},{"LocalIPC":260},{"ProfilerEditor":9746},{"CoreBusinessMetrics":3500},{"Windowing":456},{"Licensing":776},{"AssetReference":32},{"IPCStream":32}]}
+##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1797681082777,"processId":10948,"allocatedMemory":11819089,"memoryLabels":[{"Default":191945},{"Permanent":15516},{"NewDelete":67291},{"Thread":4197560},{"Manager":32613},{"VertexData":8},{"Geometry":816},{"Texture":24},{"Shader":839463},{"Material":24},{"GfxDevice":55328},{"Animation":952},{"Audio":1544},{"FreeType":8},{"FontEngine":736},{"Physics":2146},{"Physics2D":16},{"Serialization":1016},{"Input":42840},{"JobScheduler":256},{"TextLib":280},{"Mono":48},{"ScriptingNativeRuntime":654356},{"BaseObject":1621960},{"Resource":1208},{"Renderer":3080},{"Transform":4685},{"File":1032},{"WebCam":616},{"Culling":32},{"Terrain":11442},{"Wind":24},{"STL":40},{"String":29910},{"StaticString":3808},{"Utility":2673238},{"Curl":2676},{"PoolAlloc":2168},{"AI":80},{"TypeTree":18701},{"CodeReload":448},{"RuntimeInitializeOnLoadManager":64},{"Sprites":102},{"SpriteAtlas":120},{"GI":7816},{"Director":8296},{"CloudService":12136},{"WebRequest":552},{"VR":47114},{"SceneManager":608},{"Video":64},{"LazyScriptCache":32},{"Camera":17},{"Secure":2377},{"SerializationCache":1576},{"APIUpdating":10320},{"Subsystems":336},{"VirtualTexturing":57888},{"StaticSafetyDebugInfo":278528},{"Analytics":552},{"Hierarchy":1176},{"UIElements":72},{"CoreStats":13688},{"Identifiers":6768},{"Gui":128},{"EditorUtility":95078},{"VersionControl":8},{"Undo":931},{"AssetDatabase":736327},{"AssetImporter":40},{"EditorGi":328},{"UnityConnect":38952},{"Upm":1912},{"UpmDiagnostics":8},{"AssetCompliance":64},{"DrivenProperties":72},{"LocalIPC":211},{"ProfilerEditor":9746},{"CoreBusinessMetrics":3500},{"Windowing":456},{"Licensing":1232},{"AssetReference":32},{"IPCStream":32}]}

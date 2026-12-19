@@ -177,6 +177,35 @@ public sealed class Bacterium {
 - `SimulationRandom` — xorshift64*, seed from `BalanceConfig.randomSeed`. Reset on new game.
 - `SimulationTelemetry` — CSV every `csvLogInterval` (2s): time, populations, mean stats, food count, max generation.
 
+### 11. Debug Logging (`GameLogger.cs`)
+Centralized session logging to `Application.persistentDataPath/Logs/game_<timestamp>.log` with auto-flush. Also mirrors to Unity Console.
+
+**Initialization:** Called in `BacteriaSim.Awake()` via `GameLogger.Initialize()`.
+
+**Log events:**
+| Event | When | Key fields |
+|-------|------|------------|
+| `SIM START` | New simulation | player/enemy counts, food, foodEnergy |
+| `SIM INIT COMPLETE` | After spawns | — |
+| `BATTLE` | Collision damage | teams, dmg dealt, energy before/after |
+| `DECISION` | AI intent change | team, ATTACK/FLEE/IDLE/post_collision, chance, ally/enemy energy sums |
+| `DIVISION` | Cell splits | parent/child IDs, energies |
+| `DEATH` | Energy ≤ 0 | team, cause, age, position |
+| `SPAWN` | Enemy spawn | type, position, team |
+| `=== Game session started/ended ===` | Session boundaries | Unity version, platform |
+
+**Usage example:**
+```csharp
+GameLogger.LogBattle(cell, other, damageToCell, damageToOther);
+GameLogger.LogDecision(cell, "ATTACK", $"chance={attackChance:P0} allyE={allyEnergySum:F1}");
+GameLogger.LogDivision(parent, child);
+GameLogger.LogDeath(cell, "energy_depleted");
+```
+
+**Shutdown:** `GameLogger.Shutdown()` called in `OnDestroy()` to close file cleanly.
+
+**Log location:** Windows: `%APPDATA%\..\LocalLow\<Company>\<Product>\Logs\game_*.log`
+
 ---
 
 ## Configuration (ScriptableObjects)

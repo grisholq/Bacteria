@@ -22,10 +22,20 @@ public sealed class Bacterium
     public float acceleration = 50f;
 
     public bool wantToAttack = true; // Whether cell currently wants to attack (for compatibility)
-    public float postImpulseFleeTimer = 0f; // Timer after impulse collision - determines flee vs attack
+    public bool wantsToFlee;
+    public Vector2 fleeDirection;
+    public float attackDecisionTimer;
+    public float currentHeading;
+    public bool attackDecisionHadEnemy;
+    public Bacterium targetEnemy;
+    public float targetEnemyTimer;
+    public float postImpulseFleeTimer = 0f; // Flee decision window after collision
+    public float battleDamageCooldown = 0f;
+    public BacteriumStatus status = BacteriumStatus.Moving;
 
     // Visual feedback
     public float eatingPulse;
+    public float damageFlashTimer;
 
     // Energy memorized at division (30% of parent split between 2 daughters = 15% each)
     // Drops as food on death
@@ -43,6 +53,11 @@ public sealed class Bacterium
 
     // Per-bacterium tunables (from start settings)
     public float divisionChanceMax = 0.07f;
+
+    // Physics runtime
+    public GameObject go;
+    public Rigidbody2D rb;
+    public CircleCollider2D col;
 }
 
 public sealed class Food
@@ -53,6 +68,11 @@ public sealed class Food
     public float radius;
     public int variant;
     public long eaterId; // 0 = free
+
+    // Physics runtime
+    public GameObject go;
+    public Rigidbody2D rb;
+    public CircleCollider2D col;
 }
 
 public enum CombatPolicy

@@ -8,6 +8,20 @@ public class BacteriaSim : MonoBehaviour
     private readonly List<Bacterium> bacteria = new List<Bacterium>();
     private readonly List<Food> foods = new List<Food>();
     private readonly Rect worldRect = new Rect(-25f, -25f, 50f, 50f);
+    private const float CellRadius = 0.3f;
+    private const float BattleDamageCooldown = 0.25f;
+    private const float DamageFlashDuration = 0.18f;
+    private const float AttackDecisionInterval = 5f;
+    private const float FleeDecisionDuration = 1f;
+    private const float TargetEnemyCacheDuration = 0.5f;
+    private const float WanderTimerMin = 3f;
+    private const float WanderTimerMax = 8f;
+    private const float MaxTurnRateDegPerSec = 360f;
+    private const float BattleImpulse = 2.5f;
+    private const int BacteriaLayer = 8;
+    private const int FoodLayer = 9;
+    private const int BoundsLayer = 10;
+    private const float BoundsWallThickness = 2f;
 
     private BalanceConfig balanceConfig;
     private SimulationRandom simulationRandom;
@@ -113,6 +127,9 @@ public class BacteriaSim : MonoBehaviour
             Debug.LogWarning("BalanceConfig asset missing; using its default values.");
         }
         simulationRandom = new SimulationRandom(balanceConfig.randomSeed);
+        Physics2D.gravity = Vector2.zero;
+        GameLogger.Initialize();
+        CreateWorldBounds();
 
         // Apply balance config to local vars
         playerSpeed = balanceConfig.kSpeed > 0 ? 2f : 2f;
@@ -149,6 +166,11 @@ public class BacteriaSim : MonoBehaviour
         startScreen = FindObjectOfType<StartScreen>();
 
         foodSystem = new BacteriaFoodSystem(foods, foodSprites, worldRect, balanceConfig, simulationRandom);
+        if (foodSystem.UsePhysicsBodies)
+        {
+            foodSystem.OnFoodCreated = AttachFoodBody;
+            foodSystem.OnFoodDestroyed = DestroyFoodBody;
+        }
         renderSystem = new BacteriaRenderSystem(dotSprite, foodSprites, foodColors, cellSprites,
             balanceConfig, cellsRoot, foodsRoot);
 
@@ -164,6 +186,163 @@ public class BacteriaSim : MonoBehaviour
             Debug.LogWarning("StartScreen not found, starting simulation with defaults");
             StartSimulation();
         }
+    }
+
+    private void CreateWorldBounds()
+    {
+        Rect effective = new Rect(worldRect.xMin + WorldBoundaryMargin, worldRect.yMin + WorldBoundaryMargin,
+            worldRect.width - WorldBoundaryMargin * 2f, worldRect.height - WorldBoundaryMargin * 2f);
+        float innerLeft = effective.xMin - CellRadius;
+        float innerRight = effective.xMax + CellRadius;
+        float innerBottom = effective.yMin - CellRadius;
+        float innerTop = effective.yMax + CellRadius;
+        float half = BoundsWallThickness * 0.5f;
+        float horizontalSpan = effective.width + CellRadius * 2f + BoundsWallThickness * 2f;
+        float verticalSpan = effective.height + CellRadius * 2f + BoundsWallThickness * 2f;
+
+        CreateBoundsWall("WorldBounds_Left", new Vector2(innerLeft - half, effective.center.y),
+            new Vector2(BoundsWallThickness, verticalSpan));
+        CreateBoundsWall("WorldBounds_Right", new Vector2(innerRight + half, effective.center.y),
+            new Vector2(BoundsWallThickness, verticalSpan));
+        CreateBoundsWall("WorldBounds_Bottom", new Vector2(effective.center.x, innerBottom - half),
+            new Vector2(horizontalSpan, BoundsWallThickness));
+        CreateBoundsWall("WorldBounds_Top", new Vector2(effective.center.x, innerTop + half),
+            new Vector2(horizontalSpan, BoundsWallThickness));
+    }
+
+    private void CreateBoundsWall(string name, Vector2 center, Vector2 size)
+    {
+        GameObject go = new GameObject(name);
+        go.layer = BoundsLayer;
+        go.transform.SetParent(transform, false);
+        go.transform.position = new Vector3(center.x, center.y, 0f);
+        BoxCollider2D col = go.AddComponent<BoxCollider2D>();
+        col.size = size;
+    }
+
+    private void AttachFoodBody(Food food)
+    {
+        if (food == null || food.go != null) return;
+
+        GameObject go = new GameObject("FoodBody");
+        go.layer = FoodLayer;
+        go.transform.SetParent(foodsRoot, false);
+        go.transform.position = new Vector3(food.pos.x, food.pos.y, 0f);
+
+        Rigidbody2D rb = go.AddComponent<Rigidbody2D>();
+        rb.bodyType = RigidbodyType2D.Dynamic;
+        rb.gravityScale = 0f;
+        rb.freezeRotation = true;
+        rb.linearDamping = 3f;
+        rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+        rb.position = food.pos;
+        rb.linearVelocity = food.vel;
+
+        CircleCollider2D col = go.AddComponent<CircleCollider2D>();
+        col.radius = Mathf.Max(0.01f, food.radius);
+
+        FoodPhysicsAgent agent = go.AddComponent<FoodPhysicsAgent>();
+        agent.food = food;
+
+        food.go = go;
+        food.rb = rb;
+        food.col = col;
+
+        // Food must not push bacteria or other food; wall colliders still contain it.
+        for (int i = 0; i < bacteria.Count; i++)
+        {
+            if (bacteria[i].col != null) Physics2D.IgnoreCollision(col, bacteria[i].col, true);
+        }
+        for (int i = 0; i < foods.Count; i++)
+        {
+            Food other = foods[i];
+            if (other != food && other.col != null) Physics2D.IgnoreCollision(col, other.col, true);
+        }
+    }
+
+    private void DestroyFoodBody(Food food)
+    {
+        if (food == null) return;
+        if (food.go != null) Destroy(food.go);
+        food.go = null;
+        food.rb = null;
+        food.col = null;
+    }
+
+    private void AttachBacteriumBody(Bacterium cell, Vector2 position)
+    {
+        if (cell == null || cell.go != null) return;
+
+        GameObject go = new GameObject("BacteriumBody");
+        go.layer = BacteriaLayer;
+        go.transform.SetParent(cellsRoot, false);
+        go.transform.position = new Vector3(position.x, position.y, 0f);
+
+        Rigidbody2D rb = go.AddComponent<Rigidbody2D>();
+        rb.bodyType = RigidbodyType2D.Dynamic;
+        rb.gravityScale = 0f;
+        rb.freezeRotation = true;
+        rb.linearDamping = 0f;
+        rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+        rb.position = position;
+        rb.linearVelocity = cell.vel;
+
+        CircleCollider2D col = go.AddComponent<CircleCollider2D>();
+        col.radius = CellRadius;
+
+        BacteriaPhysicsAgent agent = go.AddComponent<BacteriaPhysicsAgent>();
+        agent.sim = this;
+        agent.cell = cell;
+
+        cell.go = go;
+        cell.rb = rb;
+        cell.col = col;
+        cell.pos = position;
+
+        for (int i = 0; i < bacteria.Count; i++)
+        {
+            Bacterium other = bacteria[i];
+            if (other != cell && other.teamId == cell.teamId && other.col != null)
+                Physics2D.IgnoreCollision(col, other.col, true);
+        }
+        for (int i = 0; i < foods.Count; i++)
+        {
+            if (foods[i].col != null) Physics2D.IgnoreCollision(col, foods[i].col, true);
+        }
+    }
+
+    private void DestroyBacteriumBody(Bacterium cell)
+    {
+        if (cell == null) return;
+        if (cell.go != null) Destroy(cell.go);
+        cell.go = null;
+        cell.rb = null;
+        cell.col = null;
+    }
+
+    private void SyncBacteriumFromBody(Bacterium cell)
+    {
+        if (cell == null || cell.rb == null) return;
+        cell.pos = cell.rb.position;
+        cell.vel = cell.rb.linearVelocity;
+    }
+
+    private void SyncPhysicsState()
+    {
+        for (int i = 0; i < bacteria.Count; i++) SyncBacteriumFromBody(bacteria[i]);
+        for (int i = 0; i < foods.Count; i++)
+        {
+            Food food = foods[i];
+            if (food.rb == null) continue;
+            food.pos = food.rb.position;
+            food.vel = food.rb.linearVelocity;
+        }
+    }
+
+    private void ClearPhysicsBodies()
+    {
+        for (int i = 0; i < bacteria.Count; i++) DestroyBacteriumBody(bacteria[i]);
+        for (int i = 0; i < foods.Count; i++) DestroyFoodBody(foods[i]);
     }
 
     private void HideLegacyUIPanels()
@@ -200,10 +379,17 @@ public class BacteriaSim : MonoBehaviour
 
     private void StartSimulation()
     {
+        ClearPhysicsBodies();
         bacteria.Clear();
         foods.Clear();
         totalTime = 0f;
         enemySpawnAccumulator = 0f;
+        foodSystem.ResetSpawnTimer();
+
+        GameLogger.LogFormat("SIM START: Player cells={0}, Enemy cells={1}, Food={2}, FoodEnergy={3}",
+            startScreen != null ? startScreen.PlayerStartCount : 1,
+            startScreen != null ? startScreen.EnemyStartCount : 3,
+            30, startScreen != null ? startScreen.FoodEnergy : 10f);
 
         // Use start screen values if available
         float foodEnergy = startScreen != null ? startScreen.FoodEnergy : 10f;
@@ -244,6 +430,7 @@ public class BacteriaSim : MonoBehaviour
             );
             foodSystem.AddFood(pos, foodEnergy);
         }
+        GameLogger.Log("SIM INIT COMPLETE");
     }
 
     private void Update()
@@ -282,17 +469,24 @@ public class BacteriaSim : MonoBehaviour
         }
 
         cameraController.UpdateNavigation(false);
+        SyncPhysicsState();
 
         // Handle inspect panel clicks
         HandleInspectInput();
         UIKeyboardNavigation.Cycle(hudCanvasGo.transform);
 
-        float dt = Mathf.Min(Time.deltaTime, 0.05f) * simulationTimeScale;
+        renderSystem.Sync(bacteria, foods, totalTime);
+        RefreshInspectPanel();
+    }
+
+    private void FixedUpdate()
+    {
+        if (!simulationStarted || (startScreen != null && !startScreen.IsDone)) return;
+
+        float dt = Time.fixedDeltaTime * simulationTimeScale;
         totalTime += dt;
         foodSystem.Update(dt);
         UpdateBacteria(dt);
-        renderSystem.Sync(bacteria, foods, totalTime);
-        RefreshInspectPanel();
     }
 
     private void RequestRestart()
@@ -304,6 +498,7 @@ public class BacteriaSim : MonoBehaviour
     {
         // Reset simulation state
         ClearInspection();
+        ClearPhysicsBodies();
         simulationStarted = false;
         totalTime = 0f;
         enemySpawnAccumulator = 0f;
@@ -546,6 +741,7 @@ public class BacteriaSim : MonoBehaviour
 
             inspectTitleText.text = $"Бактерия ({teamName})";
             inspectBodyText.text =
+                $"Статус: {BacteriumStatusLabels.Get(inspectedBacterium.status)}\n" +
                 $"Скорость: {inspectedBacterium.speed:F1}\n" +
                 $"Шанс деления: {divisionChancePercent:F1}% / сек\n" +
                 $"Энергия: {inspectedBacterium.energy:F1} / {inspectedBacterium.energyCapacity:F1}\n" +
@@ -653,11 +849,28 @@ public class BacteriaSim : MonoBehaviour
         for (int i = bacteria.Count - 1; i >= 0; i--)
         {
             Bacterium cell = bacteria[i];
+            SyncBacteriumFromBody(cell);
             cell.age += deltaTime;
+            if (cell.battleDamageCooldown > 0f)
+                cell.battleDamageCooldown = Mathf.Max(0f, cell.battleDamageCooldown - deltaTime);
+            if (cell.postImpulseFleeTimer > 0f)
+                cell.postImpulseFleeTimer = Mathf.Max(0f, cell.postImpulseFleeTimer - deltaTime);
+            if (cell.damageFlashTimer > 0f)
+                cell.damageFlashTimer = Mathf.Max(0f, cell.damageFlashTimer - deltaTime);
+            if (cell.attackDecisionTimer > 0f)
+                cell.attackDecisionTimer = Mathf.Max(0f, cell.attackDecisionTimer - deltaTime);
+            if (cell.targetEnemyTimer > 0f)
+                cell.targetEnemyTimer = Mathf.Max(0f, cell.targetEnemyTimer - deltaTime);
 
             // Skip simulation updates for animating cells
             if (cell.animState != Bacterium.AnimState.None)
             {
+                if (cell.rb != null) cell.rb.linearVelocity = Vector2.zero;
+                cell.status = BacteriumStatusResolver.Resolve(
+                    cell.animState == Bacterium.AnimState.Dividing,
+                    cell.animState == Bacterium.AnimState.Dying,
+                    false, cell.wantToAttack, cell.wantsToFlee, cell.postImpulseFleeTimer > 0f);
+
                 // Update animation timer
                 cell.animTimer += deltaTime;
 
@@ -684,6 +897,7 @@ public class BacteriaSim : MonoBehaviour
                     {
                         // Animation complete: spawn food and remove
                         foodSystem.SpawnDeathFood(cell, cell.divisionMemoryEnergy);
+                        DestroyBacteriumBody(cell);
                         bacteria.RemoveAt(i);
                     }
                     continue; // Skip other updates during animation
@@ -698,7 +912,7 @@ public class BacteriaSim : MonoBehaviour
             }
 
             // Determine attack chance based on enemy presence, ally density, and energy
-            DetermineAttackChance(cell, deltaTime);
+            DetermineAttackChance(cell);
 
             // Energy maintenance cost per second
             float energyCost = CalculateEnergyMaintenanceCost(cell);
@@ -708,7 +922,7 @@ public class BacteriaSim : MonoBehaviour
             UpdateMovement(cell, deltaTime);
 
             // Check food contact and eat
-            EatFoodOnContact(cell, deltaTime);
+            EatFoodOnContact(cell);
 
             // Clamp energy (upper bound)
             cell.energy = Mathf.Min(cell.energy, cell.energyCapacity);
@@ -734,8 +948,6 @@ public class BacteriaSim : MonoBehaviour
                 }
             }
 
-            // Battle: enemy detection, attack decision, collision damage
-            HandleBattle(cell, deltaTime);
         }
 
         // Simple enemy population control
@@ -745,158 +957,132 @@ public class BacteriaSim : MonoBehaviour
     private void UpdateMovement(Bacterium cell, float deltaTime)
     {
         Vector2 desiredDir = Vector2.zero;
+        Vector2 currentPos = cell.rb != null ? cell.rb.position : cell.pos;
+        Vector2 currentVel = cell.rb != null ? cell.rb.linearVelocity : cell.vel;
 
-        // If cell wants to attack, move toward nearest enemy
-        if (cell.wantToAttack)
+        // Steer toward or away from the cached enemy target; physics handles contact damage.
+        Bacterium enemy = GetTargetEnemy(cell);
+        bool enemyVisible = enemy != null;
+        if (cell.wantsToFlee)
         {
-            Bacterium enemy = FindNearestEnemyInDetectionRadius(cell);
-            if (enemy != null)
+            if (enemyVisible)
             {
-                Vector2 toEnemy = enemy.pos - cell.pos;
-                float distSq = toEnemy.sqrMagnitude;
-                float attackRadius = 0.3f * 0.3f; // Collision radius
-
-                if (distSq > attackRadius)
-                {
-                    // Move toward enemy
-                    desiredDir = toEnemy.normalized;
-                }
-                else
-                {
-                    // Already colliding - handle collision damage and impulse
-                    ApplyBattleCollision(cell, enemy);
-                    // After collision, randomly decide to continue attacking or flee
-                    float energyFraction = cell.energyCapacity > 0f ? cell.energy / cell.energyCapacity : 0f;
-                    cell.wantToAttack = simulationRandom.Value() < Mathf.Lerp(1.0f, 0.3f, energyFraction);
-                    
-                    if (cell.wantToAttack)
-                    {
-                        // Continue attacking: move toward enemy again
-                        desiredDir = toEnemy.normalized;
-                    }
-                    else
-                    {
-                        // Flee: move away from enemy
-                        desiredDir = -toEnemy.normalized;
-                    }
-                }
+                Vector2 enemyPos = enemy.rb != null ? enemy.rb.position : enemy.pos;
+                Vector2 toEnemy = enemyPos - currentPos;
+                if (toEnemy.sqrMagnitude > 0.0001f) cell.fleeDirection = -toEnemy.normalized;
             }
-            else
-            {
-                // No enemy found in radius, stop wanting to attack
-                cell.wantToAttack = false;
-            }
+            desiredDir = cell.fleeDirection;
+        }
+        else if (enemyVisible && cell.wantToAttack)
+        {
+            Vector2 enemyPos = enemy.rb != null ? enemy.rb.position : enemy.pos;
+            desiredDir = (enemyPos - currentPos).normalized;
         }
 
         // If still no desired direction, seek food or wander
         if (desiredDir.sqrMagnitude < 0.0001f)
         {
-            // Find nearest food within search radius (skip food claimed by closer ally)
             int foodIndex = FindNearestFoodIndex(cell);
             if (foodIndex >= 0)
             {
                 Food food = foods[foodIndex];
-                Vector2 toFood = food.pos - cell.pos;
+                Vector2 toFood = food.pos - currentPos;
                 if (toFood.sqrMagnitude > 0.0001f)
                 {
                     desiredDir = toFood.normalized;
                 }
                 else
                 {
-                    // Wander behavior: prefer directions with fewer allies
                     cell.wanderTimer -= deltaTime;
                     if (cell.wanderTimer <= 0f)
                     {
                         int allyCount = FillWanderAllies(cell);
                         cell.wanderAngle = WanderDirectionSelector.Choose(
-                            cell.pos, cell.wanderAngle, cell.teamId,
+                            currentPos, cell.wanderAngle, cell.teamId,
                             wanderAllyPositions, wanderAllyTeamIds, allyCount,
                             simulationRandom.Value());
-                        cell.wanderTimer = simulationRandom.Range(0.5f, 2f);
+                        cell.wanderTimer = simulationRandom.Range(WanderTimerMin, WanderTimerMax);
                     }
                     desiredDir = new Vector2(Mathf.Cos(cell.wanderAngle), Mathf.Sin(cell.wanderAngle));
                 }
             }
             else
             {
-                // Wander behavior
                 cell.wanderTimer -= deltaTime;
                 if (cell.wanderTimer <= 0f)
                 {
                     int allyCount = FillWanderAllies(cell);
                     cell.wanderAngle = WanderDirectionSelector.Choose(
-                        cell.pos, cell.wanderAngle, cell.teamId,
+                        currentPos, cell.wanderAngle, cell.teamId,
                         wanderAllyPositions, wanderAllyTeamIds, allyCount,
                         simulationRandom.Value());
-                    cell.wanderTimer = simulationRandom.Range(0.5f, 2f);
+                    cell.wanderTimer = simulationRandom.Range(WanderTimerMin, WanderTimerMax);
                 }
                 desiredDir = new Vector2(Mathf.Cos(cell.wanderAngle), Mathf.Sin(cell.wanderAngle));
             }
         }
 
-        desiredDir = ApplyWorldBoundaryAvoidance(cell, desiredDir);
+        // Initialize heading from current velocity if not set
+        if (cell.currentHeading == 0f && cell.vel.sqrMagnitude > 0.0001f)
+            cell.currentHeading = Mathf.Atan2(cell.vel.y, cell.vel.x) * Mathf.Rad2Deg;
 
         desiredDir = ApplyWorldBoundaryAvoidance(cell, desiredDir);
+        cell.status = BacteriumStatusResolver.Resolve(
+            false, false, enemyVisible, cell.wantToAttack, cell.wantsToFlee, cell.postImpulseFleeTimer > 0f);
 
-        // Speed multiplier for post-division ramp-up (0% to 100% over 2 seconds)
         float speedMultiplier = 1f;
         if (cell.divisionSpeedRampTimer > 0f)
         {
             float progress = 1f - cell.divisionSpeedRampTimer / divisionSpeedRampDuration;
-            speedMultiplier = progress; // 0 at start, 1 at end
+            speedMultiplier = Mathf.Clamp01(progress);
         }
 
-        // Acceleration-based movement
-        if (desiredDir.sqrMagnitude > 0.0001f)
-        {
-            float effectiveSpeed = cell.speed * speedMultiplier;
-            Vector2 targetVel = desiredDir * effectiveSpeed;
-            Vector2 accel = (targetVel - cell.vel) * cell.acceleration * deltaTime;
-            cell.vel += accel;
+        Vector2 targetVel = desiredDir.sqrMagnitude > 0.0001f
+            ? desiredDir * (cell.speed * speedMultiplier)
+            : Vector2.zero;
 
-            // Clamp to max speed
-            if (cell.vel.sqrMagnitude > effectiveSpeed * effectiveSpeed)
+        // Limit turn rate
+        if (targetVel.sqrMagnitude > 0.0001f && currentVel.sqrMagnitude > 0.0001f)
+        {
+            float currentAngle = Mathf.Atan2(currentVel.y, currentVel.x) * Mathf.Rad2Deg;
+            float targetAngle = Mathf.Atan2(targetVel.y, targetVel.x) * Mathf.Rad2Deg;
+            float maxTurn = MaxTurnRateDegPerSec * deltaTime;
+            float deltaAngle = Mathf.DeltaAngle(currentAngle, targetAngle);
+            if (Mathf.Abs(deltaAngle) > maxTurn)
             {
-                cell.vel = cell.vel.normalized * effectiveSpeed;
+                targetAngle = currentAngle + Mathf.Sign(deltaAngle) * maxTurn;
+                float speed = targetVel.magnitude;
+                targetVel = new Vector2(Mathf.Cos(targetAngle * Mathf.Deg2Rad), Mathf.Sin(targetAngle * Mathf.Deg2Rad)) * speed;
             }
         }
-        else
-        {
-            // Decelerate
-            cell.vel *= Mathf.Exp(-5f * deltaTime);
-        }
 
-        // Update position
-        cell.pos += cell.vel * deltaTime;
+        Vector2 newVel = Vector2.MoveTowards(currentVel, targetVel, cell.acceleration * deltaTime);
+        if (desiredDir.sqrMagnitude <= 0.0001f)
+            newVel *= Mathf.Exp(-5f * deltaTime);
 
-        // Clamp to world bounds
-        ClampCellToWorld(cell);
+        cell.vel = newVel;
+        if (cell.rb != null) cell.rb.linearVelocity = newVel;
     }
 
-    private void EatFoodOnContact(Bacterium cell, float deltaTime)
+    private void EatFoodOnContact(Bacterium cell)
     {
-        float cellRadius = 0.3f; // Fixed cell radius for collision
-        float eatRadius = cellRadius + balanceConfig.foodRadius;
+        Vector2 center = cell.rb != null ? cell.rb.position : cell.pos;
+        float eatRadius = CellRadius + balanceConfig.foodRadius;
+        Collider2D[] overlaps = Physics2D.OverlapCircleAll(center, eatRadius, 1 << FoodLayer);
 
-        for (int i = foods.Count - 1; i >= 0; i--)
+        for (int i = 0; i < overlaps.Length; i++)
         {
-            Food food = foods[i];
-            if (food.eaterId != 0) continue; // Already being eaten
+            FoodPhysicsAgent agent = overlaps[i].GetComponent<FoodPhysicsAgent>();
+            if (agent == null || agent.food == null) continue;
 
-            Vector2 toFood = food.pos - cell.pos;
-            if (toFood.sqrMagnitude <= eatRadius * eatRadius)
-            {
-                // Consume food instantly
-                float energyGained = food.amount * balanceConfig.foodEnergyGainMultiplier;
-                cell.energy += energyGained;
-                cell.energy = Mathf.Min(cell.energy, cell.energyCapacity);
+            Food food = agent.food;
+            if (food.eaterId != 0 || !foods.Contains(food)) continue;
 
-                // Visual feedback
-                cell.eatingPulse = 1f; // for visual effect
-
-                // Remove food
-                foods.RemoveAt(i);
-            }
+            float energyGained = food.amount * balanceConfig.foodEnergyGainMultiplier;
+            cell.energy = Mathf.Min(cell.energy + energyGained, cell.energyCapacity);
+            cell.eatingPulse = 1f;
+            food.eaterId = cell.teamId + 1;
+            foodSystem.RemoveFood(food);
         }
     }
 
@@ -964,10 +1150,12 @@ public class BacteriaSim : MonoBehaviour
         return false;
     }
 
+    private const float WorldBoundaryMargin = 1.5f;
+
     private Vector2 ApplyWorldBoundaryAvoidance(Bacterium cell, Vector2 desiredDir)
     {
         Rect bounds = foodSystem.GetWorldBounds();
-        float margin = 1.5f;
+        float margin = WorldBoundaryMargin;
         Vector2 inward = Vector2.zero;
 
         if (cell.pos.x < bounds.xMin + margin) inward.x = 1f;
@@ -980,37 +1168,29 @@ public class BacteriaSim : MonoBehaviour
         return (desiredDir.normalized + inward.normalized * 2f).normalized;
     }
 
-    private void ClampCellToWorld(Bacterium cell)
+    /// <summary>Returns the cached enemy target, retargeting only when needed.</summary>
+    private Bacterium GetTargetEnemy(Bacterium cell)
     {
-        Rect bounds = foodSystem.GetWorldBounds();
-        float margin = 1.5f;
+        bool targetValid = IsValidEnemyTarget(cell, cell.targetEnemy);
+        if (BacteriumAiTiming.ShouldRetarget(cell.targetEnemyTimer, targetValid))
+        {
+            cell.targetEnemy = FindNearestEnemyInDetectionRadius(cell);
+            cell.targetEnemyTimer = TargetEnemyCacheDuration;
+            targetValid = cell.targetEnemy != null;
+        }
 
-        if (cell.pos.x < bounds.xMin + margin) { cell.pos.x = bounds.xMin + margin; cell.vel.x = Mathf.Abs(cell.vel.x); }
-        if (cell.pos.x > bounds.xMax - margin) { cell.pos.x = bounds.xMax - margin; cell.vel.x = -Mathf.Abs(cell.vel.x); }
-        if (cell.pos.y < bounds.yMin + margin) { cell.pos.y = bounds.yMin + margin; cell.vel.y = Mathf.Abs(cell.vel.y); }
-        if (cell.pos.y > bounds.yMax - margin) { cell.pos.y = bounds.yMax - margin; cell.vel.y = -Mathf.Abs(cell.vel.y); }
+        return targetValid ? cell.targetEnemy : null;
     }
 
-    /// <summary>Handles battle mechanics: enemy detection and attack decision.</summary>
-    /// <returns>True if cell wants to attack, false if fleeing or no enemy.</returns>
-    private bool HandleBattle(Bacterium cell, float deltaTime)
+    private bool IsValidEnemyTarget(Bacterium cell, Bacterium target)
     {
-        // Find nearest enemy within detection radius
-        Bacterium enemy = FindNearestEnemyInDetectionRadius(cell);
-        if (enemy == null) return cell.wantToAttack;
+        if (target == null || target == cell) return false;
+        if (target.teamId == cell.teamId) return false;
+        if (target.animState != Bacterium.AnimState.None) return false;
+        if (!bacteria.Contains(target)) return false;
 
-        // Decide attack: lower energy = higher chance to attack (inverse relationship)
-        // Less energy = more desperate, more likely to attack
-        // 1.0 at 0 energy, 0.3 at full energy
-        float energyFraction = cell.energyCapacity > 0f ? cell.energy / cell.energyCapacity : 0f;
-        float attackChance = Mathf.Lerp(1.0f, 0.3f, energyFraction);
-        cell.wantToAttack = simulationRandom.Value() < attackChance;
-
-        // If enemy died this frame, skip
-        if (cell.animState != Bacterium.AnimState.None) return cell.wantToAttack;
-
-        // If cell wants to attack, return true - UpdateMovement will handle moving toward enemy
-        return cell.wantToAttack;
+        float radiusSq = cell.detectionRadius * cell.detectionRadius;
+        return (target.pos - cell.pos).sqrMagnitude < radiusSq;
     }
 
     /// <summary>Finds the nearest enemy cell within this cell's detection radius.</summary>
@@ -1035,36 +1215,57 @@ public class BacteriaSim : MonoBehaviour
         return nearest;
     }
 
-    /// <summary>Applies damage to both cells on collision and pushes them apart.</summary>
-    private void ApplyBattleCollision(Bacterium attacker, Bacterium defender)
+    /// <summary>Physics collision callback: damages both cells and separates their bodies.</summary>
+    public void HandleBacteriaCollision(Bacterium cell, Collision2D collision)
     {
-        // Damage calculation: attack vs defense
-        float damageToDefender = Mathf.Max(1f, attacker.attack - defender.defense);
-        float damageToAttacker = Mathf.Max(1f, defender.attack - attacker.defense);
+        if (cell == null || collision == null) return;
+        BacteriaPhysicsAgent otherAgent = collision.collider.GetComponent<BacteriaPhysicsAgent>();
+        if (otherAgent == null || otherAgent.cell == null) return;
 
-        // Apply damage (energy serves as health)
-        attacker.energy -= damageToDefender;
-        defender.energy -= damageToAttacker;
+        Bacterium other = otherAgent.cell;
+        if (other == cell || other.teamId == cell.teamId) return;
+        if (cell.animState != Bacterium.AnimState.None || other.animState != Bacterium.AnimState.None) return;
+        if (cell.battleDamageCooldown > 0f || other.battleDamageCooldown > 0f) return;
 
-        // Apply impulse (push away from each other)
-        // Calculate direction from attacker to defender
-        Vector2 toDefender = defender.pos - attacker.pos;
-        float dist = toDefender.magnitude;
-        if (dist > 0f)
-        {
-            Vector2 impulseDir = toDefender.normalized;
-            const float impulseMagnitude = 2.5f;
-            attacker.vel = -impulseDir * impulseMagnitude; // Push attacker away from defender
-            defender.vel = impulseDir * impulseMagnitude;  // Push defender away from attacker
-        }
+        float damageToCell = Mathf.Max(1f, cell.attack - other.defense);
+        float damageToOther = Mathf.Max(1f, other.attack - cell.defense);
+        cell.energy -= damageToCell;
+        other.energy -= damageToOther;
 
-        // Post-impulse timer: after this, cell re-evaluates flee vs attack
-        attacker.postImpulseFleeTimer = 0.3f;
-        defender.postImpulseFleeTimer = 0.3f;
+        cell.battleDamageCooldown = BattleDamageCooldown;
+        other.battleDamageCooldown = BattleDamageCooldown;
+        cell.damageFlashTimer = DamageFlashDuration;
+        other.damageFlashTimer = DamageFlashDuration;
 
-        // Check for immediate death
-        if (attacker.energy <= 0f) StartDeathAnimation(attacker);
-        if (defender.energy <= 0f) StartDeathAnimation(defender);
+        Vector2 cellPos = cell.rb != null ? cell.rb.position : cell.pos;
+        Vector2 otherPos = other.rb != null ? other.rb.position : other.pos;
+        Vector2 toOther = otherPos - cellPos;
+        Vector2 impulseDir = toOther.sqrMagnitude > 0.0001f ? toOther.normalized : simulationRandom.InsideUnitCircle().normalized;
+        if (impulseDir.sqrMagnitude < 0.0001f) impulseDir = Vector2.right;
+
+        cell.postImpulseFleeTimer = FleeDecisionDuration;
+        other.postImpulseFleeTimer = FleeDecisionDuration;
+        cell.wantToAttack = false;
+        other.wantToAttack = false;
+        cell.wantsToFlee = true;
+        other.wantsToFlee = true;
+        cell.fleeDirection = -impulseDir;
+        other.fleeDirection = impulseDir;
+        cell.attackDecisionTimer = FleeDecisionDuration;
+        other.attackDecisionTimer = FleeDecisionDuration;
+        cell.attackDecisionHadEnemy = true;
+        other.attackDecisionHadEnemy = true;
+        GameLogger.LogDecision(cell, "FLEE", "post_collision");
+        GameLogger.LogDecision(other, "FLEE", "post_collision");
+
+        cell.vel = -impulseDir * BattleImpulse;
+        other.vel = impulseDir * BattleImpulse;
+        if (cell.rb != null) cell.rb.linearVelocity = cell.vel;
+        if (other.rb != null) other.rb.linearVelocity = other.vel;
+
+        if (cell.energy <= 0f) StartDeathAnimation(cell);
+        if (other.energy <= 0f) StartDeathAnimation(other);
+        GameLogger.LogBattle(cell, other, damageToCell, damageToOther);
     }
 
     /// <summary>
@@ -1072,22 +1273,39 @@ public class BacteriaSim : MonoBehaviour
     // This naturally gives: 100% if allies have all energy,
     // 0% if enemies have all energy, 25% if equal energy
     /// </summary>
-    private void DetermineAttackChance(Bacterium cell, float deltaTime)
+    private void DetermineAttackChance(Bacterium cell)
     {
+        // Flee decision is committed until its window ends; enemy blinking in/out of range must not flip it.
+        if (cell.postImpulseFleeTimer > 0f) return;
+
+        bool hasEnemy = FindNearestEnemyInDetectionRadius(cell) != null;
+        if (!BacteriumAiTiming.ShouldDecide(cell.attackDecisionTimer, cell.attackDecisionHadEnemy, hasEnemy))
+            return;
+
+        if (!hasEnemy)
+        {
+            cell.wantToAttack = false;
+            cell.wantsToFlee = false;
+            cell.attackDecisionHadEnemy = false;
+            cell.attackDecisionTimer = AttackDecisionInterval;
+            GameLogger.LogDecision(cell, "IDLE", "no_enemy_in_range");
+            return;
+        }
+
         // Sum total energy of allies and enemies within detection radius
         float allyEnergySum = 0f;
         float enemyEnergySum = 0f;
-        
+
         for (int i = 0; i < bacteria.Count; i++)
         {
             Bacterium other = bacteria[i];
             if (other == cell) continue;
-            
+
             float distSq = (other.pos - cell.pos).sqrMagnitude;
             float radiusSq = cell.detectionRadius * cell.detectionRadius;
-            
+
             if (distSq >= radiusSq) continue;
-            
+
             if (other.teamId == cell.teamId)
             {
                 allyEnergySum += other.energy;
@@ -1097,18 +1315,18 @@ public class BacteriaSim : MonoBehaviour
                 enemyEnergySum += other.energy;
             }
         }
-        
+
         // Formula: P = allyEnergy / (allyEnergy + 3 × enemyEnergy)
         // The factor 3 makes enemies count 3x more than allies in the decision
         float denominator = allyEnergySum + 3f * enemyEnergySum;
-        
-        // Avoid divide by zero (shouldn't happen since denominator >= 0, but be safe)
         float attackChance = denominator > 0f ? allyEnergySum / denominator : 0.5f;
-        
-        // Clamp to valid range (should already be 0-1, but safety check)
         attackChance = Mathf.Clamp01(attackChance);
-        
+
         cell.wantToAttack = simulationRandom.Value() < attackChance;
+        cell.wantsToFlee = !cell.wantToAttack;
+        cell.attackDecisionHadEnemy = true;
+        cell.attackDecisionTimer = AttackDecisionInterval;
+        GameLogger.LogDecision(cell, cell.wantToAttack ? "ATTACK" : "FLEE", $"chance={attackChance:P0} allyE={allyEnergySum:F1} enemyE={enemyEnergySum:F1}");
     }
 
     private int FillWanderAllies(Bacterium self)
@@ -1184,8 +1402,9 @@ public class BacteriaSim : MonoBehaviour
             isEnemy = parent.isEnemy,
             teamId = parent.teamId,
             wanderAngle = simulationRandom.Range(0f, 360f) * Mathf.Deg2Rad,
-            wanderTimer = simulationRandom.Range(0.5f, 2f),
+            wanderTimer = simulationRandom.Range(WanderTimerMin, WanderTimerMax),
             acceleration = 50f,
+            currentHeading = simulationRandom.Range(0f, 360f),
             divisionMemoryEnergy = divisionMemoryEnergy,
             divisionChanceMax = parent.divisionChanceMax
         };
@@ -1200,6 +1419,8 @@ public class BacteriaSim : MonoBehaviour
 
     private void StartDivisionAnimation(Bacterium parent)
     {
+        if (parent.animState != Bacterium.AnimState.None) return;
+
         float cost = DivisionCost(parent);
         if (parent.energy <= cost)
         {
@@ -1215,6 +1436,7 @@ public class BacteriaSim : MonoBehaviour
         parent.animState = Bacterium.AnimState.Dividing;
         parent.animTimer = 0f;
         parent.animScale = 1f;
+        if (parent.rb != null) parent.rb.linearVelocity = Vector2.zero;
     }
 
     private void FinalizeDivision(Bacterium parent)
@@ -1247,8 +1469,9 @@ public class BacteriaSim : MonoBehaviour
             isEnemy = parent.isEnemy,
             teamId = parent.teamId,
             wanderAngle = simulationRandom.Range(0f, 360f) * Mathf.Deg2Rad,
-            wanderTimer = simulationRandom.Range(0.5f, 2f),
+            wanderTimer = simulationRandom.Range(WanderTimerMin, WanderTimerMax),
             acceleration = 50f,
+            currentHeading = simulationRandom.Range(0f, 360f),
             divisionMemoryEnergy = divisionMemoryEnergy,
             divisionSpeedRampTimer = divisionSpeedRampDuration, // Start at max, counts down to 0
             animState = Bacterium.AnimState.None,
@@ -1257,8 +1480,11 @@ public class BacteriaSim : MonoBehaviour
             divisionChanceMax = parent.divisionChanceMax
         };
 
+        AttachBacteriumBody(child, childPos);
+
         // Parent becomes one daughter: flies in opposite direction
-        parent.pos = parent.pos - childOffset;
+        Vector2 parentPos = parent.pos - childOffset;
+        parent.pos = parentPos;
         parent.vel = -parent.animDirection * parent.speed * 0.1f;
         parent.energy = daughterEnergy;
         parent.divisionMemoryEnergy = divisionMemoryEnergy;
@@ -1267,15 +1493,32 @@ public class BacteriaSim : MonoBehaviour
         parent.animTimer = 0f;
         parent.animScale = 1f;
         parent.divisionSpeedRampTimer = divisionSpeedRampDuration; // Start at max, counts down to 0
+        parent.attackDecisionTimer = 0f;
+        parent.attackDecisionHadEnemy = false;
+        parent.wantsToFlee = false;
+        parent.fleeDirection = Vector2.zero;
+        parent.postImpulseFleeTimer = 0f;
+        parent.targetEnemy = null;
+        parent.targetEnemyTimer = 0f;
+        if (parent.rb != null)
+        {
+            parent.rb.position = parentPos;
+            parent.rb.linearVelocity = parent.vel;
+        }
 
         bacteria.Add(child);
+        GameLogger.LogDivision(parent, child);
     }
 
     private void StartDeathAnimation(Bacterium cell)
     {
+        if (cell.animState != Bacterium.AnimState.None) return;
+
         cell.animState = Bacterium.AnimState.Dying;
         cell.animTimer = 0f;
         cell.animScale = 1f;
+        if (cell.rb != null) cell.rb.linearVelocity = Vector2.zero;
+        GameLogger.LogDeath(cell, "energy_depleted");
     }
 
     private void SpawnEnemyCell()
@@ -1287,6 +1530,7 @@ public class BacteriaSim : MonoBehaviour
         Bacterium enemy = CreateBacterium(position, 1, true);
         enemy.energy = enemyEnergyCapacity * balanceConfig.initialEnemyEnergyFraction;
         bacteria.Add(enemy);
+        GameLogger.LogSpawn("Enemy", position, 1);
     }
 
     Bacterium CreateBacterium(Vector2 position, int teamId, bool isEnemy)
@@ -1317,12 +1561,14 @@ public class BacteriaSim : MonoBehaviour
             isEnemy = isEnemy,
             teamId = teamId,
             wanderAngle = simulationRandom.Range(0f, 360f) * Mathf.Deg2Rad,
-            wanderTimer = simulationRandom.Range(0.5f, 2f),
+            wanderTimer = simulationRandom.Range(WanderTimerMin, WanderTimerMax),
             acceleration = 50f,
+            currentHeading = simulationRandom.Range(0f, 360f),
             divisionMemoryEnergy = 0f,
             divisionChanceMax = divisionChanceMax
         };
 
+        AttachBacteriumBody(b, position);
         return b;
     }
 
@@ -1599,8 +1845,10 @@ public class BacteriaSim : MonoBehaviour
 
     private void OnDestroy()
     {
+        ClearPhysicsBodies();
         if (dotTex != null) Destroy(dotTex);
         if (backgroundTexture != null) Destroy(backgroundTexture);
+        GameLogger.Shutdown();
     }
 
     private void OnDrawGizmos()
@@ -1608,19 +1856,28 @@ public class BacteriaSim : MonoBehaviour
         bool showWorldBounds = startScreen == null || startScreen.showWorldBounds;
         bool showFoodSpawnBounds = startScreen == null || startScreen.showFoodSpawnBounds;
         bool showDetectionRanges = startScreen == null || startScreen.showDetectionRanges;
+        Rect bounds = foodSystem != null ? foodSystem.GetWorldBounds() : worldRect;
 
         if (showWorldBounds)
         {
-            Gizmos.color = new Color(0.2f, 0.7f, 0.9f, 0.3f);
-            Gizmos.DrawWireCube(new Vector3(worldRect.center.x, worldRect.center.y, 0f), new Vector3(worldRect.width, worldRect.height, 1f));
+            // Effective movement boundary: physics wall inner faces stop body centers here.
+            float m = WorldBoundaryMargin;
+            Gizmos.color = new Color(0.2f, 0.9f, 0.9f, 0.45f);
+            Gizmos.DrawWireCube(new Vector3(bounds.center.x, bounds.center.y, 0f),
+                new Vector3(bounds.width - m * 2f, bounds.height - m * 2f, 1f));
+
+            // Hard world edge; food and cells are contained by colliders.
+            Gizmos.color = new Color(0.2f, 0.7f, 0.9f, 0.2f);
+            Gizmos.DrawWireCube(new Vector3(bounds.center.x, bounds.center.y, 0f),
+                new Vector3(bounds.width, bounds.height, 1f));
         }
 
         if (showFoodSpawnBounds)
         {
-            // Random food spawns within world bounds inset by 1 (see BacteriaFoodSystem.SpawnRandomFood)
-            Gizmos.color = new Color(1f, 0.8f, 0.2f, 0.3f);
-            Gizmos.DrawWireCube(new Vector3(worldRect.center.x, worldRect.center.y, 0f),
-                new Vector3(worldRect.width - 2f, worldRect.height - 2f, 1f));
+            // Food spawns inside the reachable inset; collision walls keep it there.
+            Gizmos.color = new Color(1f, 0.8f, 0.2f, 0.35f);
+            Gizmos.DrawWireCube(new Vector3(bounds.center.x, bounds.center.y, 0f),
+                new Vector3(bounds.width - WorldBoundaryMargin * 2f, bounds.height - WorldBoundaryMargin * 2f, 1f));
         }
 
         if (showDetectionRanges || inspectedBacterium != null)

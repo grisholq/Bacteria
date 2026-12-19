@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="16" result="Passed" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-19 11:50:44Z" end-time="2026-12-19 11:50:44Z" duration="0,0635783">
+  <test-suite type="TestSuite" id="1000" name="Bacteria Evolution Sim" fullname="Bacteria Evolution Sim" runstate="Runnable" testcasecount="16" result="Passed" start-time="2026-12-19 11:50:44Z" end-time="2026-12-19 11:50:44Z" duration="0.063578" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1020" name="BacteriaSim.EditorTests.dll" fullname="C:/Game/Library/ScriptAssemblies/BacteriaSim.EditorTests.dll" runstate="Runnable" testcasecount="16" result="Passed" start-time="2026-12-19 11:50:44Z" end-time="2026-12-19 11:50:44Z" duration="0.052080" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="17836" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1001" name="BacteriumAiTimingTests" fullname="BacteriumAiTimingTests" classname="BacteriumAiTimingTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-19 11:50:44Z" end-time="2026-12-19 11:50:44Z" duration="0.029934" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1003" name="Enemy_appearance_or_disappearance_forces_decision" fullname="BacteriumAiTimingTests.Enemy_appearance_or_disappearance_forces_decision" methodname="Enemy_appearance_or_disappearance_forces_decision" classname="BacteriumAiTimingTests" runstate="Runnable" seed="1346616981" result="Passed" start-time="2026-12-19 11:50:44Z" end-time="2026-12-19 11:50:44Z" duration="0.012505" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1002" name="Expired_decision_timer_forces_decision" fullname="BacteriumAiTimingTests.Expired_decision_timer_forces_decision" methodname="Expired_decision_timer_forces_decision" classname="BacteriumAiTimingTests" runstate="Runnable" seed="1626773942" result="Passed" start-time="2026-12-19 11:50:44Z" end-time="2026-12-19 11:50:44Z" duration="0.000235" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1005" name="Invalid_target_forces_retarget" fullname="BacteriumAiTimingTests.Invalid_target_forces_retarget" methodname="Invalid_target_forces_retarget" classname="BacteriumAiTimingTests" runstate="Runnable" seed="1041060750" result="Passed" start-time="2026-12-19 11:50:44Z" end-time="2026-12-19 11:50:44Z" duration="0.000218" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1004" name="Unchanged_enemy_state_waits_for_timer" fullname="BacteriumAiTimingTests.Unchanged_enemy_state_waits_for_timer" methodname="Unchanged_enemy_state_waits_for_timer" classname="BacteriumAiTimingTests" runstate="Runnable" seed="1865022455" result="Passed" start-time="2026-12-19 11:50:44Z" end-time="2026-12-19 11:50:44Z" duration="0.000347" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1006" name="Valid_target_waits_for_cache_timer" fullname="BacteriumAiTimingTests.Valid_target_waits_for_cache_timer" methodname="Valid_target_waits_for_cache_timer" classname="BacteriumAiTimingTests" runstate="Runnable" seed="1004243746" result="Passed" start-time="2026-12-19 11:50:44Z" end-time="2026-12-19 11:50:44Z" duration="0.000126" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1007" name="BacteriumStatusTests" fullname="BacteriumStatusTests" classname="BacteriumStatusTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-19 11:50:44Z" end-time="2026-12-19 11:50:44Z" duration="0.008618" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1014" name="Animation_states_take_priority_over_combat_state" fullname="BacteriumStatusTests.Animation_states_take_priority_over_combat_state" methodname="Animation_states_take_priority_over_combat_state" classname="BacteriumStatusTests" runstate="Runnable" seed="2103875622" result="Passed" start-time="2026-12-19 11:50:44Z" end-time="2026-12-19 11:50:44Z" duration="0.005292" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1008" name="Enemy_in_detection_and_attack_intent_means_attacking" fullname="BacteriumStatusTests.Enemy_in_detection_and_attack_intent_means_attacking" methodname="Enemy_in_detection_and_attack_intent_means_attacking" classname="BacteriumStatusTests" runstate="Runnable" seed="520792145" result="Passed" start-time="2026-12-19 11:50:44Z" end-time="2026-12-19 11:50:44Z" duration="0.000302" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1011" name="Flee_decision_persists_without_visible_enemy_after_timer" fullname="BacteriumStatusTests.Flee_decision_persists_without_visible_enemy_after_timer" methodname="Flee_decision_persists_without_visible_enemy_after_timer" classname="BacteriumStatusTests" runstate="Runnable" seed="417648883" result="Passed" start-time="2026-12-19 11:50:44Z" end-time="2026-12-19 11:50:44Z" duration="0.000200" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1012" name="Flee_decision_with_visible_enemy_means_fleeing" fullname="BacteriumStatusTests.Flee_decision_with_visible_enemy_means_fleeing" methodname="Flee_decision_with_visible_enemy_means_fleeing" classname="BacteriumStatusTests" runstate="Runnable" seed="2135451861" result="Passed" start-time="2026-12-19 11:50:44Z" end-time="2026-12-19 11:50:44Z" duration="0.000143" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1013" name="No_enemy_means_moving" fullname="BacteriumStatusTests.No_enemy_means_moving" methodname="No_enemy_means_moving" classname="BacteriumStatusTests" runstate="Runnable" seed="441489841" result="Passed" start-time="2026-12-19 11:50:44Z" end-time="2026-12-19 11:50:44Z" duration="0.000154" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1009" name="Post_impulse_timer_means_fleeing_even_with_attack_intent" fullname="BacteriumStatusTests.Post_impulse_timer_means_fleeing_even_with_attack_intent" methodname="Post_impulse_timer_means_fleeing_even_with_attack_intent" classname="BacteriumStatusTests" runstate="Runnable" seed="462313076" result="Passed" start-time="2026-12-19 11:50:44Z" end-time="2026-12-19 11:50:44Z" duration="0.000156" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1010" name="Post_impulse_timer_means_fleeing_even_without_visible_enemy" fullname="BacteriumStatusTests.Post_impulse_timer_means_fleeing_even_without_visible_enemy" methodname="Post_impulse_timer_means_fleeing_even_without_visible_enemy" classname="BacteriumStatusTests" runstate="Runnable" seed="1339756949" result="Passed" start-time="2026-12-19 11:50:44Z" end-time="2026-12-19 11:50:44Z" duration="0.000174" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1015" name="WanderDirectionSelectorTests" fullname="WanderDirectionSelectorTests" classname="WanderDirectionSelectorTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-19 11:50:44Z" end-time="2026-12-19 11:50:44Z" duration="0.010066" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1019" name="Candidate_angles_stay_near_current_heading" fullname="WanderDirectionSelectorTests.Candidate_angles_stay_near_current_heading" methodname="Candidate_angles_stay_near_current_heading" classname="WanderDirectionSelectorTests" runstate="Runnable" seed="1959420663" result="Passed" start-time="2026-12-19 11:50:44Z" end-time="2026-12-19 11:50:44Z" duration="0.003120" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1016" name="Chooses_less_crowded_direction" fullname="WanderDirectionSelectorTests.Chooses_less_crowded_direction" methodname="Chooses_less_crowded_direction" classname="WanderDirectionSelectorTests" runstate="Runnable" seed="1746707453" result="Passed" start-time="2026-12-19 11:50:44Z" end-time="2026-12-19 11:50:44Z" duration="0.004357" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1017" name="No_allies_preserves_random_variation" fullname="WanderDirectionSelectorTests.No_allies_preserves_random_variation" methodname="No_allies_preserves_random_variation" classname="WanderDirectionSelectorTests" runstate="Runnable" seed="171207216" result="Passed" start-time="2026-12-19 11:50:44Z" end-time="2026-12-19 11:50:44Z" duration="0.000586" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1018" name="Other_team_is_not_an_ally" fullname="WanderDirectionSelectorTests.Other_team_is_not_an_ally" methodname="Other_team_is_not_an_ally" classname="WanderDirectionSelectorTests" runstate="Runnable" seed="1504942917" result="Passed" start-time="2026-12-19 11:50:44Z" end-time="2026-12-19 11:50:44Z" duration="0.000595" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: C:\Game\test_results.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

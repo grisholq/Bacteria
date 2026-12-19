@@ -169,8 +169,12 @@ public sealed class BacteriaRenderSystem
                 bodyRenderer.transform.localScale = new Vector3(bodySize, bodySize, 1f);
                 coreRenderer.transform.localScale = new Vector3(coreSize, coreSize, 1f);
 
-                // Fade out
-                Color bodyColor = Color.Lerp(bacterium.baseColor, Color.white, 0.05f);
+                // Fade out, with a red flash when damaged
+                float damageFlash = bacterium.damageFlashTimer > 0f
+                    ? Mathf.Abs(Mathf.Sin(bacterium.damageFlashTimer * 50f))
+                    : 0f;
+                Color bodyColor = Color.Lerp(
+                    Color.Lerp(bacterium.baseColor, Color.white, 0.05f), VisualTokens.DamageFlash, damageFlash);
                 bodyColor.a = 1f - t;
                 bodyRenderer.color = bodyColor;
                 bodyRenderer.sortingOrder = 10;
@@ -181,6 +185,7 @@ public sealed class BacteriaRenderSystem
                 Color coreBright = Color.white;
                 Color coreDim = new Color(0.02f, 0.02f, 0.02f, 1f);
                 Color coreColor = Color.Lerp(coreDim, coreBright, energyFraction);
+                coreColor = Color.Lerp(coreColor, VisualTokens.DamageFlash, damageFlash);
                 coreColor.a = 1f - t;
                 coreRenderer.color = coreColor;
                 coreRenderer.sortingOrder = 11;
@@ -211,9 +216,13 @@ public sealed class BacteriaRenderSystem
                 bodyRenderer.transform.rotation = Quaternion.Euler(0f, 0f, targetAngle);
                 coreRenderer.transform.rotation = Quaternion.Euler(0f, 0f, targetAngle);
 
-                // Body: constant color (no energy dimming)
+                // Body: constant color (no energy dimming), with a red flash when damaged
+                float damageFlash = bacterium.damageFlashTimer > 0f
+                    ? Mathf.Abs(Mathf.Sin(bacterium.damageFlashTimer * 50f))
+                    : 0f;
                 Color bodyColor = Color.Lerp(bacterium.baseColor, Color.white, 0.05f);
                 bodyColor = Color.Lerp(bodyColor, Color.white, bacterium.eatingPulse * 0.10f);
+                bodyColor = Color.Lerp(bodyColor, VisualTokens.DamageFlash, damageFlash);
                 bodyRenderer.color = bodyColor;
                 bodyRenderer.sortingOrder = 10;
 
@@ -225,6 +234,7 @@ public sealed class BacteriaRenderSystem
                 Color coreDim = new Color(0.02f, 0.02f, 0.02f, 1f); // Almost pure black at 0 energy
                 Color coreColor = Color.Lerp(coreDim, coreBright, energyFraction);
                 coreColor = Color.Lerp(coreColor, Color.white, bacterium.eatingPulse * 0.25f);
+                coreColor = Color.Lerp(coreColor, VisualTokens.DamageFlash, damageFlash);
                 coreRenderer.color = coreColor;
                 coreRenderer.sortingOrder = 11; // Render on top of body
             }

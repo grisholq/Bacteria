@@ -249,12 +249,6 @@ public sealed class StartScreen : MonoBehaviour
         enemyPanel = CreateTabPanel(startPanel.transform);
 
         CreateSectionLabel(worldPanel.transform, "ПАРАМЕТРЫ МИРА");
-        CreateToggleButton(worldPanel.transform, "Показывать границы мира", showWorldBounds, v => showWorldBounds = v,
-            "Показывать прямоугольник границ мира для бактерий");
-        CreateToggleButton(worldPanel.transform, "Показывать границы спавна еды", showFoodSpawnBounds, v => showFoodSpawnBounds = v,
-            "Показывать зону случайного спавна еды");
-        CreateToggleButton(worldPanel.transform, "Показывать радиус поиска бактерий", showDetectionRanges, v => showDetectionRanges = v,
-            "Показывать круг радиуса обнаружения бактерий");
         CreateDivider(worldPanel.transform, 0.16f);
         CreateSliderInputRow(worldPanel.transform, "Еда в секунду", "Сколько еды появляется каждую секунду",
             FoodSpawnRate, MinFoodSpawnRate, MaxFoodSpawnRate, "F1",

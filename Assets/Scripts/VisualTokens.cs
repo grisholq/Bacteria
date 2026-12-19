@@ -12,6 +12,7 @@ public static class VisualTokens
     public static readonly Color PlayerCytoplasm = new Color(0.16f, 0.66f, 1f, 1f);
     public static readonly Color EnemyMembrane = new Color(0.68f, 0.10f, 0.08f, 1f);
     public static readonly Color EnemyCytoplasm = new Color(1f, 0.34f, 0.24f, 1f);
+    public static readonly Color DamageFlash = new Color(1f, 0.12f, 0.12f, 1f);
 
     public static readonly Color FoodGreen = new Color(0.10f, 0.72f, 0.28f, 1f);
     public static readonly Color FoodMint = new Color(0.05f, 0.72f, 0.58f, 1f);
