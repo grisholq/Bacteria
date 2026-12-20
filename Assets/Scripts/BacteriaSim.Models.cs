@@ -41,14 +41,15 @@ public sealed class Bacterium
     // Drops as food on death
     public float divisionMemoryEnergy;
 
-    // Animation
+    // Animation (death only; division is physics-driven)
     public enum AnimState { None, Dividing, Dying }
     public AnimState animState = AnimState.None;
     public float animTimer = 0f;
-    public Vector2 animDirection; // For division: direction child flies
+    public Vector2 animDirection; // legacy, unused
     public float animScale = 1f; // Scale multiplier for animations
 
-    // Post-division speed ramp-up (0 to 1 over 2 seconds)
+    // Post-division separation/speed ramp
+    public float divisionSeparationTimer = 0f;
     public float divisionSpeedRampTimer = 0f;
 
     // Per-bacterium tunables (from start settings)

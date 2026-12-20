@@ -60,14 +60,8 @@ public sealed class BacteriaRenderSystem
         }
 
         SyncBodyAndCorePools(bacteria);
+        DisableAnimPool();
 
-        // Count dividing cells for anim pool capacity (2 ghost cells each)
-        int dividingCount = 0;
-        for (int i = 0; i < bacteria.Count; i++)
-            if (bacteria[i].animState == Bacterium.AnimState.Dividing) dividingCount++;
-        EnsureAnimPoolCapacity(dividingCount * 2);
-
-        int animIndex = 0;
         for (int i = 0; i < bacteria.Count; i++)
         {
             Bacterium bacterium = bacteria[i];
@@ -80,87 +74,10 @@ public sealed class BacteriaRenderSystem
                 coreRenderer.sprite = cellSprite;
             }
 
-            // Apply animation scale
             float animScale = bacterium.animScale > 0f ? bacterium.animScale : 1f;
 
-            if (bacterium.animState == Bacterium.AnimState.Dividing)
+            if (bacterium.animState == Bacterium.AnimState.Dying)
             {
-                // Division animation: ONLY two ghost cells flying apart from center (no center cell)
-                float t = bacterium.animTimer / 0.5f; // divisionAnimDuration
-                t = Mathf.Clamp01(t);
-
-                // Disable main renderers (no center cell)
-                bodyRenderer.enabled = false;
-                coreRenderer.enabled = false;
-
-                // Two ghost cells flying apart from center
-                float flyDist = 0.4f * t; // divisionFlyDistance (must match BacteriaSim.divisionFlyDistance)
-                Vector2 dir = bacterium.animDirection;
-                Vector3 centerPos = new Vector3(bacterium.pos.x, bacterium.pos.y, 0f);
-                Vector3 pos1 = centerPos + new Vector3(dir.x * flyDist, dir.y * flyDist, 0f);
-                Vector3 pos2 = centerPos - new Vector3(dir.x * flyDist, dir.y * flyDist, 0f);
-
-                // Ghost 1 (future parent position)
-                if (animIndex < animBodyRenderers.Count)
-                {
-                    SpriteRenderer ghostBody = animBodyRenderers[animIndex];
-                    SpriteRenderer ghostCore = animCoreRenderers[animIndex];
-                    ghostBody.sprite = cellSprite;
-                    ghostCore.sprite = cellSprite;
-                    ghostBody.transform.position = pos1;
-                    ghostCore.transform.position = pos1;
-                    float ghostScale = t; // Growing in
-                    ghostBody.transform.localScale = new Vector3(0.6f * ghostScale, 0.6f * ghostScale, 1f);
-                    ghostCore.transform.localScale = new Vector3(0.6f * 0.55f * ghostScale, 0.6f * 0.55f * ghostScale, 1f);
-                    // Ghost body color
-                    Color ghostBodyColor = Color.Lerp(bacterium.baseColor, Color.white, 0.05f);
-                    ghostBodyColor.a = t;
-                    ghostBody.color = ghostBodyColor;
-                    // Ghost core color (energy-based)
-                    float energyFraction = bacterium.energyCapacity > 0f
-                        ? Mathf.Clamp01(bacterium.energy / bacterium.energyCapacity)
-                        : 0f;
-                    Color ghostCoreColor = Color.Lerp(new Color(0.02f, 0.02f, 0.02f, 1f), Color.white, energyFraction);
-                    ghostCoreColor.a = t;
-                    ghostCore.color = ghostCoreColor;
-                    ghostBody.enabled = true;
-                    ghostCore.enabled = true;
-                    ghostBody.sortingOrder = 10;
-                    ghostCore.sortingOrder = 11;
-                    animIndex++;
-                }
-
-                // Ghost 2 (future child position)
-                if (animIndex < animBodyRenderers.Count)
-                {
-                    SpriteRenderer ghostBody = animBodyRenderers[animIndex];
-                    SpriteRenderer ghostCore = animCoreRenderers[animIndex];
-                    ghostBody.sprite = cellSprite;
-                    ghostCore.sprite = cellSprite;
-                    ghostBody.transform.position = pos2;
-                    ghostCore.transform.position = pos2;
-                    float ghostScale = t;
-                    ghostBody.transform.localScale = new Vector3(0.6f * ghostScale, 0.6f * ghostScale, 1f);
-                    ghostCore.transform.localScale = new Vector3(0.6f * 0.55f * ghostScale, 0.6f * 0.55f * ghostScale, 1f);
-                    Color ghostBodyColor = Color.Lerp(bacterium.baseColor, Color.white, 0.05f);
-                    ghostBodyColor.a = t;
-                    ghostBody.color = ghostBodyColor;
-                    float energyFraction = bacterium.energyCapacity > 0f
-                        ? Mathf.Clamp01(bacterium.energy / bacterium.energyCapacity)
-                        : 0f;
-                    Color ghostCoreColor = Color.Lerp(new Color(0.02f, 0.02f, 0.02f, 1f), Color.white, energyFraction);
-                    ghostCoreColor.a = t;
-                    ghostCore.color = ghostCoreColor;
-                    ghostBody.enabled = true;
-                    ghostCore.enabled = true;
-                    ghostBody.sortingOrder = 10;
-                    ghostCore.sortingOrder = 11;
-                    animIndex++;
-                }
-            }
-            else if (bacterium.animState == Bacterium.AnimState.Dying)
-            {
-                // Death animation: shrink at center
                 float t = bacterium.animTimer / 0.5f; // deathAnimDuration
                 t = Mathf.Clamp01(t);
 
@@ -174,7 +91,6 @@ public sealed class BacteriaRenderSystem
                 bodyRenderer.transform.localScale = new Vector3(bodySize, bodySize, 1f);
                 coreRenderer.transform.localScale = new Vector3(coreSize, coreSize, 1f);
 
-                // Fade out, with a red flash when damaged
                 float damageFlash = bacterium.damageFlashTimer > 0f
                     ? Mathf.Abs(Mathf.Sin(bacterium.damageFlashTimer * 50f))
                     : 0f;
@@ -197,10 +113,11 @@ public sealed class BacteriaRenderSystem
             }
             else
             {
-                // Normal rendering
                 Vector3 position = new Vector3(bacterium.pos.x, bacterium.pos.y, 0f);
                 bodyRenderer.transform.position = position;
                 coreRenderer.transform.position = position;
+                bodyRenderer.enabled = true;
+                coreRenderer.enabled = true;
 
                 float pulse = 1f + bacterium.eatingPulse * 0.35f;
                 float bodySize = 0.6f * pulse;
@@ -221,7 +138,6 @@ public sealed class BacteriaRenderSystem
                 bodyRenderer.transform.rotation = Quaternion.Euler(0f, 0f, targetAngle);
                 coreRenderer.transform.rotation = Quaternion.Euler(0f, 0f, targetAngle);
 
-                // Body: constant color (no energy dimming), with a red flash when damaged
                 float damageFlash = bacterium.damageFlashTimer > 0f
                     ? Mathf.Abs(Mathf.Sin(bacterium.damageFlashTimer * 50f))
                     : 0f;
@@ -231,25 +147,17 @@ public sealed class BacteriaRenderSystem
                 bodyRenderer.color = bodyColor;
                 bodyRenderer.sortingOrder = 10;
 
-                // Core (inner ball): WHITE at full energy, BLACK at 0 energy
                 float energyFraction = bacterium.energyCapacity > 0f
                     ? Mathf.Clamp01(bacterium.energy / bacterium.energyCapacity)
                     : 0f;
-                Color coreBright = Color.white; // Pure white at max energy
-                Color coreDim = new Color(0.02f, 0.02f, 0.02f, 1f); // Almost pure black at 0 energy
+                Color coreBright = Color.white;
+                Color coreDim = new Color(0.02f, 0.02f, 0.02f, 1f);
                 Color coreColor = Color.Lerp(coreDim, coreBright, energyFraction);
                 coreColor = Color.Lerp(coreColor, Color.white, bacterium.eatingPulse * 0.25f);
                 coreColor = Color.Lerp(coreColor, VisualTokens.DamageFlash, damageFlash);
                 coreRenderer.color = coreColor;
-                coreRenderer.sortingOrder = 11; // Render on top of body
+                coreRenderer.sortingOrder = 11;
             }
-        }
-
-        // Disable unused anim renderers
-        for (int i = animIndex; i < animBodyRenderers.Count; i++)
-        {
-            animBodyRenderers[i].enabled = false;
-            animCoreRenderers[i].enabled = false;
         }
     }
 
@@ -286,6 +194,12 @@ public sealed class BacteriaRenderSystem
         // Max 2 per cell, so allocate 2 * bacteria.Count
         int maxAnim = 0;
         // Expand on demand
+    }
+
+    private void DisableAnimPool()
+    {
+        for (int i = 0; i < animBodyRenderers.Count; i++) animBodyRenderers[i].enabled = false;
+        for (int i = 0; i < animCoreRenderers.Count; i++) animCoreRenderers[i].enabled = false;
     }
 
     private void EnsureAnimPoolCapacity(int required)

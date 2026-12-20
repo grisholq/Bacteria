@@ -645,7 +645,7 @@ public class BacteriaSim : MonoBehaviour
     private void OnInspectDivideClicked()
     {
         if (inspectType == InspectType.Bacterium && inspectedBacterium != null && bacteria.Contains(inspectedBacterium))
-            division.StartDivisionAnimation(inspectedBacterium);
+            division.StartDivisionAnimation(inspectedBacterium, bacteria, cellsRoot);
     }
 
     private void OnInspectKillClicked()
@@ -742,49 +742,33 @@ public class BacteriaSim : MonoBehaviour
             if (cell.targetEnemyTimer > 0f)
                 cell.targetEnemyTimer = Mathf.Max(0f, cell.targetEnemyTimer - deltaTime);
 
-            // Skip simulation updates for animating cells
-            if (cell.animState != Bacterium.AnimState.None)
+            // Skip simulation updates for dying cells (division is physics-driven).
+            if (cell.animState == Bacterium.AnimState.Dying)
             {
                 if (cell.rb != null) cell.rb.linearVelocity = Vector2.zero;
                 cell.status = BacteriumStatusResolver.Resolve(
-                    cell.animState == Bacterium.AnimState.Dividing,
-                    cell.animState == Bacterium.AnimState.Dying,
+                    false,
+                    true,
                     false, cell.wantToAttack, cell.wantsToFlee, cell.postImpulseFleeTimer > 0f);
 
-                // Update animation timer
                 cell.animTimer += deltaTime;
-
-                if (cell.animState == Bacterium.AnimState.Dividing)
+                float t = Mathf.Clamp01(cell.animTimer / deathAnimDuration);
+                cell.animScale = 1f - t;
+                if (t >= 1f)
                 {
-                    // Division animation
-                    float t = Mathf.Clamp01(cell.animTimer / BacteriaDivision.DivisionAnimDuration);
-                    cell.animScale = 1f - t; // Shrink to 0
-
-                    if (t >= 1f)
-                    {
-                        // Animation complete: finalize division
-                        division.FinalizeDivision(cell, bacteria, simulationRandom, cellsRoot);
-                    }
-                    continue; // Skip other updates during animation
+                    foodSystem.SpawnDeathFood(cell, cell.divisionMemoryEnergy);
+                    physics.DestroyBacteriumBody(cell);
+                    bacteria.RemoveAt(i);
                 }
-                else if (cell.animState == Bacterium.AnimState.Dying)
-                {
-                    // Death animation: shrink then burst food
-                    float t = Mathf.Clamp01(cell.animTimer / deathAnimDuration);
-                    cell.animScale = 1f - t; // Shrink to 0
-
-                    if (t >= 1f)
-                    {
-                        // Animation complete: spawn food and remove
-                        foodSystem.SpawnDeathFood(cell, cell.divisionMemoryEnergy);
-                        physics.DestroyBacteriumBody(cell);
-                        bacteria.RemoveAt(i);
-                    }
-                    continue; // Skip other updates during animation
-                }
+                continue;
             }
 
-            // Update post-division speed ramp timer
+            // Update post-division timers
+            if (cell.divisionSeparationTimer > 0f)
+            {
+                cell.divisionSeparationTimer -= deltaTime;
+                if (cell.divisionSeparationTimer < 0f) cell.divisionSeparationTimer = 0f;
+            }
             if (cell.divisionSpeedRampTimer > 0f)
             {
                 cell.divisionSpeedRampTimer -= deltaTime;
@@ -823,7 +807,7 @@ public class BacteriaSim : MonoBehaviour
                 float divisionChance = minChance * Mathf.Pow(maxChance / minChance, energyFraction);
                 if (simulationRandom.Value() < divisionChance)
                 {
-                    division.StartDivisionAnimation(cell);
+                    division.StartDivisionAnimation(cell, bacteria, cellsRoot);
                 }
             }
 

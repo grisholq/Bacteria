@@ -19,9 +19,18 @@ public sealed class BacteriaMovement : IBacteriaMovement
         Rect worldBounds,
         SimulationRandom random)
     {
-        Vector2 desiredDir = Vector2.zero;
         Vector2 currentPos = cell.rb != null ? cell.rb.position : cell.pos;
         Vector2 currentVel = cell.rb != null ? cell.rb.linearVelocity : cell.vel;
+
+        // Physics-driven separation window after division: don't fight the impulse.
+        if (cell.divisionSeparationTimer > 0f)
+        {
+            cell.vel = currentVel;
+            cell.pos = currentPos;
+            return;
+        }
+
+        Vector2 desiredDir = Vector2.zero;
 
         // Steer toward or away from the cached enemy target; physics handles contact damage.
         Bacterium enemy = GetTargetEnemy(cell, allBacteria, random);
