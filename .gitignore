@@ -51,3 +51,5 @@ test_run*.log
 test_results.xml
 compile_check.log
 *.log
+build_windows.log
+compile_check.log
