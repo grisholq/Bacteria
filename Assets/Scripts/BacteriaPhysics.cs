@@ -90,15 +90,21 @@ public sealed class BacteriaPhysics : IBacteriaPhysics
         cell.col = col;
         cell.pos = position;
 
-        for (int i = 0; i < allBacteria.Count; i++)
+        if (allBacteria != null)
         {
-            Bacterium other = allBacteria[i];
-            if (other != cell && other.teamId == cell.teamId && other.col != null)
-                Physics2D.IgnoreCollision(col, other.col, true);
+            for (int i = 0; i < allBacteria.Count; i++)
+            {
+                Bacterium other = allBacteria[i];
+                if (other != cell && other.teamId == cell.teamId && other.col != null)
+                    Physics2D.IgnoreCollision(col, other.col, true);
+            }
         }
-        for (int i = 0; i < allFoods.Count; i++)
+        if (allFoods != null)
         {
-            if (allFoods[i].col != null) Physics2D.IgnoreCollision(col, allFoods[i].col, true);
+            for (int i = 0; i < allFoods.Count; i++)
+            {
+                if (allFoods[i].col != null) Physics2D.IgnoreCollision(col, allFoods[i].col, true);
+            }
         }
     }
 

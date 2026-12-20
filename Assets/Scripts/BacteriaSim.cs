@@ -92,6 +92,12 @@ public class BacteriaSim : MonoBehaviour
     private Button restartButton;
     private bool inspectPanelWasVisible;
 
+    // FPS
+    private Text fpsText;
+    private float fpsAccumulator;
+    private int fpsFrameCount;
+    private float fpsLastTime;
+
     // Restart
     private bool restartRequested = false;
 
@@ -112,6 +118,11 @@ public class BacteriaSim : MonoBehaviour
         simulationRandom = new SimulationRandom(balanceConfig.randomSeed);
         Physics2D.gravity = Vector2.zero;
         GameLogger.Initialize();
+
+        // Initialize FPS tracking
+        fpsAccumulator = 0f;
+        fpsFrameCount = 0;
+        fpsLastTime = Time.time;
         physics = new BacteriaPhysics(simulationRandom);
         movement = new BacteriaMovement();
         combat = new BacteriaCombat();
@@ -308,6 +319,18 @@ public class BacteriaSim : MonoBehaviour
 
         renderSystem.Sync(bacteria, foods, totalTime);
         RefreshInspectPanel();
+
+        // FPS counter update
+        fpsAccumulator += Time.deltaTime;
+        fpsFrameCount++;
+        if (Time.time >= fpsLastTime + 1f)
+        {
+            int fps = fpsFrameCount;
+            fpsFrameCount = 0;
+            fpsLastTime = Time.time;
+            GameLogger.Log($"FPS: {fps}");
+            fpsText.text = $"FPS: {fps}";
+        }
     }
 
     private void FixedUpdate()
@@ -316,8 +339,17 @@ public class BacteriaSim : MonoBehaviour
 
         float dt = Time.fixedDeltaTime * simulationTimeScale;
         totalTime += dt;
+
+        // Log timing
+        float fixedStart = Time.time;
         foodSystem.Update(dt);
+        float foodTime = Time.time - fixedStart;
+
+        fixedStart = Time.time;
         UpdateBacteria(dt);
+        float updateTime = Time.time - fixedStart;
+
+        GameLogger.LogFormat("FIXEDUPDATE: total={0:F3}s food={1:F3}s update={2:F3}s bacteriaCount={3}", dt, foodTime, updateTime, bacteria.Count);
     }
 
     private void RequestRestart()
@@ -414,6 +446,27 @@ public class BacteriaSim : MonoBehaviour
         scaler.referenceResolution = new Vector2(1920f, 1080f);
         scaler.matchWidthOrHeight = 1f;
         hudCanvasGo.AddComponent<GraphicRaycaster>();
+
+        // FPS counter (top-right)
+        GameObject fpsGo = new GameObject("FPS counter");
+        fpsGo.transform.SetParent(hudCanvasGo.transform, false);
+        RectTransform fpsRect = fpsGo.AddComponent<RectTransform>();
+        fpsRect.anchorMin = new Vector2(1f, 1f);
+        fpsRect.anchorMax = new Vector2(1f, 1f);
+        fpsRect.pivot = new Vector2(1f, 1f);
+        fpsRect.anchoredPosition = new Vector2(-48f, -24f);
+        fpsRect.sizeDelta = new Vector2(120f, 24f);
+        fpsText = fpsGo.AddComponent<Text>();
+        fpsText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        fpsText.fontSize = 14;
+        fpsText.color = Color.white;
+        fpsText.alignment = TextAnchor.UpperRight;
+        fpsText.text = "FPS: --";
+        fpsText.horizontalOverflow = HorizontalWrapMode.Overflow;
+        fpsText.verticalOverflow = VerticalWrapMode.Overflow;
+        LayoutElement le = fpsGo.AddComponent<LayoutElement>();
+        le.minHeight = fpsText.fontSize + 4;
+        le.flexibleWidth = 1f;
 
         // Restart button (top-right)
         GameObject restartGo = new GameObject("RestartButton");
@@ -710,7 +763,7 @@ public class BacteriaSim : MonoBehaviour
                     if (t >= 1f)
                     {
                         // Animation complete: finalize division
-                        division.FinalizeDivision(cell, bacteria, simulationRandom);
+                        division.FinalizeDivision(cell, bacteria, simulationRandom, cellsRoot);
                     }
                     continue; // Skip other updates during animation
                 }

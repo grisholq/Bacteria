@@ -45,8 +45,13 @@ public class BacteriaDivision : IBacteriaDivision
         if (parent.rb != null) parent.rb.linearVelocity = Vector2.zero;
     }
 
-    public void FinalizeDivision(Bacterium parent, List<Bacterium> allBacteria, SimulationRandom random)
+    public void FinalizeDivision(Bacterium parent, List<Bacterium> allBacteria, SimulationRandom random, Transform cellsRoot)
     {
+        if (parent == null) { GameLogger.Log("ERROR: parent is null in FinalizeDivision"); return; }
+        if (cellsRoot == null) { GameLogger.Log("WARNING: cellsRoot is null in FinalizeDivision"); }
+
+        GameLogger.LogFormat("DIVISION START: Parent Team={0} Energy={1:F1} cellsRoot={2}", parent.teamId, parent.energy, cellsRoot != null ? cellsRoot.name : "NULL");
+
         float totalEnergy = parent.energy;
 
         float divisionMemoryEnergy = totalEnergy * DivisionEnergyToFoodFraction * 0.5f;
@@ -82,8 +87,14 @@ public class BacteriaDivision : IBacteriaDivision
             divisionChanceMax = parent.divisionChanceMax
         };
 
-        physics.AttachBacteriumBody(child, childPos, null, allBacteria, null);
-        physics.SetCollisionHandler(child, null);
+        GameLogger.LogFormat("DIVISION: Creating child Team={0} Pos={1:F2},{2:F2} Energy={3:F1} cellsRoot={4}",
+            child.teamId, childPos.x, childPos.y, daughterEnergy, cellsRoot != null ? cellsRoot.name : "NULL");
+
+        physics.AttachBacteriumBody(child, childPos, cellsRoot, allBacteria, null);
+        var parentAgent = parent.go != null ? parent.go.GetComponent<BacteriaPhysicsAgent>() : null;
+        if (parentAgent != null) physics.SetCollisionHandler(child, parentAgent.sim);
+
+        GameLogger.LogFormat("DIVISION: After AttachBacteriumBody child Team={0}", child.teamId);
 
         Vector2 parentPos = parent.pos - childOffset;
         parent.pos = parentPos;
@@ -102,14 +113,13 @@ public class BacteriaDivision : IBacteriaDivision
         parent.postImpulseFleeTimer = 0f;
         parent.targetEnemy = null;
         parent.targetEnemyTimer = 0f;
-        if (parent.rb != null)
-        {
-            parent.rb.position = parentPos;
-            parent.rb.linearVelocity = parent.vel;
-        }
+
+        GameLogger.LogFormat("DIVISION: Parent restored Pos={0:F2},{1:F2} energy={2:F1}", parent.pos.x, parent.pos.y, parent.energy);
 
         allBacteria.Add(child);
         GameLogger.LogDivision(parent, child);
+
+        GameLogger.LogFormat("DIVISION END: Total bacteria count now={0}", allBacteria.Count);
     }
 
     public void UpdateDivisionAnimation(Bacterium cell, float deltaTime)
