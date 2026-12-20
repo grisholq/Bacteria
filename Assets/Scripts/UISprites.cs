@@ -5,6 +5,9 @@ public static class UISprites
 {
     const int Size = 256;
     const float AntiAlias = 0.5f;
+    const float BackdropGlowScale = 1.6f;
+    const float CellRingEnd = 1.05f;
+    const float CellNucleusScale = 2.4f;
 
     public static Sprite Rounded(float radius) => Create(radius, 0f);
 
@@ -32,7 +35,7 @@ public static class UISprites
                 float v = y / (float)(size - 1);
                 float dx = u - 0.5f;
                 float dy = v - 0.55f;
-                float glow = Mathf.Clamp01(1f - Mathf.Sqrt(dx * dx + dy * dy) * 1.6f);
+                float glow = Mathf.Clamp01(1f - Mathf.Sqrt(dx * dx + dy * dy) * BackdropGlowScale);
                 float noise = Mathf.PerlinNoise(u * 7f, v * 7f) * 0.5f + Mathf.PerlinNoise(u * 23f, v * 23f) * 0.5f;
 
                 Color c = Color.Lerp(VisualTokens.UiPaperEdge, VisualTokens.UiPaper, glow);
@@ -48,8 +51,8 @@ public static class UISprites
                     float sx = u - cells[i, 0];
                     float sy = v - cells[i, 1];
                     float d = Mathf.Sqrt(sx * sx + sy * sy) / cells[i, 2];
-                    float ring = Mathf.SmoothStep(0.86f, 0.94f, d) * (1f - Mathf.SmoothStep(0.97f, 1.05f, d)) * 0.055f;
-                    float nucleus = Mathf.Clamp01(1f - d * 2.4f) * 0.030f;
+                    float ring = Mathf.SmoothStep(0.86f, 0.94f, d) * (1f - Mathf.SmoothStep(0.97f, CellRingEnd, d)) * 0.055f;
+                    float nucleus = Mathf.Clamp01(1f - d * CellNucleusScale) * 0.030f;
                     c -= ink * (ring + nucleus);
                 }
 

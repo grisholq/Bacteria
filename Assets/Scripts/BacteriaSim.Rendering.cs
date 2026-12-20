@@ -4,6 +4,11 @@ using UnityEngine;
 /// <summary>Maps simulation state to reusable Unity sprite renderers.</summary>
 public sealed class BacteriaRenderSystem
 {
+    private const float FoodPulseFrequency = 2.4f;
+    private const float FoodPulseOffsetPerItem = 0.7f;
+    private const float FoodPulseAmplitude = 0.10f;
+    private const float FoodSizeMultiplier = 2.4f;
+
     private readonly Sprite dotSprite;
     private readonly Sprite[] foodSprites;
     private readonly Color[] foodColors;
@@ -48,8 +53,8 @@ public sealed class BacteriaRenderSystem
             Vector3 position = new Vector3(foods[i].pos.x, foods[i].pos.y, 0f);
             renderer.transform.position = position;
             renderer.sprite = foodSprites[variant];
-            float pulse = 1f + Mathf.Sin(totalTime * 2.4f + i * 0.7f) * 0.10f;
-            float size = foods[i].radius * 2.4f * pulse;
+            float pulse = 1f + Mathf.Sin(totalTime * FoodPulseFrequency + i * FoodPulseOffsetPerItem) * FoodPulseAmplitude;
+            float size = foods[i].radius * FoodSizeMultiplier * pulse;
             renderer.transform.localScale = new Vector3(size, size, 1f);
             renderer.color = foodColors[variant];
         }
@@ -280,8 +285,7 @@ public sealed class BacteriaRenderSystem
         // Animation pools need 2 renderers per dividing cell (2 ghost cells)
         // Max 2 per cell, so allocate 2 * bacteria.Count
         int maxAnim = 0;
-        // We don't have bacteria count here, so just ensure reasonable capacity
-        // Actually, we can't know max here, so let's use a fixed reasonable number or expand on demand
+        // Expand on demand
     }
 
     private void EnsureAnimPoolCapacity(int required)

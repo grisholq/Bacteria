@@ -933,14 +933,11 @@ public sealed class StartScreen : MonoBehaviour
 
     private void OnStartClicked()
     {
-        // Validate all inputs
         if (!ValidateAll())
             return;
 
-        // Save settings
         SaveSettings();
 
-        // Hide start screen, start simulation
         Hide();
         Time.timeScale = 1f;
         IsDone = true;
