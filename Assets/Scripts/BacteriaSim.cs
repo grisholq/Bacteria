@@ -38,6 +38,7 @@ public class BacteriaSim : MonoBehaviour
 
     private const float mapViewportWidth = 1f; // Full screen
     private const float simulationTimeScale = 1f;
+    private BacteriaSimulationSpeedSystem speedSystem;
     private bool simulationStarted = false;
 
     // Player stats (replacing upgrade system)
@@ -173,6 +174,8 @@ public class BacteriaSim : MonoBehaviour
 
         UIKeyboardNavigation.EnsureEventSystem();
         CreateGameHUD();
+        speedSystem = new BacteriaSimulationSpeedSystem(hudCanvasGo.transform);
+        UpdateHUDVisibility();
 
         // Hide any leftover UI panels from scene
         HideLegacyUIPanels();
@@ -300,6 +303,7 @@ public class BacteriaSim : MonoBehaviour
             ApplyStartScreenSettings();
             StartSimulation();
             simulationStarted = true;
+            speedSystem.ApplyToTimeScale();
             UpdateHUDVisibility();
         }
         else if (!simulationStarted && startScreen == null)
@@ -307,6 +311,7 @@ public class BacteriaSim : MonoBehaviour
             // No start screen - start with defaults
             StartSimulation();
             simulationStarted = true;
+            speedSystem.ApplyToTimeScale();
             UpdateHUDVisibility();
         }
 
@@ -360,6 +365,7 @@ public class BacteriaSim : MonoBehaviour
     private void PerformRestart()
     {
         // Reset simulation state
+        speedSystem.Reset();
         ClearInspection();
         physics.ClearPhysicsBodies(bacteria, foods);
         simulationStarted = false;
@@ -566,6 +572,8 @@ public class BacteriaSim : MonoBehaviour
     {
         if (restartButton != null)
             restartButton.gameObject.SetActive(simulationStarted);
+        if (speedSystem != null)
+            speedSystem.SetVisible(simulationStarted);
 
         bool showInspect = inspectType != InspectType.None;
         if (inspectPanelGo != null)
