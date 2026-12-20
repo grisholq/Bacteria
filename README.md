@@ -57,5 +57,13 @@ powershell -ExecutionPolicy Bypass -File .\build_android.ps1
 - Политика конфиденциальности (URL).
 - Заполненные формы контента/рейтинга в Play Console.
 
+## Логи
+
+- **Где найти:** `%APPDATA%\..\LocalLow\DefaultCompany\Bacteria Evolution Sim\Logs\`
+- **Windows путь:** `C:\Users\<user>\AppData\LocalLow\DefaultCompany\Bacteria Evolution Sim\Logs\`
+- **Формат файла:** `game_YYYYMMDD_HHmmss.log`
+- **Содержимое:** События боя, решения ИИ, деление клеток,死亡เหตุ, сообщения об ошибках Unity
+- **Для чего нужны:** Отладка, анализ производительности, просмотр истории сессий
+
 ## Примечание
 Проект использует Unity UI и 2D-спрайты без внешних ассетов. Версия Unity указана в `ProjectSettings/ProjectVersion.txt`.

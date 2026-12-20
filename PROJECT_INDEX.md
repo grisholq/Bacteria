@@ -9,7 +9,8 @@
 | File | Purpose | When to Read |
 |------|---------|--------------|
 | [README.md](README.md) | Product overview, gameplay loop, controls, build info | First time on project |
-| [TECHNICAL_DOCS.md](TECHNICAL_DOCS.md) | Architecture, systems, data structures, logging, determinism | Implementation tasks, debugging |
+| [LOGGING.md](LOGGING.md) | Game logging system: where logs go, what events are logged, how to use GameLogger | Debugging, error analysis, agent troubleshooting |
+| [TECHNICAL_DOCS.md](TECHNICAL_DOCS.md) | Architecture, systems, data structures, logging, determinism | Implementation tasks, detailed debugging |
 | [BUILD_GUIDE.md](BUILD_GUIDE.md) | Windows/Android build commands, CI, versioning | Release / build tasks |
 | [AGENTS.md](AGENTS.md) | Agent instructions, skill mapping, Unity commands, constraints | Every session (agent rules) |
 | [README_BATTLE_MECHANICS.md](README_BATTLE_MECHANICS.md) | Combat formulas, damage, impulse, cooldowns | Combat-related changes |
@@ -117,7 +118,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "C:\Game\build_windows.ps1"
 | Division | `BacteriaSim.Population.cs` | `FinalizeDivision()` |
 | Food spawning | `BacteriaSim.Food.cs` | `BacteriaFoodSystem.Update()` |
 | Inspect panel | `BacteriaSim.Rendering.cs` | `DrawInspectPanel()` |
-| Logging | `GameLogger.cs` | `LogBattle()`, `LogDecision()`, `LogDivision()`, `LogDeath()` |
+| Logging | `GameLogger.cs` / `LOGGING.md` | `LogBattle()`, `LogDecision()`, `LogDivision()`, `LogDeath()` |
 
 ---
 
