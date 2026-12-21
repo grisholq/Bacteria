@@ -5,6 +5,7 @@ using UnityEngine.UI;
 public class BacteriaSim : MonoBehaviour
 {
     private readonly List<Bacterium> bacteria = new List<Bacterium>();
+    private readonly Dictionary<int, List<Bacterium>> bacteriaByTeam = new Dictionary<int, List<Bacterium>>();
     private readonly List<Food> foods = new List<Food>();
     private readonly Rect worldRect = new Rect(-62.5f, -62.5f, 125f, 125f);
     private readonly Rect spawnArea = new Rect(-25f, -25f, 50f, 50f);
@@ -212,7 +213,7 @@ public class BacteriaSim : MonoBehaviour
     private void StartSimulation()
     {
         physics.ClearPhysicsBodies(bacteria, foods);
-        bacteria.Clear();
+        ClearBacteria();
         foods.Clear();
         totalTime = 0f;
         enemySpawnAccumulator = 0f;
@@ -239,7 +240,7 @@ public class BacteriaSim : MonoBehaviour
             );
             Bacterium playerCell = CreateBacterium(spawnPos, 0, false); // teamId 0 = player (blue)
             playerCell.energy = playerEnergyCapacity * balanceConfig.initialPlayerEnergyFraction;
-            bacteria.Add(playerCell);
+            AddBacterium(playerCell);
         }
 
         // Spawn initial enemies (red)
@@ -251,7 +252,7 @@ public class BacteriaSim : MonoBehaviour
             );
             Bacterium enemy = CreateBacterium(enemyPos, 1, true); // teamId 1 = enemy (red)
             enemy.energy = enemyEnergyCapacity * balanceConfig.initialEnemyEnergyFraction;
-            bacteria.Add(enemy);
+            AddBacterium(enemy);
         }
 
         // Spawn initial food - use custom food energy
@@ -318,10 +319,8 @@ public class BacteriaSim : MonoBehaviour
 
         renderSystem.Sync(bacteria, foods, totalTime);
         inspectionSystem.Refresh();
-        int enemies = 0;
-        foreach (var cell in bacteria)
-            if (cell.isEnemy) enemies++;
-        int allies = bacteria.Count - enemies;
+        int enemies = TeamCount(1);
+        int allies = TeamCount(0);
         if (allies != lastAllies || enemies != lastEnemies)
         {
             population.text = $"<color=#62D0FF>Игрок   {allies}</color>       <color=#FF9180>Враг   {enemies}</color>";
@@ -378,7 +377,7 @@ public class BacteriaSim : MonoBehaviour
         simulationStarted = false;
         totalTime = 0f;
         enemySpawnAccumulator = 0f;
-        bacteria.Clear();
+        ClearBacteria();
         foods.Clear();
         divisionCheckTimer = 0f;
 
@@ -582,7 +581,7 @@ public class BacteriaSim : MonoBehaviour
             if (cell.animState == Bacterium.AnimState.Dying)
             {
                 if (lifecycleSystem.TickDying(cell, deltaTime))
-                    bacteria.RemoveAt(i);
+                    RemoveBacteriumAt(i);
                 continue;
             }
 
@@ -592,7 +591,7 @@ public class BacteriaSim : MonoBehaviour
                 effects.Mature(cell);
 
             // Determine attack chance based on enemy presence, ally density, and energy
-            combat.DetermineAttackChance(cell, bacteria, simulationRandom);
+            combat.DetermineAttackChance(cell, bacteriaByTeam, simulationRandom);
 
             // Energy maintenance cost per second
             float energyCost = BacteriaEnergySystem.MaintenanceCost(cell.speed, cell.detectionRadius,
@@ -600,7 +599,7 @@ public class BacteriaSim : MonoBehaviour
                 balanceConfig.kAttack, balanceConfig.kDefense);
             cell.energy -= energyCost * deltaTime;
 
-            movement.UpdateMovement(cell, deltaTime, bacteria, foods,
+            movement.UpdateMovement(cell, deltaTime, bacteriaByTeam, foods,
                 feedingSystem.FindNearestFoodIndex,
                 foodSystem.GetWorldBounds(), simulationRandom);
             feedingSystem.EatOnContact(cell);
@@ -633,12 +632,45 @@ public class BacteriaSim : MonoBehaviour
         UpdateEnemyPopulation(deltaTime);
     }
 
+    private List<Bacterium> TeamList(int teamId)
+    {
+        if (!bacteriaByTeam.TryGetValue(teamId, out List<Bacterium> team))
+        {
+            team = new List<Bacterium>();
+            bacteriaByTeam[teamId] = team;
+        }
+        return team;
+    }
+
+    private int TeamCount(int teamId)
+        => bacteriaByTeam.TryGetValue(teamId, out List<Bacterium> team) ? team.Count : 0;
+
+    private void AddBacterium(Bacterium cell)
+    {
+        bacteria.Add(cell);
+        TeamList(cell.teamId).Add(cell);
+    }
+
+    private void RemoveBacteriumAt(int index)
+    {
+        Bacterium cell = bacteria[index];
+        bacteria.RemoveAt(index);
+        TeamList(cell.teamId).Remove(cell);
+    }
+
+    private void ClearBacteria()
+    {
+        bacteria.Clear();
+        bacteriaByTeam.Clear();
+    }
+
     private void Divide(Bacterium cell)
     {
         int previousCount = bacteria.Count;
         division.StartDivisionAnimation(cell, bacteria, worldFactory.CellsRoot);
         if (bacteria.Count == previousCount) return;
         var child = bacteria[previousCount];
+        TeamList(child.teamId).Add(child);
         child.visualGeneration = ++cell.visualGeneration;
         effects.Split(cell, child);
     }
@@ -651,9 +683,7 @@ public class BacteriaSim : MonoBehaviour
 
     private void UpdateEnemyPopulation(float deltaTime)
     {
-        int enemyCount = 0;
-        for (int i = 0; i < bacteria.Count; i++)
-            if (bacteria[i].isEnemy) enemyCount++;
+        int enemyCount = TeamCount(1);
 
         // Simple spawn rate
         if (enemyCount < enemyCarryingCapacity)
@@ -676,7 +706,7 @@ public class BacteriaSim : MonoBehaviour
         );
         Bacterium enemy = CreateBacterium(position, 1, true);
         enemy.energy = enemyEnergyCapacity * balanceConfig.initialEnemyEnergyFraction;
-        bacteria.Add(enemy);
+        AddBacterium(enemy);
         GameLogger.LogSpawn("Enemy", position, 1);
     }
 

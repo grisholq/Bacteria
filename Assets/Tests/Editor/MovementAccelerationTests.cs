@@ -19,11 +19,13 @@ public class MovementAccelerationTests
         movement = Activator.CreateInstance(Type.GetType("BacteriaMovement, Assembly-CSharp", true));
         var cells = (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(model));
         cells.Add(cell);
+        var bacteriaByTeam = (System.Collections.IDictionary)Activator.CreateInstance(typeof(Dictionary<,>).MakeGenericType(typeof(int), typeof(List<>).MakeGenericType(model)));
+        bacteriaByTeam[0] = cells;
         var food = Type.GetType("Food, Assembly-CSharp", true);
         var foods = Activator.CreateInstance(typeof(List<>).MakeGenericType(food));
         var callback = typeof(Func<,>).MakeGenericType(model, typeof(int));
         var noFood = Delegate.CreateDelegate(callback, GetType().GetMethod(nameof(NoFood)));
-        args = new object[] { cell, 0.02f, cells, foods, noFood, new Rect(-25, -25, 50, 50), null };
+        args = new object[] { cell, 0.02f, bacteriaByTeam, foods, noFood, new Rect(-25, -25, 50, 50), null };
         Set("speed", 2f);
         Set("wanderTimer", 20f);
         Set("vel", Vector2.right * 2f);

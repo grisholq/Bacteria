@@ -30,6 +30,8 @@ public sealed class BacteriaMovementTests
         IList foods = (IList)Activator.CreateInstance(typeof(System.Collections.Generic.List<>).MakeGenericType(foodType));
         bacteria.Add(cell);
         foods.Add(food);
+        IDictionary bacteriaByTeam = (IDictionary)Activator.CreateInstance(typeof(System.Collections.Generic.Dictionary<,>).MakeGenericType(typeof(int), typeof(System.Collections.Generic.List<>).MakeGenericType(bacteriumType)));
+        bacteriaByTeam[0] = bacteria;
 
         ParameterExpression parameter = Expression.Parameter(bacteriumType, "cell");
         Delegate findFood = Expression.Lambda(
@@ -40,7 +42,7 @@ public sealed class BacteriaMovementTests
         object random = Activator.CreateInstance(randomType, new object[] { 1 });
         movementType.GetMethod("UpdateMovement").Invoke(movement, new object[]
         {
-            cell, 0.02f, bacteria, foods, findFood, new Rect(-100f, -100f, 200f, 200f), random
+            cell, 0.02f, bacteriaByTeam, foods, findFood, new Rect(-100f, -100f, 200f, 200f), random
         });
 
         Vector2 velocity = (Vector2)bacteriumType.GetField("vel").GetValue(cell);

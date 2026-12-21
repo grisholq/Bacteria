@@ -6,14 +6,14 @@ using UnityEngine;
 public interface IBacteriaMovement
 {
     void UpdateMovement(Bacterium cell, float deltaTime,
-        List<Bacterium> allBacteria, List<Food> allFoods,
+        Dictionary<int, List<Bacterium>> bacteriaByTeam, List<Food> allFoods,
         Func<Bacterium, int> findNearestFoodIndex,
         Rect worldBounds,
         SimulationRandom random);
 
     Vector2 ApplyWorldBoundaryAvoidance(Bacterium cell, Vector2 desiredDir, Rect worldBounds);
-    Bacterium GetTargetEnemy(Bacterium cell, List<Bacterium> allBacteria, SimulationRandom random);
-    int FillWanderAllies(Bacterium self, List<Bacterium> allBacteria,
+    Bacterium GetTargetEnemy(Bacterium cell, Dictionary<int, List<Bacterium>> bacteriaByTeam, SimulationRandom random);
+    int FillWanderAllies(Bacterium self, Dictionary<int, List<Bacterium>> bacteriaByTeam,
         Vector2[] wanderAllyPositions, int[] wanderAllyTeamIds);
     float WanderTimerMin { get; }
     float WanderTimerMax { get; }
