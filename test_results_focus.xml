@@ -1,47 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
-<test-run id="2" testcasecount="5" result="Passed" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-21 08:48:43Z" end-time="2026-12-21 08:48:43Z" duration="0,0473251">
-  <test-suite type="TestSuite" id="1000" name="Bacteria Evolution Sim" fullname="Bacteria Evolution Sim" runstate="Runnable" testcasecount="22" result="Passed" start-time="2026-12-21 08:48:43Z" end-time="2026-12-21 08:48:43Z" duration="0.047325" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+<test-run id="2" testcasecount="1" result="Failed(Child)" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-21 09:51:41Z" end-time="2026-12-21 09:51:41Z" duration="0,0617342">
+  <test-suite type="TestSuite" id="1000" name="Bacteria Evolution Sim" fullname="Bacteria Evolution Sim" runstate="Runnable" testcasecount="27" result="Failed" site="Child" start-time="2026-12-21 09:51:41Z" end-time="2026-12-21 09:51:41Z" duration="0.061734" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
     <properties>
       <property name="platform" value="EditMode" />
     </properties>
-    <test-suite type="Assembly" id="1028" name="BacteriaSim.EditorTests.dll" fullname="C:/Game/Library/ScriptAssemblies/BacteriaSim.EditorTests.dll" runstate="Runnable" testcasecount="22" result="Passed" start-time="2026-12-21 08:48:43Z" end-time="2026-12-21 08:48:43Z" duration="0.034058" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1035" name="BacteriaSim.EditorTests.dll" fullname="C:/Game/Library/ScriptAssemblies/BacteriaSim.EditorTests.dll" runstate="Runnable" testcasecount="27" result="Failed" site="Child" start-time="2026-12-21 09:51:41Z" end-time="2026-12-21 09:51:41Z" duration="0.046703" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
       <properties>
-        <property name="_PID" value="8924" />
+        <property name="_PID" value="5748" />
         <property name="_APPDOMAIN" value="Unity Child Domain" />
         <property name="platform" value="EditMode" />
         <property name="EditorOnly" value="True" />
       </properties>
-      <test-suite type="TestFixture" id="1001" name="BacteriaEnergySystemTests" fullname="BacteriaEnergySystemTests" classname="BacteriaEnergySystemTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-21 08:48:43Z" end-time="2026-12-21 08:48:43Z" duration="0.031886" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestFixture" id="1007" name="BacteriaFeedingSystemTests" fullname="BacteriaFeedingSystemTests" classname="BacteriaFeedingSystemTests" runstate="Runnable" testcasecount="1" result="Failed" site="Child" start-time="2026-12-21 09:51:41Z" end-time="2026-12-21 09:51:41Z" duration="0.041942" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
         <properties />
-        <test-case id="1006" name="Division_chance_interpolates_exponentially_between_bounds" fullname="BacteriaEnergySystemTests.Division_chance_interpolates_exponentially_between_bounds" methodname="Division_chance_interpolates_exponentially_between_bounds" classname="BacteriaEnergySystemTests" runstate="Runnable" seed="375866614" result="Passed" start-time="2026-12-21 08:48:43Z" end-time="2026-12-21 08:48:43Z" duration="0.016079" asserts="0">
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-case id="1008" name="Food_claim_is_stored_and_blocks_allies_until_released" fullname="BacteriaFeedingSystemTests.Food_claim_is_stored_and_blocks_allies_until_released" methodname="Food_claim_is_stored_and_blocks_allies_until_released" classname="BacteriaFeedingSystemTests" runstate="Runnable" seed="383767518" result="Failed" start-time="2026-12-21 09:51:41Z" end-time="2026-12-21 09:51:41Z" duration="0.026272" asserts="0">
           <properties>
             <property name="retryIteration" value="0" />
             <property name="repeatIteration" value="0" />
           </properties>
-        </test-case>
-        <test-case id="1004" name="Division_cost_uses_chance_max_as_fraction" fullname="BacteriaEnergySystemTests.Division_cost_uses_chance_max_as_fraction" methodname="Division_cost_uses_chance_max_as_fraction" classname="BacteriaEnergySystemTests" runstate="Runnable" seed="88968298" result="Passed" start-time="2026-12-21 08:48:43Z" end-time="2026-12-21 08:48:43Z" duration="0.000247" asserts="0">
-          <properties>
-            <property name="retryIteration" value="0" />
-            <property name="repeatIteration" value="0" />
-          </properties>
-        </test-case>
-        <test-case id="1003" name="Maintenance_cost_adds_base_and_combat_terms" fullname="BacteriaEnergySystemTests.Maintenance_cost_adds_base_and_combat_terms" methodname="Maintenance_cost_adds_base_and_combat_terms" classname="BacteriaEnergySystemTests" runstate="Runnable" seed="1035718182" result="Passed" start-time="2026-12-21 08:48:43Z" end-time="2026-12-21 08:48:43Z" duration="0.000298" asserts="0">
-          <properties>
-            <property name="retryIteration" value="0" />
-            <property name="repeatIteration" value="0" />
-          </properties>
-        </test-case>
-        <test-case id="1005" name="Preview_division_cost_clamps_negative_percent" fullname="BacteriaEnergySystemTests.Preview_division_cost_clamps_negative_percent" methodname="Preview_division_cost_clamps_negative_percent" classname="BacteriaEnergySystemTests" runstate="Runnable" seed="385839460" result="Passed" start-time="2026-12-21 08:48:43Z" end-time="2026-12-21 08:48:43Z" duration="0.000175" asserts="0">
-          <properties>
-            <property name="retryIteration" value="0" />
-            <property name="repeatIteration" value="0" />
-          </properties>
-        </test-case>
-        <test-case id="1002" name="Preview_maintenance_cost_matches_existing_formula" fullname="BacteriaEnergySystemTests.Preview_maintenance_cost_matches_existing_formula" methodname="Preview_maintenance_cost_matches_existing_formula" classname="BacteriaEnergySystemTests" runstate="Runnable" seed="1426264622" result="Passed" start-time="2026-12-21 08:48:43Z" end-time="2026-12-21 08:48:43Z" duration="0.000131" asserts="0">
-          <properties>
-            <property name="retryIteration" value="0" />
-            <property name="repeatIteration" value="0" />
-          </properties>
+          <failure>
+            <message><![CDATA[  Food should store cells heading toward it.
+  Expected: not null
+  But was:  null
+]]></message>
+            <stack-trace><![CDATA[at BacteriaFeedingSystemTests.Food_claim_is_stored_and_blocks_allies_until_released () [0x000ed] in C:\Game\Assets\Tests\Editor\BacteriaFeedingSystemTests.cs:33
+]]></stack-trace>
+          </failure>
           <output><![CDATA[Saving results to: C:\Game\test_results_focus.xml
 ]]></output>
         </test-case>

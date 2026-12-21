@@ -7,17 +7,20 @@ public sealed class BacteriaLifecycleSystem
 
     private readonly IBacteriaPhysics physics;
     private readonly BacteriaFoodSystem foodSystem;
+    private readonly BacteriaFeedingSystem feedingSystem;
 
-    public BacteriaLifecycleSystem(IBacteriaPhysics physics, BacteriaFoodSystem foodSystem)
+    public BacteriaLifecycleSystem(IBacteriaPhysics physics, BacteriaFoodSystem foodSystem, BacteriaFeedingSystem feedingSystem)
     {
         this.physics = physics;
         this.foodSystem = foodSystem;
+        this.feedingSystem = feedingSystem;
     }
 
     public void StartDeath(Bacterium cell)
     {
         if (cell.animState != Bacterium.AnimState.None) return;
 
+        feedingSystem.ReleaseClaim(cell);
         cell.animState = Bacterium.AnimState.Dying;
         cell.animTimer = 0f;
         cell.animScale = 1f;

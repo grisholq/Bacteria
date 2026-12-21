@@ -196,7 +196,15 @@ public sealed class BacteriaFoodSystem
     public void RemoveFood(Food food)
     {
         if (food == null) return;
-        if (foods.Remove(food)) OnFoodDestroyed?.Invoke(food);
+        if (!foods.Remove(food)) return;
+        for (int i = 0; i < food.claimants.Count; i++)
+        {
+            Bacterium claimant = food.claimants[i];
+            if (claimant != null && claimant.targetFood == food)
+                claimant.targetFood = null;
+        }
+        food.claimants.Clear();
+        OnFoodDestroyed?.Invoke(food);
     }
 
     public void AddFood(Vector2 pos, float energy)

@@ -138,7 +138,7 @@ public class BacteriaSim : MonoBehaviour
             foodSystem.OnFoodDestroyed = f => physics.DestroyFoodBody(f);
         }
         feedingSystem = new BacteriaFeedingSystem(bacteria, foods, physics, foodSystem, balanceConfig);
-        lifecycleSystem = new BacteriaLifecycleSystem(physics, foodSystem);
+        lifecycleSystem = new BacteriaLifecycleSystem(physics, foodSystem, feedingSystem);
         renderSystem = new BacteriaRenderSystem(worldFactory.DotSprite, worldFactory.FoodSprites,
             worldFactory.FoodColors, worldFactory.CellSprites, balanceConfig,
             worldFactory.CellsRoot, worldFactory.FoodsRoot);

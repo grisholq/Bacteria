@@ -28,6 +28,7 @@ public sealed class Bacterium
     public bool attackDecisionHadEnemy;
     public Bacterium targetEnemy;
     public float targetEnemyTimer;
+    public Food targetFood;
     public float postImpulseFleeTimer = 0f; // Flee decision window after collision
     public float battleDamageCooldown = 0f;
     public BacteriumStatus status = BacteriumStatus.Moving;
@@ -68,6 +69,7 @@ public sealed class Food
     public float radius;
     public int variant;
     public long eaterId; // 0 = free
+    public readonly System.Collections.Generic.List<Bacterium> claimants = new System.Collections.Generic.List<Bacterium>();
 
     // Physics runtime
     public GameObject go;
