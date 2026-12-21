@@ -1,0 +1,185 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+/// <summary>Inspect-panel state, click targeting, and action callbacks.</summary>
+public sealed class BacteriaInspectionSystem
+{
+    private enum Target { None, Food, Bacterium }
+
+    private const float ClickRadius = 0.5f;
+
+    private readonly GameObject panel;
+    private readonly Text title;
+    private readonly Text body;
+    private readonly GameObject actionsRow;
+    private readonly Button divideButton;
+    private readonly Button killButton;
+    private readonly Camera cam;
+    private readonly IList<Bacterium> bacteria;
+    private readonly IList<Food> foods;
+    private readonly BalanceConfig balanceConfig;
+    private readonly Action<Bacterium> onDivide;
+    private readonly Action<Bacterium> onKill;
+
+    private Target target = Target.None;
+    private Food inspectedFood;
+    private Bacterium inspectedBacterium;
+    private bool panelWasVisible;
+
+    public Bacterium InspectedBacterium => inspectedBacterium;
+
+    public BacteriaInspectionSystem(GameObject panel, Text title, Text body, GameObject actionsRow,
+        Button divideButton, Button killButton, Camera cam, IList<Bacterium> bacteria, IList<Food> foods,
+        BalanceConfig balanceConfig, Action<Bacterium> onDivide, Action<Bacterium> onKill)
+    {
+        this.panel = panel;
+        this.title = title;
+        this.body = body;
+        this.actionsRow = actionsRow;
+        this.divideButton = divideButton;
+        this.killButton = killButton;
+        this.cam = cam;
+        this.bacteria = bacteria;
+        this.foods = foods;
+        this.balanceConfig = balanceConfig;
+        this.onDivide = onDivide;
+        this.onKill = onKill;
+
+        divideButton.onClick.AddListener(OnDivideClicked);
+        killButton.onClick.AddListener(OnKillClicked);
+    }
+
+    public void HandleInput()
+    {
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
+        if (!Input.GetMouseButtonDown(0)) return;
+
+        Vector2 mouseWorldPos = cam.ScreenToWorldPoint(Input.mousePosition);
+        for (int i = foods.Count - 1; i >= 0; i--)
+        {
+            Food food = foods[i];
+            if ((food.pos - mouseWorldPos).sqrMagnitude <= ClickRadius * ClickRadius)
+            {
+                SelectFood(food);
+                return;
+            }
+        }
+
+        for (int i = bacteria.Count - 1; i >= 0; i--)
+        {
+            Bacterium cell = bacteria[i];
+            if ((cell.pos - mouseWorldPos).sqrMagnitude <= ClickRadius * ClickRadius)
+            {
+                SelectBacterium(cell);
+                return;
+            }
+        }
+
+        Clear();
+    }
+
+    public void Refresh()
+    {
+        if (panel == null) return;
+
+        if (target == Target.Bacterium && (inspectedBacterium == null || !bacteria.Contains(inspectedBacterium)))
+            Clear();
+        if (target == Target.Food && (inspectedFood == null || !foods.Contains(inspectedFood)))
+            Clear();
+        if (target == Target.None)
+        {
+            title.text = string.Empty;
+            body.text = string.Empty;
+            actionsRow.SetActive(false);
+            return;
+        }
+
+        if (target == Target.Food)
+        {
+            title.text = "Еда";
+            body.text = $"Энергия: {inspectedFood.amount:F1}\n" +
+                $"Радиус: {inspectedFood.radius:F2}";
+            actionsRow.SetActive(false);
+            return;
+        }
+
+        string teamName = inspectedBacterium.isEnemy ? "враг" : "игрок";
+        float energyFraction = inspectedBacterium.energyCapacity > 0f
+            ? inspectedBacterium.energy / inspectedBacterium.energyCapacity
+            : 0f;
+        float divisionChancePercent = BacteriaEnergySystem.DivisionChance(
+            BacteriaEnergySystem.MinDivisionChance, inspectedBacterium.divisionChanceMax, energyFraction) * 100f;
+        float energyCost = BacteriaEnergySystem.MaintenanceCost(inspectedBacterium.speed,
+            inspectedBacterium.detectionRadius, inspectedBacterium.attack, inspectedBacterium.defense,
+            inspectedBacterium.energyCapacity, balanceConfig.baseMaintenanceCost,
+            balanceConfig.kAttack, balanceConfig.kDefense);
+
+        title.text = $"Бактерия ({teamName})";
+        body.text =
+            $"Статус: {BacteriumStatusLabels.Get(inspectedBacterium.status)}\n" +
+            $"Скорость: {inspectedBacterium.speed:F1}\n" +
+            $"Шанс деления: {divisionChancePercent:F1}% / сек\n" +
+            $"Энергия: {inspectedBacterium.energy:F1} / {inspectedBacterium.energyCapacity:F1}\n" +
+            $"Радиус обнаружения: {inspectedBacterium.detectionRadius:F1}\n" +
+            $"Расход: {energyCost:F2} / сек\n" +
+            $"Плата за деление: {BacteriaEnergySystem.DivisionCost(inspectedBacterium.divisionChanceMax):F1}\n" +
+            $"При смерти: {inspectedBacterium.divisionMemoryEnergy:F1} энергии еды";
+        actionsRow.SetActive(true);
+    }
+
+    public void Clear()
+    {
+        target = Target.None;
+        inspectedFood = null;
+        inspectedBacterium = null;
+    }
+
+    public void UpdateVisibility(bool simulationStarted, Button fallbackButton)
+    {
+        bool show = target != Target.None;
+        if (panel != null) panel.SetActive(show);
+
+        EventSystem eventSystem = EventSystem.current;
+        if (eventSystem == null) return;
+
+        if (simulationStarted && fallbackButton != null && fallbackButton.gameObject.activeInHierarchy &&
+            (eventSystem.currentSelectedGameObject == null || !eventSystem.currentSelectedGameObject.activeInHierarchy))
+        {
+            eventSystem.SetSelectedGameObject(fallbackButton.gameObject);
+        }
+
+        if (show && !panelWasVisible && divideButton != null && divideButton.gameObject.activeInHierarchy)
+            eventSystem.SetSelectedGameObject(divideButton.gameObject);
+
+        panelWasVisible = show;
+    }
+
+    private void SelectFood(Food food)
+    {
+        inspectedFood = food;
+        inspectedBacterium = null;
+        target = Target.Food;
+    }
+
+    private void SelectBacterium(Bacterium cell)
+    {
+        inspectedBacterium = cell;
+        inspectedFood = null;
+        target = Target.Bacterium;
+    }
+
+    private void OnDivideClicked()
+    {
+        if (target == Target.Bacterium && inspectedBacterium != null && bacteria.Contains(inspectedBacterium))
+            onDivide(inspectedBacterium);
+    }
+
+    private void OnKillClicked()
+    {
+        if (target == Target.Bacterium && inspectedBacterium != null && bacteria.Contains(inspectedBacterium))
+            onKill(inspectedBacterium);
+    }
+}

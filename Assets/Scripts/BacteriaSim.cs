@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 public class BacteriaSim : MonoBehaviour
@@ -11,7 +10,6 @@ public class BacteriaSim : MonoBehaviour
     private const float SpriteCenter = 31.5f;
     private const float SpriteAlphaFalloff = 1.1f;
     private const float CellLightingOuterMul = 1.6f;
-    private const float ClickRadius = 0.5f;
 
     private BalanceConfig balanceConfig;
     private SimulationRandom simulationRandom;
@@ -57,12 +55,6 @@ public class BacteriaSim : MonoBehaviour
     private const float enemyAttack = 5f;
     private const float enemyDefense = 5f;
 
-    // Energy cost model (also used by start-screen preview)
-    private const float MaintenanceSpeedFactor = 0.08f;
-    private const float MaintenanceSearchFactor = 0.05f;
-    private const float MaintenanceCapacityFactor = 0.15f;
-    private const float DivisionCostPerPercent = 0.8f;
-
     private float enemySpawnAccumulator = 0f;
     private int enemyCarryingCapacity = 20;
     private float enemySpawnRate = 0.5f;
@@ -70,17 +62,9 @@ public class BacteriaSim : MonoBehaviour
     // Division
     private float divisionCheckTimer = 0f;
     private const float divisionCheckInterval = 1f; // Check every second
-    private const float minDivisionChance = 0.01f;  // 1% at near-zero energy
-    private const float maxDivisionChance = 0.07f;  // 7% at max energy
 
     // Animation
     private const float deathAnimDuration = 0.5f; // Shrink + food burst
-
-    // Inspect panel
-    private enum InspectType { None, Food, Bacterium }
-    private InspectType inspectType = InspectType.None;
-    private Food inspectedFood;
-    private Bacterium inspectedBacterium;
 
     // HUD (Unity UI)
     private GameObject hudCanvasGo;
@@ -91,7 +75,7 @@ public class BacteriaSim : MonoBehaviour
     private Button inspectKillButton;
     private GameObject inspectActionsRow;
     private Button restartButton;
-    private bool inspectPanelWasVisible;
+    private BacteriaInspectionSystem inspectionSystem;
 
     // FPS
     private Text fpsText;
@@ -175,6 +159,9 @@ public class BacteriaSim : MonoBehaviour
         UIKeyboardNavigation.EnsureEventSystem();
         CreateGameHUD();
         speedSystem = new BacteriaSimulationSpeedSystem(hudCanvasGo.transform);
+        inspectionSystem = new BacteriaInspectionSystem(inspectPanelGo, inspectTitleText, inspectBodyText,
+            inspectActionsRow, inspectDivideButton, inspectKillButton, cam, bacteria, foods, balanceConfig,
+            cell => division.StartDivisionAnimation(cell, bacteria, cellsRoot), StartDeathAnimation);
         UpdateHUDVisibility();
 
         // Hide any leftover UI panels from scene
@@ -319,11 +306,12 @@ public class BacteriaSim : MonoBehaviour
         physics.SyncPhysicsState(bacteria, foods);
 
         // Handle inspect panel clicks
-        HandleInspectInput();
+        inspectionSystem.HandleInput();
         UIKeyboardNavigation.Cycle(hudCanvasGo.transform);
 
         renderSystem.Sync(bacteria, foods, totalTime);
-        RefreshInspectPanel();
+        inspectionSystem.Refresh();
+        UpdateHUDVisibility();
 
         // FPS counter update
         fpsAccumulator += Time.deltaTime;
@@ -366,7 +354,7 @@ public class BacteriaSim : MonoBehaviour
     {
         // Reset simulation state
         speedSystem.Reset();
-        ClearInspection();
+        inspectionSystem.Clear();
         physics.ClearPhysicsBodies(bacteria, foods);
         simulationStarted = false;
         totalTime = 0f;
@@ -385,56 +373,6 @@ public class BacteriaSim : MonoBehaviour
         if (startScreen != null)
         {
             startScreen.ResetForRestart();
-        }
-    }
-
-    private void HandleInspectInput()
-    {
-        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
-            return;
-
-        if (Input.GetMouseButtonDown(0))
-        {
-
-            Vector2 mouseWorldPos = cam.ScreenToWorldPoint(Input.mousePosition);
-
-            bool found = false;
-            for (int i = foods.Count - 1; i >= 0; i--)
-            {
-                Food food = foods[i];
-                if ((food.pos - mouseWorldPos).sqrMagnitude <= ClickRadius * ClickRadius)
-                {
-                    inspectedFood = food;
-                    inspectedBacterium = null;
-                    inspectType = InspectType.Food;
-                    found = true;
-                    break;
-                }
-            }
-
-            if (!found)
-            {
-                for (int i = bacteria.Count - 1; i >= 0; i--)
-                {
-                    Bacterium cell = bacteria[i];
-                    if ((cell.pos - mouseWorldPos).sqrMagnitude <= ClickRadius * ClickRadius)
-                    {
-                        inspectedBacterium = cell;
-                        inspectedFood = null;
-                        inspectType = InspectType.Bacterium;
-                        found = true;
-                        break;
-                    }
-                }
-            }
-
-            if (!found)
-            {
-                // Clicked empty space - clear inspection
-                inspectType = InspectType.None;
-                inspectedFood = null;
-                inspectedBacterium = null;
-            }
         }
     }
 
@@ -558,10 +496,8 @@ public class BacteriaSim : MonoBehaviour
         actionsLE.preferredHeight = 40f;
 
         inspectDivideButton = CreateActionButton(inspectActionsRow.transform, "Делить", new Color(0.20f, 0.50f, 0.76f, 1f), new Color(0.28f, 0.62f, 0.88f, 1f), new Color(0.15f, 0.40f, 0.64f, 1f));
-        inspectDivideButton.onClick.AddListener(OnInspectDivideClicked);
 
         inspectKillButton = CreateActionButton(inspectActionsRow.transform, "Убить", new Color(0.66f, 0.26f, 0.26f, 1f), new Color(0.78f, 0.34f, 0.34f, 1f), new Color(0.52f, 0.18f, 0.18f, 1f));
-        inspectKillButton.onClick.AddListener(OnInspectKillClicked);
 
         UIKeyboardNavigation.Prepare(hudCanvasGo.transform, null);
         inspectPanelGo.SetActive(false);
@@ -575,91 +511,8 @@ public class BacteriaSim : MonoBehaviour
         if (speedSystem != null)
             speedSystem.SetVisible(simulationStarted);
 
-        bool showInspect = inspectType != InspectType.None;
-        if (inspectPanelGo != null)
-            inspectPanelGo.SetActive(showInspect);
-
-        if (EventSystem.current == null) return;
-
-        if (simulationStarted && restartButton != null && restartButton.gameObject.activeInHierarchy &&
-            (EventSystem.current.currentSelectedGameObject == null || !EventSystem.current.currentSelectedGameObject.activeInHierarchy))
-        {
-            EventSystem.current.SetSelectedGameObject(restartButton.gameObject);
-        }
-
-        if (showInspect && !inspectPanelWasVisible && inspectDivideButton != null && inspectDivideButton.gameObject.activeInHierarchy)
-            EventSystem.current.SetSelectedGameObject(inspectDivideButton.gameObject);
-
-        inspectPanelWasVisible = showInspect;
-    }
-
-    private void RefreshInspectPanel()
-    {
-        if (inspectPanelGo == null) return;
-
-        if (inspectType == InspectType.Bacterium && (inspectedBacterium == null || !bacteria.Contains(inspectedBacterium)))
-            ClearInspection();
-
-        if (inspectType == InspectType.Food && (inspectedFood == null || !foods.Contains(inspectedFood)))
-            ClearInspection();
-
-        if (inspectType == InspectType.None)
-        {
-            UpdateHUDVisibility();
-            return;
-        }
-
-        if (inspectType == InspectType.Food && inspectedFood != null)
-        {
-            inspectTitleText.text = "Еда";
-            inspectBodyText.text =
-                $"Энергия: {inspectedFood.amount:F1}\n" +
-                $"Радиус: {inspectedFood.radius:F2}";
-            if (inspectActionsRow != null) inspectActionsRow.SetActive(false);
-        }
-        else if (inspectType == InspectType.Bacterium && inspectedBacterium != null)
-        {
-            string teamName = inspectedBacterium.isEnemy ? "враг" : "игрок";
-            float energyFraction = inspectedBacterium.energyCapacity > 0 ? inspectedBacterium.energy / inspectedBacterium.energyCapacity : 0f;
-            float maxChance = Mathf.Max(0.0001f, inspectedBacterium.divisionChanceMax);
-            float minChance = Mathf.Min(minDivisionChance, maxChance);
-            float divisionChancePercent = minChance * Mathf.Pow(maxChance / minChance, energyFraction) * 100f;
-            float energyCost = CalculateEnergyMaintenanceCost(inspectedBacterium);
-            float deathFoodEnergy = inspectedBacterium.divisionMemoryEnergy;
-
-            inspectTitleText.text = $"Бактерия ({teamName})";
-            inspectBodyText.text =
-                $"Статус: {BacteriumStatusLabels.Get(inspectedBacterium.status)}\n" +
-                $"Скорость: {inspectedBacterium.speed:F1}\n" +
-                $"Шанс деления: {divisionChancePercent:F1}% / сек\n" +
-                $"Энергия: {inspectedBacterium.energy:F1} / {inspectedBacterium.energyCapacity:F1}\n" +
-                $"Радиус обнаружения: {inspectedBacterium.detectionRadius:F1}\n" +
-                $"Расход: {energyCost:F2} / сек\n" +
-                $"Плата за деление: {DivisionCost(inspectedBacterium):F1}\n" +
-                $"При смерти: {deathFoodEnergy:F1} энергии еды";
-            if (inspectActionsRow != null) inspectActionsRow.SetActive(true);
-        }
-
-        UpdateHUDVisibility();
-    }
-
-    private void ClearInspection()
-    {
-        inspectType = InspectType.None;
-        inspectedFood = null;
-        inspectedBacterium = null;
-    }
-
-    private void OnInspectDivideClicked()
-    {
-        if (inspectType == InspectType.Bacterium && inspectedBacterium != null && bacteria.Contains(inspectedBacterium))
-            division.StartDivisionAnimation(inspectedBacterium, bacteria, cellsRoot);
-    }
-
-    private void OnInspectKillClicked()
-    {
-        if (inspectType == InspectType.Bacterium && inspectedBacterium != null && bacteria.Contains(inspectedBacterium))
-            StartDeathAnimation(inspectedBacterium);
+        if (inspectionSystem != null)
+            inspectionSystem.UpdateVisibility(simulationStarted, restartButton);
     }
 
     private Button CreateActionButton(Transform parent, string label, Color normal, Color highlighted, Color pressed)
@@ -787,7 +640,9 @@ public class BacteriaSim : MonoBehaviour
             combat.DetermineAttackChance(cell, bacteria, simulationRandom);
 
             // Energy maintenance cost per second
-            float energyCost = CalculateEnergyMaintenanceCost(cell);
+            float energyCost = BacteriaEnergySystem.MaintenanceCost(cell.speed, cell.detectionRadius,
+                cell.attack, cell.defense, cell.energyCapacity, balanceConfig.baseMaintenanceCost,
+                balanceConfig.kAttack, balanceConfig.kDefense);
             cell.energy -= energyCost * deltaTime;
 
             movement.UpdateMovement(cell, deltaTime, bacteria, foods,
@@ -809,10 +664,8 @@ public class BacteriaSim : MonoBehaviour
             if (checkDivisionThisFrame && cell.energy > 0f)
             {
                 float energyFraction = cell.energyCapacity > 0f ? cell.energy / cell.energyCapacity : 0f;
-                // Exponential growth: chance = min * (max/min)^energyFraction
-                float maxChance = Mathf.Max(0.0001f, cell.divisionChanceMax);
-                float minChance = Mathf.Min(minDivisionChance, maxChance);
-                float divisionChance = minChance * Mathf.Pow(maxChance / minChance, energyFraction);
+                float divisionChance = BacteriaEnergySystem.DivisionChance(
+                    BacteriaEnergySystem.MinDivisionChance, cell.divisionChanceMax, energyFraction);
                 if (simulationRandom.Value() < divisionChance)
                 {
                     division.StartDivisionAnimation(cell, bacteria, cellsRoot);
@@ -845,33 +698,6 @@ public class BacteriaSim : MonoBehaviour
             food.eaterId = cell.teamId + 1;
             foodSystem.RemoveFood(food);
         }
-    }
-
-    public static float PreviewMaintenanceCost(float speed, float searchRadius, float energyCapacity)
-    {
-        return MaintenanceSpeedFactor * speed * speed +
-            MaintenanceSearchFactor * searchRadius +
-            MaintenanceCapacityFactor * Mathf.Sqrt(Mathf.Max(0f, energyCapacity));
-    }
-
-    public static float PreviewDivisionCost(float divisionChancePercent)
-    {
-        return Mathf.Max(0f, divisionChancePercent) * DivisionCostPerPercent;
-    }
-
-    private float DivisionCost(Bacterium cell)
-    {
-        return cell.divisionChanceMax * 100f * DivisionCostPerPercent;
-    }
-
-    private float CalculateEnergyMaintenanceCost(Bacterium cell)
-    {
-        return balanceConfig.baseMaintenanceCost +
-            MaintenanceSpeedFactor * cell.speed * cell.speed +
-            MaintenanceSearchFactor * cell.detectionRadius +
-            balanceConfig.kAttack * cell.attack +
-            balanceConfig.kDefense * cell.defense +
-            MaintenanceCapacityFactor * Mathf.Sqrt(Mathf.Max(0f, cell.energyCapacity));
     }
 
     private int FindNearestFoodIndex(Bacterium cell)
@@ -989,7 +815,6 @@ public class BacteriaSim : MonoBehaviour
             wanderAngle = simulationRandom.Range(0f, 360f) * Mathf.Deg2Rad,
             wanderTimer = simulationRandom.Range(movement.WanderTimerMin, movement.WanderTimerMax),
             acceleration = 50f,
-            currentHeading = simulationRandom.Range(0f, 360f),
             divisionMemoryEnergy = 0f,
             divisionChanceMax = divisionChanceMax
         };
@@ -1306,7 +1131,8 @@ public class BacteriaSim : MonoBehaviour
                 new Vector3(bounds.width - movement.WorldBoundaryMargin * 2f, bounds.height - movement.WorldBoundaryMargin * 2f, 1f));
         }
 
-        if (showDetectionRanges || inspectedBacterium != null)
+        Bacterium inspected = inspectionSystem == null ? null : inspectionSystem.InspectedBacterium;
+        if (showDetectionRanges || inspected != null)
         {
             Gizmos.color = new Color(0.8f, 0.5f, 0.2f, 0.4f);
             if (showDetectionRanges)
@@ -1316,9 +1142,9 @@ public class BacteriaSim : MonoBehaviour
                     DrawDetectionRadius(cell);
                 }
             }
-            if (inspectedBacterium != null)
+            if (inspected != null)
             {
-                DrawDetectionRadius(inspectedBacterium);
+                DrawDetectionRadius(inspected);
             }
         }
     }

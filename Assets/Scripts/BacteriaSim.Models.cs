@@ -25,7 +25,6 @@ public sealed class Bacterium
     public bool wantsToFlee;
     public Vector2 fleeDirection;
     public float attackDecisionTimer;
-    public float currentHeading;
     public bool attackDecisionHadEnemy;
     public Bacterium targetEnemy;
     public float targetEnemyTimer;

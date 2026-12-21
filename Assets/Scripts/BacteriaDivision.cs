@@ -12,9 +12,6 @@ public class BacteriaDivision : IBacteriaDivision
     public const float DivisionEnergyToDaughtersFraction = 0.70f;
     public const int DivisionFoodPieceCountMin = 2;
     public const int DivisionFoodPieceCountMax = 3;
-    public const float DivisionCostPerPercent = 0.8f;
-    public const float MinDivisionChance = 0.01f;
-    public const float MaxDivisionChance = 0.07f;
 
     private readonly IBacteriaPhysics physics;
     private readonly BacteriaFoodSystem foodSystem;
@@ -69,7 +66,6 @@ public class BacteriaDivision : IBacteriaDivision
             wanderAngle = random.Range(0f, 360f) * Mathf.Deg2Rad,
             wanderTimer = random.Range(3f, 8f),
             acceleration = 50f,
-            currentHeading = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg,
             divisionMemoryEnergy = divisionMemoryEnergy,
             divisionSpeedRampTimer = DivisionSpeedRampDuration,
             divisionSeparationTimer = DivisionSeparationDuration,
@@ -137,6 +133,6 @@ public class BacteriaDivision : IBacteriaDivision
 
     public float GetDivisionCost(Bacterium cell)
     {
-        return cell.divisionChanceMax * 100f * DivisionCostPerPercent;
+        return BacteriaEnergySystem.DivisionCost(cell.divisionChanceMax);
     }
 }

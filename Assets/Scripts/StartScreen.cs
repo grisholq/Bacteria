@@ -744,11 +744,11 @@ public sealed class StartScreen : MonoBehaviour
     private void RefreshCostTexts()
     {
         if (playerCostText != null)
-            playerCostText.text = $"{BacteriaSim.PreviewMaintenanceCost(PlayerSpeed, PlayerSearchRadius, PlayerEnergyCapacity):F2} / сек\n" +
-                $"деление: {BacteriaSim.PreviewDivisionCost(PlayerDivisionChance):F1}";
+            playerCostText.text = $"{BacteriaEnergySystem.PreviewMaintenanceCost(PlayerSpeed, PlayerSearchRadius, PlayerEnergyCapacity):F2} / сек\n" +
+                $"деление: {BacteriaEnergySystem.PreviewDivisionCost(PlayerDivisionChance):F1}";
         if (enemyCostText != null)
-            enemyCostText.text = $"{BacteriaSim.PreviewMaintenanceCost(EnemySpeed, EnemySearchRadius, EnemyEnergyCapacity):F2} / сек\n" +
-                $"деление: {BacteriaSim.PreviewDivisionCost(EnemyDivisionChance):F1}";
+            enemyCostText.text = $"{BacteriaEnergySystem.PreviewMaintenanceCost(EnemySpeed, EnemySearchRadius, EnemyEnergyCapacity):F2} / сек\n" +
+                $"деление: {BacteriaEnergySystem.PreviewDivisionCost(EnemyDivisionChance):F1}";
     }
 
     private Toggle CreateToggleButton(Transform parent, string label, bool initialValue, System.Action<bool> onValueChanged, string tooltip = "")

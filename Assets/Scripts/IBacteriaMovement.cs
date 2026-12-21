@@ -17,7 +17,6 @@ public interface IBacteriaMovement
         Vector2[] wanderAllyPositions, int[] wanderAllyTeamIds);
     float WanderTimerMin { get; }
     float WanderTimerMax { get; }
-    float MaxTurnRateDegPerSec { get; }
     float TargetEnemyCacheDuration { get; }
     float BoundaryAvoidanceWeight { get; }
     float WorldBoundaryMargin { get; }

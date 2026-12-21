@@ -2,7 +2,8 @@
   "name": "BacteriaSim.EditorTests",
   "rootNamespace": "",
   "references": [
-    "BacteriaSim.Wander"
+    "BacteriaSim.Wander",
+    "BacteriaSim.Energy"
   ],
   "includePlatforms": [
     "Editor"

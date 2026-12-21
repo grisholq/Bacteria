@@ -7,7 +7,6 @@ public sealed class BacteriaMovement : IBacteriaMovement
 {
     public float WanderTimerMin => 3f;
     public float WanderTimerMax => 8f;
-    public float MaxTurnRateDegPerSec => 360f;
     public float TargetEnemyCacheDuration => 0.5f;
     public float BoundaryAvoidanceWeight => 2f;
     public float WorldBoundaryMargin => 1.5f;
@@ -93,9 +92,6 @@ public sealed class BacteriaMovement : IBacteriaMovement
             }
         }
 
-        if (cell.currentHeading == 0f && cell.vel.sqrMagnitude > 0.0001f)
-            cell.currentHeading = Mathf.Atan2(cell.vel.y, cell.vel.x) * Mathf.Rad2Deg;
-
         desiredDir = ApplyWorldBoundaryAvoidance(cell, desiredDir, worldBounds);
 
         float speedMultiplier = 1f;
@@ -108,21 +104,6 @@ public sealed class BacteriaMovement : IBacteriaMovement
         Vector2 targetVel = desiredDir.sqrMagnitude > 0.0001f
             ? desiredDir * (cell.speed * speedMultiplier)
             : Vector2.zero;
-
-        // Limit turn rate
-        if (targetVel.sqrMagnitude > 0.0001f && currentVel.sqrMagnitude > 0.0001f)
-        {
-            float currentAngle = Mathf.Atan2(currentVel.y, currentVel.x) * Mathf.Rad2Deg;
-            float targetAngle = Mathf.Atan2(targetVel.y, targetVel.x) * Mathf.Rad2Deg;
-            float maxTurn = MaxTurnRateDegPerSec * deltaTime;
-            float deltaAngle = Mathf.DeltaAngle(currentAngle, targetAngle);
-            if (Mathf.Abs(deltaAngle) > maxTurn)
-            {
-                targetAngle = currentAngle + Mathf.Sign(deltaAngle) * maxTurn;
-                float speed = targetVel.magnitude;
-                targetVel = new Vector2(Mathf.Cos(targetAngle * Mathf.Deg2Rad), Mathf.Sin(targetAngle * Mathf.Deg2Rad)) * speed;
-            }
-        }
 
         Vector2 newVel = Vector2.MoveTowards(currentVel, targetVel, cell.acceleration * deltaTime);
         if (desiredDir.sqrMagnitude <= 0.0001f)
