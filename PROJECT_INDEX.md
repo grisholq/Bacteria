@@ -23,14 +23,6 @@
 | [spec/TASKS-physics-movement.md](spec/TASKS-physics-movement.md) | Task breakdown (all done) |
 | [spec/SPEC-ally-aware-wander.md](spec/SPEC-ally-aware-wander.md) | Wander behavior spec |
 
-### Task Tracking
-| File | Purpose |
-|------|---------|
-| [tasks/plan.md](tasks/plan.md) | High-level roadmap |
-| [tasks/todo.md](tasks/todo.md) | Active backlog |
-
----
-
 ## 🏗️ Source Code Structure
 
 ```
