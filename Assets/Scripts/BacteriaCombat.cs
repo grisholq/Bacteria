@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 public class BacteriaCombat : IBacteriaCombat
 {
+    public event System.Action<Vector2, Vector2> Impact;
     private const float AttackDecisionInterval = 5f;
     private const int EnemyEnergyWeight = 3; // Enemies count 3x more than allies in attack decision
 
@@ -74,8 +75,18 @@ public class BacteriaCombat : IBacteriaCombat
 
         cell.battleDamageCooldown = 0.25f;
         other.battleDamageCooldown = 0.25f;
-        cell.damageFlashTimer = 0.18f;
-        other.damageFlashTimer = 0.18f;
+        // Both physics agents receive the same contact, including on sustained collisions.
+        if (cell.damageFlashTimer <= 0f && other.damageFlashTimer <= 0f)
+        {
+            cell.damageFlashTimer = other.damageFlashTimer = 0.18f;
+            if (collision.contactCount > 0)
+            {
+                var contact = collision.GetContact(0);
+                cell.impactNormal = contact.normal;
+                other.impactNormal = -contact.normal;
+                Impact?.Invoke(contact.point, contact.normal);
+            }
+        }
 
         Vector2 impulseDir = (cell.pos - other.pos).normalized;
         float impulseMagnitude = 2f;

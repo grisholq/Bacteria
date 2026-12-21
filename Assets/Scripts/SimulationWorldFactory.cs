@@ -13,6 +13,7 @@ public sealed class SimulationWorldFactory
     private Texture2D backgroundTexture;
 
     public Sprite DotSprite { get; private set; }
+    public Sprite CoreSprite { get; private set; }
     public Sprite[] FoodSprites { get; private set; }
     public Color[] FoodColors { get; private set; }
     public Dictionary<string, Sprite> CellSprites { get; } = new Dictionary<string, Sprite>();
@@ -25,6 +26,7 @@ public sealed class SimulationWorldFactory
         CreateDotSprite();
         CreateFoodSprites();
         CreateCellSprites();
+        CoreSprite = CreateCoreSprite();
         CreateBackground(parent);
         CreateRoots(parent);
     }
@@ -33,6 +35,11 @@ public sealed class SimulationWorldFactory
     {
         if (dotTex != null) Object.Destroy(dotTex);
         if (backgroundTexture != null) Object.Destroy(backgroundTexture);
+        if (CoreSprite != null)
+        {
+            Object.Destroy(CoreSprite.texture);
+            Object.Destroy(CoreSprite);
+        }
     }
 
     private void CreateDotSprite()
@@ -60,11 +67,11 @@ public sealed class SimulationWorldFactory
 
     private void CreateCellSprites()
     {
-        CellSprites["player"] = CreateCellSprite(VisualTokens.PlayerMembrane, VisualTokens.PlayerCytoplasm);
-        CellSprites["enemy"] = CreateCellSprite(VisualTokens.EnemyMembrane, VisualTokens.EnemyCytoplasm);
+        CellSprites["player"] = CreateCellSprite(VisualTokens.PlayerMembrane, VisualTokens.PlayerCytoplasm, segmented: false);
+        CellSprites["enemy"] = CreateCellSprite(VisualTokens.EnemyMembrane, VisualTokens.EnemyCytoplasm, segmented: true);
     }
 
-    private static Sprite CreateCellSprite(Color membraneColor, Color cytoplasmColor)
+    private static Sprite CreateCellSprite(Color membraneColor, Color cytoplasmColor, bool segmented)
     {
         int size = 96;
         Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
@@ -92,7 +99,7 @@ public sealed class SimulationWorldFactory
                 {
                     float t = (halo - dist) / (halo - outer);
                     Color glowColor = membraneColor;
-                    glowColor.a = 0f;
+                    glowColor.a = 0.24f * t * t;
                     pixels[y * size + x] = glowColor;
                     continue;
                 }
@@ -100,28 +107,72 @@ public sealed class SimulationWorldFactory
                 float edge = dist / outer;
                 float light = Mathf.Clamp01(0.5f + (-dx * 0.55f + dy * 0.83f) / (outer * CellLightingOuterMul));
                 Color c = Color.Lerp(cytoplasmColor * 0.55f, Color.Lerp(cytoplasmColor, Color.white, 0.20f), light);
-                c = Color.Lerp(c, membraneColor * 0.80f, Mathf.SmoothStep(0.78f, 0.96f, edge));
+                float rim = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.84f, 0.96f, edge));
+                c = Color.Lerp(c, membraneColor * 0.68f, rim);
+                float noise = Mathf.PerlinNoise(x * 0.16f, y * 0.16f);
+                c *= 0.94f + noise * 0.12f;
 
-                float innerRing = Mathf.SmoothStep(0.58f, 0.74f, edge) * (1f - Mathf.SmoothStep(0.74f, 0.86f, edge));
-                c = Color.Lerp(c, Color.Lerp(membraneColor, Color.white, 0.35f), innerRing * 0.25f);
+                if (edge < 0.7f)
+                {
+                    float grain = Mathf.InverseLerp(0.67f, 0.82f, noise);
+                    c = Color.Lerp(c, cytoplasmColor * 0.32f, grain * 0.8f);
+                    float granule = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.62f, 0.83f,
+                        Mathf.PerlinNoise(x * 0.29f + 19f, y * 0.29f + 37f)));
+                    c = Color.Lerp(c, Color.white, granule * 0.38f);
+                    float hx = dx / outer + 0.38f;
+                    float hy = dy / outer - 0.4f;
+                    float shine = Mathf.Clamp01(1f - hx * hx * 15f - hy * hy * 30f);
+                    c = Color.Lerp(c, Color.white, shine * shine * 0.65f);
+                }
 
-                float nucleus = 1f - Mathf.SmoothStep(0f, 0.34f, edge);
-                c = Color.Lerp(c, cytoplasmColor * 0.45f, nucleus * 0.55f);
-
-                float hx = dx + outer * 0.35f;
-                float hy = dy - outer * 0.35f;
-                float spec = Mathf.Clamp01(1f - Mathf.Sqrt(hx * hx + hy * hy) / (outer * 0.28f));
-                c = Color.Lerp(c, Color.white, spec * 0.22f);
-
-                float noise = Mathf.PerlinNoise(x * 0.18f, y * 0.18f);
-                c *= 0.92f + noise * 0.16f;
-                c.a = 1f;
+                float ring = Mathf.Clamp01(1f - Mathf.Abs(edge - 0.8f) / 0.075f);
+                if (segmented && ring > 0f)
+                    ring *= Mathf.Clamp01(0.8f + 2f * Mathf.Cos(8f * Mathf.Atan2(dy, dx)));
+                c = Color.Lerp(c, Color.white, ring * 0.72f);
+                c = Color.Lerp(c, cytoplasmColor, Mathf.InverseLerp(0.95f, 1f, edge) * light);
+                c.a = Mathf.Lerp(0.76f, 1f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.48f, 0.8f, edge)));
                 pixels[y * size + x] = c;
             }
         }
         tex.SetPixels(pixels);
         tex.Apply();
         return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
+    }
+
+    private static Sprite CreateCoreSprite()
+    {
+        const int size = 96;
+        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        tex.filterMode = FilterMode.Bilinear;
+        tex.wrapMode = TextureWrapMode.Clamp;
+        var pixels = new Color[size * size];
+        Vector2[] inclusions =
+        {
+            new Vector2(-0.28f, 0.18f), new Vector2(0.2f, -0.25f),
+            new Vector2(0.32f, 0.16f), new Vector2(-0.06f, -0.35f)
+        };
+        for (int y = 0; y < size; y++)
+        for (int x = 0; x < size; x++)
+        {
+            Vector2 p = new Vector2((x + 0.5f) / size * 2f - 1f, (y + 0.5f) / size * 2f - 1f);
+            float angle = Mathf.Atan2(p.y, p.x);
+            float radius = 0.79f + 0.08f * Mathf.Sin(angle * 3f + 0.7f)
+                + 0.04f * Mathf.Cos(angle * 5f);
+            float d = new Vector2(p.x * 0.95f, p.y * 1.08f).magnitude / radius;
+            float alpha = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1f, d));
+            float light = Mathf.Clamp01(0.64f - p.x * 0.24f + p.y * 0.26f);
+            float texture = Mathf.PerlinNoise(x * 0.12f + 12f, y * 0.12f);
+            float value = Mathf.Lerp(0.29f, 0.86f, light) * (0.8f + texture * 0.25f);
+            foreach (Vector2 inclusion in inclusions)
+            {
+                float distance = (p - inclusion).sqrMagnitude;
+                value = Mathf.Max(value, 0.97f * Mathf.Exp(-distance * 95f));
+            }
+            pixels[y * size + x] = new Color(value, value, value, alpha * 0.93f);
+        }
+        tex.SetPixels(pixels);
+        tex.Apply();
+        return Sprite.Create(tex, new Rect(0, 0, size, size), Vector2.one * 0.5f, size);
     }
 
     private void CreateFoodSprites()
@@ -207,32 +258,28 @@ public sealed class SimulationWorldFactory
             {
                 float cloud = Mathf.PerlinNoise(x * 0.004f, y * 0.004f) * 0.65f +
                     Mathf.PerlinNoise(x * 0.014f + 40f, y * 0.014f + 40f) * 0.35f;
-                Color c = Color.Lerp(deep, lit, cloud);
+                float u = 2f * x / (size - 1) - 1f;
+                float v = 2f * y / (size - 1) - 1f;
+                float light = Mathf.Clamp01(1f - 0.95f * (u * u + v * v) + 0.12f * (v - u));
+                float zone = Mathf.SmoothStep(0f, 1f, 0.5f + u + (cloud - 0.5f) * 0.8f);
+                Color water = Color.Lerp(new Color(0.16f, 0.13f, 0.29f), lit, zone);
+                Color c = Color.Lerp(deep, water, cloud * 0.32f + light * 0.68f);
 
-                float gx = Mathf.Abs(Mathf.Repeat(x / 64f, 1f) - 0.5f) * 2f;
-                float gy = Mathf.Abs(Mathf.Repeat(y / 64f, 1f) - 0.5f) * 2f;
-                float grid = Mathf.SmoothStep(0.965f, 1f, Mathf.Max(gx, gy)) * 0.045f;
-                c += new Color(grid * 0.5f, grid * 0.9f, grid * 0.8f, 0f);
-
-                float speck = Mathf.PerlinNoise(x * 0.09f + 700f, y * 0.09f + 700f);
-                if (speck > 0.94f)
-                {
-                    float a = (speck - 0.94f) * 0.45f;
-                    c += new Color(a * 0.35f, a * 0.55f, a * 0.50f, 0f);
-                }
-
-                float u = x / (float)(size - 1);
-                float v = y / (float)(size - 1);
-                float vignette = Mathf.SmoothStep(0.28f, 0.72f,
-                    Mathf.Sqrt((u - 0.5f) * (u - 0.5f) + (v - 0.5f) * (v - 0.5f)));
-                c *= 1f - vignette * 0.22f;
-
+                // Warped contours fade in patches, keeping silhouettes softer than live cells.
+                float warp = Mathf.PerlinNoise(u * 6f + 11f, v * 6f + 17f);
+                float tissue = Mathf.PerlinNoise(21f + u * 9f + warp, 31f + v * 7f + cloud);
+                float wall = Mathf.Clamp01(1f - Mathf.Abs(tissue - 0.5f) * 11f);
+                float threads = Mathf.Clamp01(1f - Mathf.Abs(warp + 0.22f * tissue - 0.6f) * 23f);
+                float relief = wall * wall * Mathf.Clamp01(2f * cloud - 0.65f) + threads * tissue;
+                c += new Color(0.024f, 0.047f, 0.055f, 0f) * relief;
+                c *= (0.91f + tissue * 0.18f) * (0.65f + 0.35f * light);
+                c.a = 1f;
                 pixels[y * size + x] = c;
             }
         }
         backgroundTexture.SetPixels(pixels);
         backgroundTexture.Apply();
-        float pixelsPerUnit = size / Mathf.Max(worldRect.width, worldRect.height);
+        float pixelsPerUnit = size / Mathf.Max(72f, worldRect.width, worldRect.height);
         Sprite backgroundSprite = Sprite.Create(backgroundTexture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), pixelsPerUnit);
 
         GameObject bgGo = new GameObject("Background");

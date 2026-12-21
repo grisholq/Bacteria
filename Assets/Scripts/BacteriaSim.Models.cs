@@ -19,7 +19,7 @@ public sealed class Bacterium
     // Movement
     public float wanderAngle;
     public float wanderTimer;
-    public float acceleration = 50f;
+    public float acceleration; // Zero uses the standard time to reach cruising speed.
 
     public bool wantToAttack = true; // Whether cell currently wants to attack (for compatibility)
     public bool wantsToFlee;
@@ -35,6 +35,8 @@ public sealed class Bacterium
 
     // Visual feedback
     public float eatingPulse;
+    public int visualGeneration;
+    public Vector2 impactNormal;
     public float damageFlashTimer;
 
     // Energy memorized at division (30% of parent split between 2 daughters = 15% each)

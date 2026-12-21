@@ -59,6 +59,18 @@ public static class UiFactory
         return button;
     }
 
+    public static void StatIcon(Transform parent, string label, Color color)
+    {
+        var icon = new GameObject("Icon", typeof(Image)).GetComponent<Image>();
+        icon.transform.SetParent(parent, false);
+        icon.sprite = UISprites.Stat(label);
+        icon.color = color;
+        icon.raycastTarget = false;
+        var size = icon.gameObject.AddComponent<LayoutElement>();
+        size.preferredHeight = size.preferredWidth = 32;
+        size.minHeight = size.minWidth = 32;
+    }
+
     public static void StretchFull(RectTransform rect)
     {
         rect.anchorMin = Vector2.zero;

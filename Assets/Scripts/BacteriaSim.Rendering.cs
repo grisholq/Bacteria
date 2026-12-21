@@ -10,6 +10,7 @@ public sealed class BacteriaRenderSystem
     private const float FoodSizeMultiplier = 2.4f;
 
     private readonly Sprite dotSprite;
+    private readonly Sprite coreSprite;
     private readonly Sprite[] foodSprites;
     private readonly Color[] foodColors;
     private readonly Dictionary<string, Sprite> cellSprites;
@@ -21,9 +22,10 @@ public sealed class BacteriaRenderSystem
     private readonly Transform foodsRoot;
 
     public BacteriaRenderSystem(Sprite dotSprite, Sprite[] foodSprites, Color[] foodColors,
-        Dictionary<string, Sprite> cellSprites, BalanceConfig balanceConfig, Transform cellsRoot, Transform foodsRoot)
+        Dictionary<string, Sprite> cellSprites, Sprite coreSprite, BalanceConfig balanceConfig, Transform cellsRoot, Transform foodsRoot)
     {
         this.dotSprite = dotSprite;
+        this.coreSprite = coreSprite;
         this.foodSprites = foodSprites;
         this.foodColors = foodColors;
         this.cellSprites = cellSprites;
@@ -62,107 +64,78 @@ public sealed class BacteriaRenderSystem
             Bacterium bacterium = bacteria[i];
             SpriteRenderer bodyRenderer = bodyRenderers[i];
             SpriteRenderer coreRenderer = coreRenderers[i];
-            Sprite cellSprite;
-            if (cellSprites.TryGetValue(bacterium.speciesId, out cellSprite))
+            bodyRenderer.sprite = bacterium.speciesId != null && cellSprites.TryGetValue(bacterium.speciesId, out Sprite cellSprite)
+                ? cellSprite : dotSprite;
+            coreRenderer.sprite = coreSprite;
+
+            bool dying = bacterium.animState == Bacterium.AnimState.Dying;
+            float fade = dying ? 1f - Mathf.Clamp01(bacterium.animTimer / BacteriaLifecycleSystem.DeathAnimDuration) : 1f;
+            float animScale = dying ? Mathf.Clamp01(bacterium.animScale) : 1f;
+            float energy = bacterium.energyCapacity > 0f
+                ? Mathf.Clamp01(bacterium.energy / bacterium.energyCapacity) : 0f;
+            float phase = totalTime * 2.5f + bacterium.age * 0.5f + (bacterium.isEnemy ? 2f : 0f);
+            float pulse = 1f + bacterium.eatingPulse * 0.18f + Mathf.Sin(phase) * 0.045f;
+            float split = Mathf.Clamp01(bacterium.divisionSeparationTimer / BacteriaDivision.DivisionSeparationDuration);
+            float maturation = Mathf.Clamp01(bacterium.age / 2f);
+            float stretch = 1f + split * 0.15f;
+            float motion = Mathf.SmoothStep(0f, 0.06f, Mathf.InverseLerp(1f, 2f, bacterium.vel.magnitude));
+            float bodySize = 0.6f * pulse * animScale * Mathf.Lerp(0.86f, 1f, maturation);
+            float angle = Mathf.Atan2(bacterium.vel.y, bacterium.vel.x) * Mathf.Rad2Deg;
+            float impact = Mathf.Clamp01(bacterium.damageFlashTimer / 0.18f);
+            if (impact > 0f)
             {
-                bodyRenderer.sprite = cellSprite;
-                coreRenderer.sprite = cellSprite;
+                Vector2 normal = bacterium.impactNormal;
+                float hitAngle = Mathf.Atan2(normal.y, normal.x) * Mathf.Rad2Deg;
+                // Compression depends on the axis, so opposite normals have the same orientation.
+                angle += Mathf.DeltaAngle(angle * 2f, hitAngle * 2f) * 0.5f * impact;
+                stretch = Mathf.Lerp(stretch, 0.76f, impact);
             }
+            var rotation = Quaternion.Euler(0f, 0f, angle);
+            Vector3 position = bacterium.pos + bacterium.impactNormal * (impact * bodySize * 0.08f);
+            // R * scale * inverse(R) stretches along velocity without spinning the texture.
+            Transform shape = bodyRenderer.transform.parent;
+            shape.SetPositionAndRotation(position, rotation);
+            float length = stretch + motion * (1f - impact) * (1f - split);
+            shape.localScale = new Vector3(length, 1f / stretch, 1f);
+            bodyRenderer.transform.localRotation = Quaternion.Inverse(rotation);
+            bodyRenderer.transform.localScale = new Vector3(bodySize, bodySize, 1f);
 
-            float animScale = bacterium.animScale > 0f ? bacterium.animScale : 1f;
+            Vector3 drift = new Vector3(Mathf.Sin(phase * 0.53f), Mathf.Cos(phase * 0.71f), 0f)
+                * (bodySize * 0.055f);
+            coreRenderer.transform.position = position + drift;
+            float coreSize = bodySize * Mathf.Lerp(0.49f, 0.64f, energy);
+            coreRenderer.transform.localScale = new Vector3(coreSize, coreSize, 1f);
+            float damageFlash = impact * impact;
+            Color bodyColor = Color.Lerp(Color.white, bacterium.baseColor, 0.23f);
+            bodyColor = Color.Lerp(bodyColor, Color.white, bacterium.eatingPulse * 0.10f);
+            bodyColor = Color.Lerp(bodyColor, VisualTokens.DamageFlash, damageFlash);
+            bodyColor.a = fade;
+            bodyRenderer.color = bodyColor;
+            bodyRenderer.sortingOrder = 10;
 
-            if (bacterium.animState == Bacterium.AnimState.Dying)
-            {
-                float t = bacterium.animTimer / 0.5f; // deathAnimDuration
-                t = Mathf.Clamp01(t);
-
-                Vector3 position = new Vector3(bacterium.pos.x, bacterium.pos.y, 0f);
-                bodyRenderer.transform.position = position;
-                coreRenderer.transform.position = position;
-
-                float pulse = 1f + bacterium.eatingPulse * 0.35f;
-                float bodySize = 0.6f * pulse * animScale;
-                float coreSize = bodySize * 0.55f;
-                bodyRenderer.transform.localScale = new Vector3(bodySize, bodySize, 1f);
-                coreRenderer.transform.localScale = new Vector3(coreSize, coreSize, 1f);
-
-                float damageFlash = bacterium.damageFlashTimer > 0f
-                    ? Mathf.Abs(Mathf.Sin(bacterium.damageFlashTimer * 50f))
-                    : 0f;
-                Color bodyColor = Color.Lerp(
-                    Color.Lerp(bacterium.baseColor, Color.white, 0.05f), VisualTokens.DamageFlash, damageFlash);
-                bodyColor.a = 1f - t;
-                bodyRenderer.color = bodyColor;
-                bodyRenderer.sortingOrder = 10;
-
-                float energyFraction = bacterium.energyCapacity > 0f
-                    ? Mathf.Clamp01(bacterium.energy / bacterium.energyCapacity)
-                    : 0f;
-                Color coreBright = Color.white;
-                Color coreDim = new Color(0.02f, 0.02f, 0.02f, 1f);
-                Color coreColor = Color.Lerp(coreDim, coreBright, energyFraction);
-                coreColor = Color.Lerp(coreColor, VisualTokens.DamageFlash, damageFlash);
-                coreColor.a = 1f - t;
-                coreRenderer.color = coreColor;
-                coreRenderer.sortingOrder = 11;
-            }
-            else
-            {
-                Vector3 position = new Vector3(bacterium.pos.x, bacterium.pos.y, 0f);
-                bodyRenderer.transform.position = position;
-                coreRenderer.transform.position = position;
-                bodyRenderer.enabled = true;
-                coreRenderer.enabled = true;
-
-                float pulse = 1f + bacterium.eatingPulse * 0.35f;
-                float bodySize = 0.6f * pulse;
-                float coreSize = bodySize * 0.55f;
-                bodyRenderer.transform.localScale = new Vector3(bodySize, bodySize, 1f);
-                coreRenderer.transform.localScale = new Vector3(coreSize, coreSize, 1f);
-
-                Vector2 facing = Vector2.right;
-                if (bacterium.vel.sqrMagnitude > 0.001f)
-                {
-                    facing = bacterium.vel.normalized;
-                }
-                else
-                {
-                    facing = new Vector2(Mathf.Cos(bacterium.wanderAngle), Mathf.Sin(bacterium.wanderAngle));
-                }
-                float targetAngle = Mathf.Atan2(facing.y, facing.x) * Mathf.Rad2Deg;
-                bodyRenderer.transform.rotation = Quaternion.Euler(0f, 0f, targetAngle);
-                coreRenderer.transform.rotation = Quaternion.Euler(0f, 0f, targetAngle);
-
-                float damageFlash = bacterium.damageFlashTimer > 0f
-                    ? Mathf.Abs(Mathf.Sin(bacterium.damageFlashTimer * 50f))
-                    : 0f;
-                Color bodyColor = Color.Lerp(bacterium.baseColor, Color.white, 0.05f);
-                bodyColor = Color.Lerp(bodyColor, Color.white, bacterium.eatingPulse * 0.10f);
-                bodyColor = Color.Lerp(bodyColor, VisualTokens.DamageFlash, damageFlash);
-                bodyRenderer.color = bodyColor;
-                bodyRenderer.sortingOrder = 10;
-
-                float energyFraction = bacterium.energyCapacity > 0f
-                    ? Mathf.Clamp01(bacterium.energy / bacterium.energyCapacity)
-                    : 0f;
-                Color coreBright = Color.white;
-                Color coreDim = new Color(0.02f, 0.02f, 0.02f, 1f);
-                Color coreColor = Color.Lerp(coreDim, coreBright, energyFraction);
-                coreColor = Color.Lerp(coreColor, Color.white, bacterium.eatingPulse * 0.25f);
-                coreColor = Color.Lerp(coreColor, VisualTokens.DamageFlash, damageFlash);
-                coreRenderer.color = coreColor;
-                coreRenderer.sortingOrder = 11;
-            }
+            Color dim = Color.Lerp(new Color(0.12f, 0.16f, 0.2f), bacterium.baseColor, 0.24f);
+            Color bright = Color.Lerp(bacterium.baseColor, Color.white, 0.68f);
+            Color coreColor = Color.Lerp(dim, bright, energy);
+            float growthRemaining = bacterium.divisionSpeedRampTimer / BacteriaDivision.DivisionSpeedRampDuration;
+            float evolution = Mathf.Clamp01((bacterium.visualGeneration - growthRemaining) / 4f);
+            Color accent = bacterium.isEnemy ? new Color(1f, 0.55f, 0.18f) : new Color(0.28f, 1f, 0.85f);
+            coreColor = Color.Lerp(coreColor, accent, evolution * 0.46f);
+            coreColor = Color.Lerp(coreColor, Color.white, bacterium.eatingPulse * 0.25f);
+            coreColor = Color.Lerp(coreColor, VisualTokens.DamageFlash, damageFlash);
+            coreColor.a = fade;
+            coreRenderer.color = coreColor;
+            coreRenderer.sortingOrder = 11;
         }
     }
-
     private void SyncBodyAndCorePools(List<Bacterium> bacteria)
     {
         // Body pool
         while (bodyRenderers.Count < bacteria.Count)
         {
+            var shape = new GameObject("Shape").transform;
+            shape.SetParent(cellsRoot, false);
             GameObject go = new GameObject("Body");
-            go.transform.SetParent(cellsRoot, false);
+            go.transform.SetParent(shape, false);
             SpriteRenderer renderer = go.AddComponent<SpriteRenderer>();
             renderer.sprite = dotSprite;
             bodyRenderers.Add(renderer);

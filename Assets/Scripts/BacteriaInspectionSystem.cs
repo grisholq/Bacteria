@@ -14,6 +14,7 @@ public sealed class BacteriaInspectionSystem
     private readonly GameObject panel;
     private readonly Text title;
     private readonly Text body;
+    private readonly Image energyBar;
     private readonly GameObject actionsRow;
     private readonly Button divideButton;
     private readonly Button killButton;
@@ -38,6 +39,16 @@ public sealed class BacteriaInspectionSystem
         this.panel = panel;
         this.title = title;
         this.body = body;
+        var track = new GameObject("Energy", typeof(Image)).GetComponent<Image>();
+        track.transform.SetParent(panel.transform, false);
+        track.transform.SetSiblingIndex(title.transform.GetSiblingIndex() + 1);
+        track.gameObject.AddComponent<LayoutElement>().preferredHeight = 9;
+        track.color = VisualTokens.Surface;
+        energyBar = new GameObject("Reserve", typeof(Image)).GetComponent<Image>();
+        energyBar.transform.SetParent(track.transform, false);
+        UiFactory.StretchFull(energyBar.rectTransform);
+        divideButton.image.color = Color.white;
+        killButton.image.color = Color.white;
         this.actionsRow = actionsRow;
         this.divideButton = divideButton;
         this.killButton = killButton;
@@ -100,6 +111,9 @@ public sealed class BacteriaInspectionSystem
         if (target == Target.Food)
         {
             title.text = "Еда";
+            title.color = VisualTokens.FoodMint;
+            energyBar.transform.parent.gameObject.SetActive(false);
+            panel.GetComponent<RectTransform>().sizeDelta = new Vector2(300, 144);
             body.text = $"Энергия: {inspectedFood.amount:F1}\n" +
                 $"Радиус: {inspectedFood.radius:F2}";
             actionsRow.SetActive(false);
@@ -118,6 +132,15 @@ public sealed class BacteriaInspectionSystem
             balanceConfig.kAttack, balanceConfig.kDefense);
 
         title.text = $"Бактерия ({teamName})";
+        title.color = inspectedBacterium.isEnemy ? VisualTokens.Rival : VisualTokens.Ally;
+        panel.GetComponent<RectTransform>().sizeDelta = new Vector2(430, 380);
+        energyBar.transform.parent.gameObject.SetActive(true);
+        energyBar.color = energyFraction < 0.2f ? VisualTokens.Rival : VisualTokens.Mint;
+        float amount = Mathf.MoveTowards(energyBar.rectTransform.anchorMax.x, Mathf.Clamp01(energyFraction), Time.unscaledDeltaTime * 4);
+        energyBar.rectTransform.anchorMax = new Vector2(amount, 1);
+        bool alive = inspectedBacterium.animState == Bacterium.AnimState.None;
+        divideButton.interactable = alive && inspectedBacterium.energy > BacteriaEnergySystem.DivisionCost(inspectedBacterium.divisionChanceMax);
+        killButton.interactable = alive;
         body.text =
             $"Статус: {BacteriumStatusLabels.Get(inspectedBacterium.status)}\n" +
             $"Скорость: {inspectedBacterium.speed:F1}\n" +
@@ -151,7 +174,7 @@ public sealed class BacteriaInspectionSystem
             eventSystem.SetSelectedGameObject(fallbackButton.gameObject);
         }
 
-        if (show && !panelWasVisible && divideButton != null && divideButton.gameObject.activeInHierarchy)
+        if (show && !panelWasVisible && divideButton != null && divideButton.isActiveAndEnabled && divideButton.interactable)
             eventSystem.SetSelectedGameObject(divideButton.gameObject);
 
         panelWasVisible = show;
@@ -166,6 +189,8 @@ public sealed class BacteriaInspectionSystem
 
     private void SelectBacterium(Bacterium cell)
     {
+        float fraction = cell.energyCapacity > 0f ? Mathf.Clamp01(cell.energy / cell.energyCapacity) : 0f;
+        energyBar.rectTransform.anchorMax = new Vector2(fraction, 1);
         inspectedBacterium = cell;
         inspectedFood = null;
         target = Target.Bacterium;

@@ -3,6 +3,11 @@ using UnityEngine;
 /// <summary>Shared visual tokens for the microscope-lab look.</summary>
 public static class VisualTokens
 {
+    public static readonly Color Panel = new Color(0.035f, 0.095f, 0.145f, 0.93f);
+    public static readonly Color Surface = new Color(0.085f, 0.175f, 0.235f, 0.88f);
+    public static readonly Color Ally = new Color(0.38f, 0.81f, 1f);
+    public static readonly Color Rival = new Color(1f, 0.56f, 0.48f);
+    public static readonly Color Mint = new Color(0.38f, 0.95f, 0.78f);
     public static readonly Color FieldDeep = new Color(0.035f, 0.090f, 0.120f, 1f);
     public static readonly Color FieldLit = new Color(0.090f, 0.210f, 0.240f, 1f);
     public static readonly Color FieldGrid = new Color(0.35f, 0.62f, 0.66f, 1f);

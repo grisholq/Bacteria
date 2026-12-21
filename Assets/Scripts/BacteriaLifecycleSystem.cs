@@ -3,6 +3,7 @@ using UnityEngine;
 /// <summary>Death animation and post-division timers for bacteria.</summary>
 public sealed class BacteriaLifecycleSystem
 {
+    public event System.Action<Bacterium> DeathStarted;
     public const float DeathAnimDuration = 0.5f;
 
     private readonly IBacteriaPhysics physics;
@@ -22,6 +23,7 @@ public sealed class BacteriaLifecycleSystem
 
         feedingSystem.ReleaseClaim(cell);
         cell.animState = Bacterium.AnimState.Dying;
+        DeathStarted?.Invoke(cell);
         cell.animTimer = 0f;
         cell.animScale = 1f;
         if (cell.rb != null) cell.rb.linearVelocity = Vector2.zero;

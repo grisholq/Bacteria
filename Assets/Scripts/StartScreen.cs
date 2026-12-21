@@ -7,6 +7,10 @@ public sealed class StartScreen : MonoBehaviour
     // UI elements (created at runtime)
     private GameObject canvasGo;
     private GameObject startPanel;
+    private CulturePreview preview;
+    private event System.Action SettingsApplied;
+    public GameObject MenuCanvas => canvasGo;
+    public void BindPreview(SimulationWorldFactory world) => preview.Bind(world);
     
     // Food spawn rate
     private Slider foodSpawnRateSlider;
@@ -104,7 +108,9 @@ public sealed class StartScreen : MonoBehaviour
 
     private void Update()
     {
-        if (IsVisible) UIKeyboardNavigation.Cycle(canvasGo.transform);
+        if (!IsVisible) return;
+        UIKeyboardNavigation.Cycle(canvasGo.transform);
+        preview.Tick(Time.unscaledDeltaTime);
     }
 
     private SimulationSettings CreateDefaultSettings()
@@ -122,6 +128,8 @@ public sealed class StartScreen : MonoBehaviour
         Time.timeScale = 0f;
         if (canvasGo != null)
             canvasGo.SetActive(true);
+        if (Application.isPlaying && UnityEngine.EventSystems.EventSystem.current != null)
+            UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(foodSpawnRateSlider.gameObject);
     }
 
     public void Hide()
@@ -141,13 +149,14 @@ public sealed class StartScreen : MonoBehaviour
 
         CanvasScaler scaler = canvasGo.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920f, 1080f);
-        scaler.matchWidthOrHeight = 1f;
+        scaler.referenceResolution = new Vector2(1440f, 1080f);
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         canvasGo.AddComponent<GraphicRaycaster>();
-        DontDestroyOnLoad(canvasGo);
+        if (Application.isPlaying) DontDestroyOnLoad(canvasGo);
 
         // Full-screen dim + vignette layers
         CreateBackdrop(canvasGo.transform);
+        preview = new CulturePreview(canvasGo.transform, this);
 
         // Main panel
         startPanel = new GameObject("StartPanel");
@@ -156,10 +165,11 @@ public sealed class StartScreen : MonoBehaviour
         panelRect.anchorMin = new Vector2(0.5f, 0.5f);
         panelRect.anchorMax = new Vector2(0.5f, 0.5f);
         panelRect.pivot = new Vector2(0.5f, 0.5f);
-        panelRect.sizeDelta = new Vector2(920, 820);
+        panelRect.sizeDelta = new Vector2(856, 840);
+        panelRect.anchoredPosition = new Vector2(262, 0);
 
         Image panelImage = startPanel.AddComponent<Image>();
-        panelImage.color = new Color(0.12f, 0.18f, 0.25f, 0.99f);
+        panelImage.color = VisualTokens.Panel;
         panelImage.sprite = UISprites.Rounded(18f);
         panelImage.type = Image.Type.Sliced;
         panelImage.raycastTarget = false;
@@ -173,7 +183,7 @@ public sealed class StartScreen : MonoBehaviour
         borderRect.offsetMin = new Vector2(-1, -1);
         borderRect.offsetMax = new Vector2(1, 1);
         Image borderImage = borderGo.AddComponent<Image>();
-        borderImage.color = new Color(0.55f, 0.78f, 0.95f, 0.85f);
+        borderImage.color = new Color(0.36f, 0.82f, 0.86f, 0.38f);
         borderImage.sprite = UISprites.RoundedBorder(20f, 2f);
         borderImage.type = Image.Type.Sliced;
         borderImage.raycastTarget = false;
@@ -182,8 +192,8 @@ public sealed class StartScreen : MonoBehaviour
         borderGo.transform.SetAsFirstSibling();
 
         VerticalLayoutGroup layout = startPanel.AddComponent<VerticalLayoutGroup>();
-        layout.padding = new RectOffset(44, 44, 36, 32);
-        layout.spacing = 14;
+        layout.padding = new RectOffset(36, 36, 30, 30);
+        layout.spacing = 12;
         layout.childAlignment = TextAnchor.UpperCenter;
         layout.childControlWidth = true;
         layout.childControlHeight = true;
@@ -210,12 +220,18 @@ public sealed class StartScreen : MonoBehaviour
             out foodEnergySlider, out foodEnergyInput,
             onValueChanged: v => { FoodEnergy = v; SyncSliderInput(foodEnergySlider, foodEnergyInput, v, "F1"); });
 
-        CreateSectionLabel(playerPanel.transform, "БАКТЕРИЯ ИГРОКА");
-        CreateSliderInputRow(playerPanel.transform, "Стартовые клетки", "Сколько ваших бактерий будет в начале",
+        CreateSectionLabel(worldPanel.transform, "СТАРТОВАЯ ПОПУЛЯЦИЯ");
+        CreateSliderInputRow(worldPanel.transform, "Клетки игрока", "Сколько ваших бактерий будет в начале",
             PlayerStartCount, SettingsStore.MinPlayerStart, SettingsStore.MaxPlayerStart, "0",
             out playerStartCountSlider, out playerStartCountInput,
             onValueChanged: v => { PlayerStartCount = Mathf.RoundToInt(v); SyncSliderInput(playerStartCountSlider, playerStartCountInput, v, "0"); },
             wholeNumbers: true);
+        CreateSliderInputRow(worldPanel.transform, "Клетки врага", "Сколько вражеских бактерий будет в начале",
+            EnemyStartCount, SettingsStore.MinEnemyStart, SettingsStore.MaxEnemyStart, "0",
+            out enemyStartCountSlider, out enemyStartCountInput,
+            onValueChanged: v => { EnemyStartCount = Mathf.RoundToInt(v); SyncSliderInput(enemyStartCountSlider, enemyStartCountInput, v, "0"); },
+            wholeNumbers: true);
+        CreateSectionLabel(playerPanel.transform, "ХАРАКТЕРИСТИКИ ИГРОКА");
         CreateSliderInputRow(playerPanel.transform, "Скорость", "Скорость передвижения бактерий игрока",
             PlayerSpeed, SettingsStore.MinBacteriaSpeed, SettingsStore.MaxBacteriaSpeed, "F1",
             out playerSpeedSlider, out playerSpeedInput,
@@ -234,12 +250,7 @@ public sealed class StartScreen : MonoBehaviour
             onValueChanged: v => { PlayerDivisionChance = v; SyncSliderInput(playerDivisionSlider, playerDivisionInput, v, "F1"); RefreshCostTexts(); });
         CreateInfoRow(playerPanel.transform, "Расход энергии", "Сколько энергии тратит одна бактерия", out playerCostText);
 
-        CreateSectionLabel(enemyPanel.transform, "БАКТЕРИЯ ВРАГА");
-        CreateSliderInputRow(enemyPanel.transform, "Стартовые клетки", "Сколько вражеских бактерий будет в начале",
-            EnemyStartCount, SettingsStore.MinEnemyStart, SettingsStore.MaxEnemyStart, "0",
-            out enemyStartCountSlider, out enemyStartCountInput,
-            onValueChanged: v => { EnemyStartCount = Mathf.RoundToInt(v); SyncSliderInput(enemyStartCountSlider, enemyStartCountInput, v, "0"); },
-            wholeNumbers: true);
+        CreateSectionLabel(enemyPanel.transform, "ХАРАКТЕРИСТИКИ ВРАГА");
         CreateSliderInputRow(enemyPanel.transform, "Скорость", "Скорость передвижения бактерий врага",
             EnemySpeed, SettingsStore.MinBacteriaSpeed, SettingsStore.MaxBacteriaSpeed, "F1",
             out enemySpeedSlider, out enemySpeedInput,
@@ -280,7 +291,7 @@ public sealed class StartScreen : MonoBehaviour
 
         CreateStartButton(startPanel.transform);
 
-        UIKeyboardNavigation.Prepare(canvasGo.transform, foodSpawnRateSlider);
+        if (Application.isPlaying) UIKeyboardNavigation.Prepare(canvasGo.transform, foodSpawnRateSlider);
     }
 
     private void CreateBackdrop(Transform parent)
@@ -293,58 +304,16 @@ public sealed class StartScreen : MonoBehaviour
         overlayRect.offsetMin = Vector2.zero;
         overlayRect.offsetMax = Vector2.zero;
         Image overlayImage = overlay.AddComponent<Image>();
-        overlayImage.sprite = UISprites.Backdrop();
-        overlayImage.type = Image.Type.Simple;
-        overlayImage.color = new Color(1f, 1f, 1f, 0.82f);
-        overlayImage.raycastTarget = true;
-
-        // Soft top highlight
-        GameObject topGlow = new GameObject("TopGlow");
-        topGlow.transform.SetParent(parent, false);
-        RectTransform topRect = topGlow.AddComponent<RectTransform>();
-        topRect.anchorMin = new Vector2(0f, 0.55f);
-        topRect.anchorMax = new Vector2(1f, 1f);
-        topRect.offsetMin = Vector2.zero;
-        topRect.offsetMax = Vector2.zero;
-        Image topImg = topGlow.AddComponent<Image>();
-        topImg.color = new Color(VisualTokens.Accent.r, VisualTokens.Accent.g, VisualTokens.Accent.b, 0.08f);
-        topImg.raycastTarget = false;
-
-        // Bottom vignette
-        GameObject bottom = new GameObject("BottomShade");
-        bottom.transform.SetParent(parent, false);
-        RectTransform bottomRect = bottom.AddComponent<RectTransform>();
-        bottomRect.anchorMin = new Vector2(0f, 0f);
-        bottomRect.anchorMax = new Vector2(1f, 0.45f);
-        bottomRect.offsetMin = Vector2.zero;
-        bottomRect.offsetMax = Vector2.zero;
-        Image bottomImg = bottom.AddComponent<Image>();
-        bottomImg.color = new Color(VisualTokens.UiInkSoft.r, VisualTokens.UiInkSoft.g, VisualTokens.UiInkSoft.b, 0.14f);
-        bottomImg.raycastTarget = false;
+        overlayImage.color = new Color(0.015f, 0.04f, 0.085f, 0.42f);
     }
 
     private void CreateTitleSection(Transform parent)
     {
-        GameObject titleContainer = new GameObject("TitleContainer");
-        titleContainer.transform.SetParent(parent, false);
-        VerticalLayoutGroup vLayout = titleContainer.AddComponent<VerticalLayoutGroup>();
-        vLayout.spacing = 6;
-        vLayout.childAlignment = TextAnchor.MiddleCenter;
-        vLayout.childControlWidth = true;
-        vLayout.childControlHeight = true;
-        vLayout.childForceExpandHeight = false;
-
-        CreateLabel(titleContainer.transform, "BACTERIA EVOLUTION", 18, FontStyle.Bold, new Color(0.72f, 0.92f, 0.82f, 1f), TextAnchor.MiddleCenter);
-        CreateLabel(titleContainer.transform, "Настройка симуляции", 38, FontStyle.Bold, new Color(0.98f, 0.99f, 1f, 1f), TextAnchor.MiddleCenter);
-        CreateLabel(titleContainer.transform, "Задайте стартовые условия и запустите мир", 18, FontStyle.Normal, new Color(0.80f, 0.87f, 0.93f, 1f), TextAnchor.MiddleCenter);
-
-        LayoutElement layout = titleContainer.AddComponent<LayoutElement>();
-        layout.minHeight = 96;
+        CreateLabel(parent, "Настройка симуляции", 34, FontStyle.Bold, Color.white, TextAnchor.MiddleLeft);
     }
-
     private void CreateSectionLabel(Transform parent, string text)
     {
-        CreateLabel(parent, text, 18, FontStyle.Bold, new Color(0.74f, 0.87f, 0.98f, 1f), TextAnchor.MiddleLeft);
+        CreateLabel(parent, text, 18, FontStyle.Bold, VisualTokens.Mint, TextAnchor.MiddleLeft);
     }
 
     private void CreateDivider(Transform parent, float alpha)
@@ -422,9 +391,13 @@ public sealed class StartScreen : MonoBehaviour
     {
         if (button == null) return;
         Image bg = button.GetComponent<Image>();
-        if (bg != null) bg.color = active ? new Color(0.20f, 0.52f, 0.72f, 1f) : new Color(0.18f, 0.26f, 0.35f, 1f);
+        bg.color = Color.white;
+        Color accent = button == enemyTabButton ? VisualTokens.Rival : button == playerTabButton ? VisualTokens.Ally : VisualTokens.Mint;
+        Color normal = active ? accent : VisualTokens.Surface;
+        Color focus = active ? Color.Lerp(accent, Color.white, 0.35f) : new Color(0.16f, 0.32f, 0.41f);
+        UiFactory.SetColors(button, normal, focus, focus, focus);
         Text t = button.GetComponentInChildren<Text>();
-        if (t != null) t.color = active ? new Color(1f, 1f, 1f, 1f) : new Color(0.86f, 0.92f, 0.96f, 1f);
+        if (t != null) t.color = active ? VisualTokens.Panel : new Color(0.86f, 0.92f, 0.96f, 1f);
     }
 
     private void CreateSliderInputRow(Transform parent, string label, string tooltip, float defaultValue,
@@ -435,7 +408,7 @@ public sealed class StartScreen : MonoBehaviour
         GameObject row = new GameObject("Row_" + label);
         row.transform.SetParent(parent, false);
         Image rowBg = row.AddComponent<Image>();
-        rowBg.color = new Color(0.16f, 0.23f, 0.31f, 0.95f);
+        rowBg.color = VisualTokens.Surface;
         rowBg.sprite = UISprites.Rounded(10f);
         rowBg.type = Image.Type.Sliced;
         rowBg.raycastTarget = false;
@@ -450,11 +423,13 @@ public sealed class StartScreen : MonoBehaviour
         hLayout.childForceExpandHeight = false;
 
         LayoutElement rowLayout = row.AddComponent<LayoutElement>();
-        rowLayout.minHeight = 54;
-        rowLayout.preferredHeight = 54;
+        rowLayout.minHeight = 76;
+        rowLayout.preferredHeight = 76;
         rowLayout.flexibleWidth = 1;
         rowLayout.flexibleHeight = 0;
 
+        UiFactory.StatIcon(row.transform, label, parent == enemyPanel.transform || label == "Клетки врага"
+            ? VisualTokens.Rival : parent == playerPanel.transform || label == "Клетки игрока" ? VisualTokens.Ally : VisualTokens.Mint);
         GameObject labelContainer = new GameObject("LabelContainer");
         labelContainer.transform.SetParent(row.transform, false);
         VerticalLayoutGroup labelVLayout = labelContainer.AddComponent<VerticalLayoutGroup>();
@@ -465,11 +440,11 @@ public sealed class StartScreen : MonoBehaviour
         labelVLayout.childForceExpandHeight = false;
 
         CreateLabel(labelContainer.transform, label, 18, FontStyle.Bold, new Color(0.96f, 0.98f, 1f, 1f), TextAnchor.MiddleLeft);
-        CreateLabel(labelContainer.transform, tooltip, 18, FontStyle.Normal, new Color(0.78f, 0.85f, 0.91f, 1f), TextAnchor.MiddleLeft);
+        CreateLabel(labelContainer.transform, tooltip, 15, FontStyle.Normal, new Color(0.78f, 0.85f, 0.91f, 1f), TextAnchor.MiddleLeft);
 
         LayoutElement labelLayout = labelContainer.AddComponent<LayoutElement>();
         labelLayout.minWidth = 280;
-        labelLayout.preferredWidth = 320;
+        labelLayout.preferredWidth = 334;
         labelLayout.flexibleWidth = 0;
 
         GameObject sliderInputContainer = new GameObject("SliderInputContainer");
@@ -480,6 +455,7 @@ public sealed class StartScreen : MonoBehaviour
         siLayout.childControlWidth = true;
         siLayout.childControlHeight = true;
         siLayout.childForceExpandWidth = false;
+        siLayout.childForceExpandHeight = false;
 
         LayoutElement siLayoutEl = sliderInputContainer.AddComponent<LayoutElement>();
         siLayoutEl.flexibleWidth = 1;
@@ -498,17 +474,17 @@ public sealed class StartScreen : MonoBehaviour
         sliderBg.color = new Color(0.22f, 0.29f, 0.37f, 1f);
         sliderBg.sprite = UISprites.Rounded(6f);
         sliderBg.type = Image.Type.Sliced;
-        slider.targetGraphic = sliderBg;
 
         GameObject fillArea = new GameObject("FillArea");
         fillArea.transform.SetParent(sliderGo.transform, false);
         RectTransform fillAreaRect = fillArea.AddComponent<RectTransform>();
         fillAreaRect.anchorMin = new Vector2(0, 0.25f);
         fillAreaRect.anchorMax = new Vector2(1, 0.75f);
-        fillAreaRect.offsetMin = new Vector2(6, 0);
-        fillAreaRect.offsetMax = new Vector2(-6, 0);
+        fillAreaRect.offsetMin = Vector2.zero;
+        fillAreaRect.offsetMax = Vector2.zero;
         Image fillImg = fillArea.AddComponent<Image>();
-        fillImg.color = new Color(0.30f, 0.72f, 0.55f, 1f);
+        fillImg.color = parent == enemyPanel.transform || label == "Клетки врага" ? VisualTokens.Rival
+            : parent == playerPanel.transform || label == "Клетки игрока" ? VisualTokens.Ally : VisualTokens.Mint;
         fillImg.sprite = UISprites.Rounded(5f);
         fillImg.type = Image.Type.Sliced;
         fillImg.raycastTarget = false;
@@ -525,38 +501,39 @@ public sealed class StartScreen : MonoBehaviour
         GameObject handle = new GameObject("Handle");
         handle.transform.SetParent(handleArea.transform, false);
         RectTransform handleRect = handle.AddComponent<RectTransform>();
-        handleRect.sizeDelta = new Vector2(18, 18);
+        handleRect.sizeDelta = new Vector2(20, 6);
         Image handleImg = handle.AddComponent<Image>();
         handleImg.color = new Color(0.95f, 0.98f, 0.96f, 1f);
         handleImg.sprite = UISprites.Rounded(9f);
         handleImg.type = Image.Type.Sliced;
         handleImg.raycastTarget = false;
         slider.handleRect = handleRect;
+        slider.targetGraphic = handleImg;
 
         ColorBlock sliderColors = slider.colors;
         sliderColors.normalColor = Color.white;
         sliderColors.highlightedColor = new Color(0.88f, 0.96f, 0.92f, 1f);
         sliderColors.pressedColor = new Color(0.80f, 0.90f, 0.86f, 1f);
-        sliderColors.selectedColor = new Color(0.92f, 0.98f, 0.95f, 1f);
+        sliderColors.selectedColor = new Color(1f, 0.83f, 0.34f);
         sliderColors.disabledColor = new Color(0.5f, 0.5f, 0.5f, 1f);
         sliderColors.colorMultiplier = 1f;
         sliderColors.fadeDuration = 0.08f;
         slider.colors = sliderColors;
 
-        slider.onValueChanged.AddListener(new UnityEngine.Events.UnityAction<float>(onValueChanged));
+
 
         LayoutElement sliderLayout = sliderGo.AddComponent<LayoutElement>();
         sliderLayout.flexibleWidth = 1;
         sliderLayout.minWidth = 180;
-        sliderLayout.minHeight = 18;
-        sliderLayout.preferredHeight = 18;
+        sliderLayout.minHeight = 14;
+        sliderLayout.preferredHeight = 14;
         sliderLayout.flexibleHeight = 0;
 
         // Input field
         GameObject inputGo = new GameObject("InputField");
         inputGo.transform.SetParent(sliderInputContainer.transform, false);
         Image inputBg = inputGo.AddComponent<Image>();
-        inputBg.color = new Color(0.10f, 0.16f, 0.23f, 1f);
+        inputBg.color = Color.white;
         inputBg.sprite = UISprites.Rounded(8f);
         inputBg.type = Image.Type.Sliced;
 
@@ -584,6 +561,23 @@ public sealed class StartScreen : MonoBehaviour
         var capturedMin = min;
         var capturedMax = max;
 
+        Color original = rowBg.color;
+        SettingsApplied += () =>
+        {
+            defaultValue = capturedSlider.value;
+            rowBg.color = original;
+            capturedInput.textComponent.color = Color.white;
+        };
+        void Change(float value)
+        {
+            onValueChanged(value);
+            bool changed = !Mathf.Approximately(defaultValue, value);
+            rowBg.color = changed ? Color.Lerp(original, fillImg.color, 0.16f) : original;
+            capturedInput.textComponent.color = changed ? fillImg.color : Color.white;
+            preview.Invalidate();
+            errorText.text = "";
+        }
+        slider.onValueChanged.AddListener(Change);
         input.onEndEdit.AddListener(s => {
             if (float.TryParse(s, out float val))
             {
@@ -591,7 +585,7 @@ public sealed class StartScreen : MonoBehaviour
                 if (capturedWholeNumbers) val = Mathf.Round(val);
                 capturedSlider.SetValueWithoutNotify(val);
                 capturedInput.SetTextWithoutNotify(val.ToString(capturedFormat));
-                onValueChanged(val);
+                Change(val);
             }
             else
             {
@@ -602,7 +596,7 @@ public sealed class StartScreen : MonoBehaviour
         LayoutElement inputLayout = inputGo.AddComponent<LayoutElement>();
         inputLayout.minWidth = 84;
         inputLayout.preferredWidth = 92;
-        inputLayout.preferredHeight = 30;
+        inputLayout.preferredHeight = 40;
         inputLayout.flexibleWidth = 0;
     }
 
@@ -617,7 +611,7 @@ public sealed class StartScreen : MonoBehaviour
         GameObject row = new GameObject("Info_" + label);
         row.transform.SetParent(parent, false);
         Image rowBg = row.AddComponent<Image>();
-        rowBg.color = new Color(0.16f, 0.23f, 0.31f, 0.95f);
+        rowBg.color = VisualTokens.Surface;
         rowBg.sprite = UISprites.Rounded(10f);
         rowBg.type = Image.Type.Sliced;
         rowBg.raycastTarget = false;
@@ -632,11 +626,13 @@ public sealed class StartScreen : MonoBehaviour
         hLayout.childForceExpandHeight = false;
 
         LayoutElement rowLayout = row.AddComponent<LayoutElement>();
-        rowLayout.minHeight = 54;
-        rowLayout.preferredHeight = 54;
+        rowLayout.minHeight = 76;
+        rowLayout.preferredHeight = 76;
         rowLayout.flexibleWidth = 1;
         rowLayout.flexibleHeight = 0;
 
+        UiFactory.StatIcon(row.transform, label, parent == enemyPanel.transform || label == "Клетки врага"
+            ? VisualTokens.Rival : parent == playerPanel.transform || label == "Клетки игрока" ? VisualTokens.Ally : VisualTokens.Mint);
         GameObject labelContainer = new GameObject("LabelContainer");
         labelContainer.transform.SetParent(row.transform, false);
         VerticalLayoutGroup labelVLayout = labelContainer.AddComponent<VerticalLayoutGroup>();
@@ -646,10 +642,10 @@ public sealed class StartScreen : MonoBehaviour
         labelVLayout.childControlHeight = true;
         labelVLayout.childForceExpandHeight = false;
         CreateLabel(labelContainer.transform, label, 18, FontStyle.Bold, new Color(0.96f, 0.98f, 1f, 1f), TextAnchor.MiddleLeft);
-        CreateLabel(labelContainer.transform, tooltip, 18, FontStyle.Normal, new Color(0.78f, 0.85f, 0.91f, 1f), TextAnchor.MiddleLeft);
+        CreateLabel(labelContainer.transform, tooltip, 15, FontStyle.Normal, new Color(0.78f, 0.85f, 0.91f, 1f), TextAnchor.MiddleLeft);
         LayoutElement labelLayout = labelContainer.AddComponent<LayoutElement>();
         labelLayout.minWidth = 280;
-        labelLayout.preferredWidth = 320;
+        labelLayout.preferredWidth = 334;
         labelLayout.flexibleWidth = 0;
 
         valueText = CreateLabel(row.transform, "", 18, FontStyle.Bold, new Color(0.55f, 0.92f, 0.72f, 1f), TextAnchor.MiddleRight);
@@ -700,7 +696,7 @@ public sealed class StartScreen : MonoBehaviour
         buttonRow.transform.SetParent(parent, false);
         HorizontalLayoutGroup rowLayout = buttonRow.AddComponent<HorizontalLayoutGroup>();
         rowLayout.childAlignment = TextAnchor.MiddleCenter;
-        rowLayout.childControlWidth = false;
+        rowLayout.childControlWidth = true;
         rowLayout.childControlHeight = true;
         rowLayout.childForceExpandWidth = true;
         rowLayout.childForceExpandHeight = false;
@@ -710,18 +706,15 @@ public sealed class StartScreen : MonoBehaviour
         startButton = buttonGo.AddComponent<Button>();
 
         Image buttonBg = buttonGo.AddComponent<Image>();
-        buttonBg.color = new Color(0.17f, 0.60f, 0.44f, 1f);
+        buttonBg.color = Color.white;
         buttonBg.sprite = UISprites.Rounded(10f);
         buttonBg.type = Image.Type.Sliced;
         startButton.targetGraphic = buttonBg;
 
-        UiFactory.SetColors(startButton, new Color(0.17f, 0.60f, 0.44f, 1f), new Color(0.23f, 0.72f, 0.52f, 1f),
-            new Color(0.13f, 0.48f, 0.35f, 1f), new Color(0.23f, 0.72f, 0.52f, 1f),
-            new Color(0.30f, 0.36f, 0.33f, 1f));
-
+        Color focus = Color.Lerp(VisualTokens.Mint, Color.white, 0.35f);
+        UiFactory.SetColors(startButton, VisualTokens.Mint, focus, VisualTokens.Accent, focus);
         UiFactory.StretchFull(UiFactory.CreateLabel(buttonGo.transform, "Начать симуляцию", 22, FontStyle.Bold,
-            new Color(0.99f, 1f, 0.99f, 1f), TextAnchor.MiddleCenter, "Text", false).rectTransform);
-
+            VisualTokens.Panel, TextAnchor.MiddleCenter, "Text", false).rectTransform);
         LayoutElement buttonLayout = buttonGo.AddComponent<LayoutElement>();
         buttonLayout.minHeight = 62;
         buttonLayout.preferredHeight = 62;
@@ -790,6 +783,9 @@ public sealed class StartScreen : MonoBehaviour
         SyncSliderInput(enemyEnergySlider, enemyEnergyInput, EnemyEnergyCapacity, "F0");
         SyncSliderInput(enemySearchSlider, enemySearchInput, EnemySearchRadius, "F1");
         SyncSliderInput(enemyDivisionSlider, enemyDivisionInput, EnemyDivisionChance, "F1");
+        SettingsApplied?.Invoke();
+        preview.Invalidate();
+        errorText.text = "";
         RefreshCostTexts();
     }
 
@@ -839,6 +835,7 @@ public sealed class StartScreen : MonoBehaviour
         IsDone = false;
         settings = SettingsStore.Load(CreateDefaultSettings()); // Reload in case they were changed externally
         ApplySettingsToUI();
+        ShowTab(worldPanel);
         Show();
     }
 }

@@ -6,7 +6,8 @@ public class BacteriaSim : MonoBehaviour
 {
     private readonly List<Bacterium> bacteria = new List<Bacterium>();
     private readonly List<Food> foods = new List<Food>();
-    private readonly Rect worldRect = new Rect(-25f, -25f, 50f, 50f);
+    private readonly Rect worldRect = new Rect(-62.5f, -62.5f, 125f, 125f);
+    private readonly Rect spawnArea = new Rect(-25f, -25f, 50f, 50f);
 
     private BalanceConfig balanceConfig;
     private SimulationRandom simulationRandom;
@@ -16,11 +17,13 @@ public class BacteriaSim : MonoBehaviour
     private IBacteriaCombat combat;
     private IBacteriaDivision division;
 
+    private LivingBackground backdrop;
     private SimulationWorldFactory worldFactory;
     private BacteriaFoodSystem foodSystem;
     private BacteriaFeedingSystem feedingSystem;
     private BacteriaLifecycleSystem lifecycleSystem;
     private BacteriaRenderSystem renderSystem;
+    private CellEffects effects;
     private Camera cam;
     private BacteriaCameraController cameraController;
     private StartScreen startScreen;
@@ -57,6 +60,9 @@ public class BacteriaSim : MonoBehaviour
     // HUD (Unity UI)
     private GameObject hudCanvasGo;
     private GameObject inspectPanelGo;
+    private Text population;
+    private int lastAllies = -1;
+    private int lastEnemies = -1;
     private Text inspectTitleText;
     private Text inspectBodyText;
     private Button inspectDivideButton;
@@ -69,7 +75,6 @@ public class BacteriaSim : MonoBehaviour
     private Text fpsText;
     private float fpsAccumulator;
     private int fpsFrameCount;
-    private float fpsLastTime;
 
     // Restart
     private bool restartRequested = false;
@@ -95,10 +100,8 @@ public class BacteriaSim : MonoBehaviour
         // Initialize FPS tracking
         fpsAccumulator = 0f;
         fpsFrameCount = 0;
-        fpsLastTime = Time.time;
         physics = new BacteriaPhysics(simulationRandom);
         movement = new BacteriaMovement();
-        combat = new BacteriaCombat();
         division = new BacteriaDivision(physics, foodSystem, simulationRandom);
 
         // Apply balance config to local vars
@@ -127,6 +130,7 @@ public class BacteriaSim : MonoBehaviour
         cam.backgroundColor = VisualTokens.FieldDeep;
 
         worldFactory = new SimulationWorldFactory(transform, worldRect);
+        backdrop = new LivingBackground(transform);
 
         // Find start screen
         startScreen = FindObjectOfType<StartScreen>();
@@ -139,8 +143,14 @@ public class BacteriaSim : MonoBehaviour
         }
         feedingSystem = new BacteriaFeedingSystem(bacteria, foods, physics, foodSystem, balanceConfig);
         lifecycleSystem = new BacteriaLifecycleSystem(physics, foodSystem, feedingSystem);
+        effects = new CellEffects(transform, worldFactory.DotSprite, worldFactory.FoodSprites);
+        var battle = new BacteriaCombat();
+        battle.Impact += effects.Hit;
+        combat = battle;
+        feedingSystem.Eaten += effects.Eat;
+        lifecycleSystem.DeathStarted += effects.Burst;
         renderSystem = new BacteriaRenderSystem(worldFactory.DotSprite, worldFactory.FoodSprites,
-            worldFactory.FoodColors, worldFactory.CellSprites, balanceConfig,
+            worldFactory.FoodColors, worldFactory.CellSprites, worldFactory.CoreSprite, balanceConfig,
             worldFactory.CellsRoot, worldFactory.FoodsRoot);
 
         UIKeyboardNavigation.EnsureEventSystem();
@@ -148,7 +158,7 @@ public class BacteriaSim : MonoBehaviour
         speedSystem = new BacteriaSimulationSpeedSystem(hudCanvasGo.transform);
         inspectionSystem = new BacteriaInspectionSystem(inspectPanelGo, inspectTitleText, inspectBodyText,
             inspectActionsRow, inspectDivideButton, inspectKillButton, cam, bacteria, foods, balanceConfig,
-            cell => division.StartDivisionAnimation(cell, bacteria, worldFactory.CellsRoot), lifecycleSystem.StartDeath);
+            Divide, lifecycleSystem.StartDeath);
         UpdateHUDVisibility();
 
         // Hide any leftover UI panels from scene
@@ -162,6 +172,11 @@ public class BacteriaSim : MonoBehaviour
         }
     }
 
+    private void Start()
+    {
+        if (startScreen != null) startScreen.BindPreview(worldFactory);
+    }
+
     private void HideLegacyUIPanels()
     {
         // Hide leftover scene canvases only; runtime HUD/start canvases stay visible.
@@ -169,7 +184,7 @@ public class BacteriaSim : MonoBehaviour
         foreach (var canvas in canvases)
         {
             if (canvas.gameObject == hudCanvasGo ||
-                (startScreen != null && canvas.transform.IsChildOf(startScreen.transform)))
+                (startScreen != null && (canvas.gameObject == startScreen.MenuCanvas || canvas.transform.IsChildOf(startScreen.transform))))
                 continue;
 
             canvas.gameObject.SetActive(false);
@@ -219,8 +234,8 @@ public class BacteriaSim : MonoBehaviour
         for (int i = 0; i < playerStartCount; i++)
         {
             Vector2 spawnPos = new Vector2(
-                worldRect.xMin + 5f + simulationRandom.Range(-2f, 2f),
-                worldRect.center.y + simulationRandom.Range(-5f, 5f)
+                spawnArea.xMin + 5f + simulationRandom.Range(-2f, 2f),
+                spawnArea.center.y + simulationRandom.Range(-5f, 5f)
             );
             Bacterium playerCell = CreateBacterium(spawnPos, 0, false); // teamId 0 = player (blue)
             playerCell.energy = playerEnergyCapacity * balanceConfig.initialPlayerEnergyFraction;
@@ -231,8 +246,8 @@ public class BacteriaSim : MonoBehaviour
         for (int i = 0; i < enemyStartCount; i++)
         {
             Vector2 enemyPos = new Vector2(
-                worldRect.xMax - 5f + simulationRandom.Range(-3f, 3f),
-                worldRect.center.y + simulationRandom.Range(-8f, 8f)
+                spawnArea.xMax - 5f + simulationRandom.Range(-3f, 3f),
+                spawnArea.center.y + simulationRandom.Range(-8f, 8f)
             );
             Bacterium enemy = CreateBacterium(enemyPos, 1, true); // teamId 1 = enemy (red)
             enemy.energy = enemyEnergyCapacity * balanceConfig.initialEnemyEnergyFraction;
@@ -244,12 +259,17 @@ public class BacteriaSim : MonoBehaviour
         for (int i = 0; i < initialFoodPieces; i++)
         {
             Vector2 pos = new Vector2(
-                simulationRandom.Range(worldRect.xMin + 1f, worldRect.xMax - 1f),
-                simulationRandom.Range(worldRect.yMin + 1f, worldRect.yMax - 1f)
+                simulationRandom.Range(spawnArea.xMin + 1f, spawnArea.xMax - 1f),
+                simulationRandom.Range(spawnArea.yMin + 1f, spawnArea.yMax - 1f)
             );
             foodSystem.AddFood(pos, foodEnergy);
         }
         GameLogger.Log("SIM INIT COMPLETE");
+    }
+
+    private void LateUpdate()
+    {
+        backdrop?.Tick(Time.time, cam.transform.position, foods);
     }
 
     private void Update()
@@ -298,16 +318,26 @@ public class BacteriaSim : MonoBehaviour
 
         renderSystem.Sync(bacteria, foods, totalTime);
         inspectionSystem.Refresh();
+        int enemies = 0;
+        foreach (var cell in bacteria)
+            if (cell.isEnemy) enemies++;
+        int allies = bacteria.Count - enemies;
+        if (allies != lastAllies || enemies != lastEnemies)
+        {
+            population.text = $"<color=#62D0FF>Игрок   {allies}</color>       <color=#FF9180>Враг   {enemies}</color>";
+            lastAllies = allies;
+            lastEnemies = enemies;
+        }
         UpdateHUDVisibility();
 
         // FPS counter update
-        fpsAccumulator += Time.deltaTime;
+        fpsAccumulator += Time.unscaledDeltaTime;
         fpsFrameCount++;
-        if (Time.time >= fpsLastTime + 1f)
+        if (fpsAccumulator >= 1f)
         {
-            int fps = fpsFrameCount;
+            int fps = Mathf.RoundToInt(fpsFrameCount / fpsAccumulator);
+            fpsAccumulator = 0f;
             fpsFrameCount = 0;
-            fpsLastTime = Time.time;
             GameLogger.Log($"FPS: {fps}");
             fpsText.text = $"FPS: {fps}";
         }
@@ -319,6 +349,7 @@ public class BacteriaSim : MonoBehaviour
 
         float dt = Time.fixedDeltaTime * simulationTimeScale;
         totalTime += dt;
+        effects.Tick(dt);
 
         // Log timing
         float fixedStart = Time.time;
@@ -342,6 +373,7 @@ public class BacteriaSim : MonoBehaviour
         // Reset simulation state
         speedSystem.Reset();
         inspectionSystem.Clear();
+        effects.Clear();
         physics.ClearPhysicsBodies(bacteria, foods);
         simulationStarted = false;
         totalTime = 0f;
@@ -378,6 +410,19 @@ public class BacteriaSim : MonoBehaviour
         scaler.matchWidthOrHeight = 1f;
         hudCanvasGo.AddComponent<GraphicRaycaster>();
 
+        var counts = new GameObject("Population", typeof(Image)).GetComponent<Image>();
+        counts.transform.SetParent(hudCanvasGo.transform, false);
+        counts.sprite = UISprites.Rounded(12f);
+        counts.type = Image.Type.Sliced;
+        counts.color = VisualTokens.Panel;
+        counts.raycastTarget = false;
+        counts.rectTransform.anchorMin = counts.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+        counts.rectTransform.anchoredPosition = new Vector2(0f, -46f);
+        counts.rectTransform.sizeDelta = new Vector2(340, 44);
+        population = UiFactory.CreateLabel(counts.transform, "", 20, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter);
+        population.supportRichText = true;
+        UiFactory.StretchFull(population.rectTransform);
+
         // FPS counter (top-right)
         GameObject fpsGo = new GameObject("FPS counter");
         fpsGo.transform.SetParent(hudCanvasGo.transform, false);
@@ -385,11 +430,12 @@ public class BacteriaSim : MonoBehaviour
         fpsRect.anchorMin = new Vector2(1f, 1f);
         fpsRect.anchorMax = new Vector2(1f, 1f);
         fpsRect.pivot = new Vector2(1f, 1f);
-        fpsRect.anchoredPosition = new Vector2(-48f, -24f);
+        fpsRect.anchoredPosition = new Vector2(-194f, -35f);
         fpsRect.sizeDelta = new Vector2(120f, 24f);
         fpsText = fpsGo.AddComponent<Text>();
         fpsText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        fpsText.fontSize = 14;
+        fpsText.fontSize = 17;
+        fpsText.raycastTarget = false;
         fpsText.color = Color.white;
         fpsText.alignment = TextAnchor.UpperRight;
         fpsText.text = "FPS: --";
@@ -412,11 +458,11 @@ public class BacteriaSim : MonoBehaviour
         Image restartBg = restartGo.AddComponent<Image>();
         restartBg.sprite = UISprites.Rounded(8f);
         restartBg.type = Image.Type.Sliced;
-        restartBg.color = new Color(0.70f, 0.26f, 0.26f, 1f);
+        restartBg.color = Color.white;
         restartButton = restartGo.AddComponent<Button>();
         restartButton.targetGraphic = restartBg;
-        UiFactory.SetColors(restartButton, new Color(0.70f, 0.26f, 0.26f, 1f), new Color(0.82f, 0.34f, 0.34f, 1f),
-            new Color(0.56f, 0.18f, 0.18f, 1f), new Color(0.82f, 0.34f, 0.34f, 1f), new Color(0.3f, 0.3f, 0.3f, 0.6f));
+        UiFactory.SetColors(restartButton, VisualTokens.Panel, VisualTokens.Surface,
+            VisualTokens.UiInkSoft, new Color(0.15f, 0.31f, 0.39f), new Color(0.3f, 0.3f, 0.3f, 0.6f));
         restartButton.onClick.AddListener(RequestRestart);
         UiFactory.StretchFull(UiFactory.CreateLabel(restartGo.transform, "Заново", 18, FontStyle.Bold,
             new Color(0.98f, 0.95f, 0.95f, 1f), TextAnchor.MiddleCenter).rectTransform);
@@ -429,13 +475,13 @@ public class BacteriaSim : MonoBehaviour
         panelRect.anchorMax = new Vector2(0f, 0f);
         panelRect.pivot = new Vector2(0f, 0f);
         panelRect.anchoredPosition = new Vector2(24f, 24f);
-        panelRect.sizeDelta = new Vector2(420f, 360f);
+        panelRect.sizeDelta = new Vector2(430f, 380f);
 
         Image panelBg = inspectPanelGo.AddComponent<Image>();
         panelBg.sprite = UISprites.Rounded(12f);
         panelBg.type = Image.Type.Sliced;
-        panelBg.color = new Color(0.11f, 0.17f, 0.24f, 0.99f);
-        panelBg.raycastTarget = false;
+        panelBg.color = VisualTokens.Panel;
+        panelBg.raycastTarget = true;
 
         GameObject borderGo = new GameObject("Border");
         borderGo.transform.SetParent(inspectPanelGo.transform, false);
@@ -468,7 +514,7 @@ public class BacteriaSim : MonoBehaviour
         inspectBodyText.verticalOverflow = VerticalWrapMode.Overflow;
         LayoutElement bodyLayout = inspectBodyText.GetComponent<LayoutElement>();
         bodyLayout.flexibleHeight = 1;
-        bodyLayout.minHeight = 140f;
+        bodyLayout.minHeight = 48f;
 
         inspectActionsRow = new GameObject("Actions");
         inspectActionsRow.transform.SetParent(inspectPanelGo.transform, false);
@@ -498,6 +544,7 @@ public class BacteriaSim : MonoBehaviour
 
     private void UpdateHUDVisibility()
     {
+        if (hudCanvasGo != null && hudCanvasGo.activeSelf != simulationStarted) hudCanvasGo.SetActive(simulationStarted);
         if (restartButton != null)
             restartButton.gameObject.SetActive(simulationStarted);
         if (speedSystem != null)
@@ -519,6 +566,7 @@ public class BacteriaSim : MonoBehaviour
             Bacterium cell = bacteria[i];
             physics.SyncBacteriumFromBody(cell);
             cell.age += deltaTime;
+            cell.eatingPulse = Mathf.Max(0f, cell.eatingPulse - deltaTime / 0.28f);
             if (cell.battleDamageCooldown > 0f)
                 cell.battleDamageCooldown = Mathf.Max(0f, cell.battleDamageCooldown - deltaTime);
             if (cell.postImpulseFleeTimer > 0f)
@@ -538,7 +586,10 @@ public class BacteriaSim : MonoBehaviour
                 continue;
             }
 
+            bool maturing = cell.divisionSpeedRampTimer > 0f;
             lifecycleSystem.TickDivisionTimers(cell, deltaTime);
+            if (maturing && cell.divisionSpeedRampTimer <= 0f)
+                effects.Mature(cell);
 
             // Determine attack chance based on enemy presence, ally density, and energy
             combat.DetermineAttackChance(cell, bacteria, simulationRandom);
@@ -572,7 +623,7 @@ public class BacteriaSim : MonoBehaviour
                     BacteriaEnergySystem.MinDivisionChance, cell.divisionChanceMax, energyFraction);
                 if (simulationRandom.Value() < divisionChance)
                 {
-                    division.StartDivisionAnimation(cell, bacteria, worldFactory.CellsRoot);
+                    Divide(cell);
                 }
             }
 
@@ -580,6 +631,16 @@ public class BacteriaSim : MonoBehaviour
 
         // Simple enemy population control
         UpdateEnemyPopulation(deltaTime);
+    }
+
+    private void Divide(Bacterium cell)
+    {
+        int previousCount = bacteria.Count;
+        division.StartDivisionAnimation(cell, bacteria, worldFactory.CellsRoot);
+        if (bacteria.Count == previousCount) return;
+        var child = bacteria[previousCount];
+        child.visualGeneration = ++cell.visualGeneration;
+        effects.Split(cell, child);
     }
 
     /// <summary>Physics collision callback: damages both cells and separates their bodies.</summary>
@@ -610,8 +671,8 @@ public class BacteriaSim : MonoBehaviour
     private void SpawnEnemyCell()
     {
         Vector2 position = new Vector2(
-            foodSystem.GetWorldBounds().xMax - 3f,
-            simulationRandom.Range(foodSystem.GetWorldBounds().yMin + 2f, foodSystem.GetWorldBounds().yMax - 2f)
+            spawnArea.xMax - 3f,
+            simulationRandom.Range(spawnArea.yMin + 2f, spawnArea.yMax - 2f)
         );
         Bacterium enemy = CreateBacterium(position, 1, true);
         enemy.energy = enemyEnergyCapacity * balanceConfig.initialEnemyEnergyFraction;
@@ -634,7 +695,7 @@ public class BacteriaSim : MonoBehaviour
         Bacterium b = new Bacterium
         {
             pos = position,
-            vel = simulationRandom.InsideUnitCircle() * speed * 0.5f,
+            vel = Vector2.zero,
             energy = energyCapacity,
             energyCapacity = energyCapacity,
             speed = speed,
@@ -648,7 +709,6 @@ public class BacteriaSim : MonoBehaviour
             teamId = teamId,
             wanderAngle = simulationRandom.Range(0f, 360f) * Mathf.Deg2Rad,
             wanderTimer = simulationRandom.Range(movement.WanderTimerMin, movement.WanderTimerMax),
-            acceleration = 50f,
             divisionMemoryEnergy = 0f,
             divisionChanceMax = divisionChanceMax
         };
@@ -671,6 +731,8 @@ public class BacteriaSim : MonoBehaviour
     private void OnDestroy()
     {
         physics.ClearPhysicsBodies(bacteria, foods);
+        backdrop?.Dispose();
+        effects?.Dispose();
         if (worldFactory != null) worldFactory.Dispose();
         GameLogger.Shutdown();
     }

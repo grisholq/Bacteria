@@ -5,6 +5,8 @@ using UnityEngine;
 /// <summary>Default movement implementation for bacteria.</summary>
 public sealed class BacteriaMovement : IBacteriaMovement
 {
+    private const float AccelerationTime = 0.5f;
+
     public float WanderTimerMin => 3f;
     public float WanderTimerMax => 8f;
     public float TargetEnemyCacheDuration => 0.5f;
@@ -105,7 +107,8 @@ public sealed class BacteriaMovement : IBacteriaMovement
             ? desiredDir * (cell.speed * speedMultiplier)
             : Vector2.zero;
 
-        Vector2 newVel = Vector2.MoveTowards(currentVel, targetVel, cell.acceleration * deltaTime);
+        float acceleration = cell.acceleration > 0f ? cell.acceleration : cell.speed / AccelerationTime;
+        Vector2 newVel = Vector2.MoveTowards(currentVel, targetVel, acceleration * deltaTime);
         if (desiredDir.sqrMagnitude <= 0.0001f)
             newVel *= Mathf.Exp(-5f * deltaTime);
 

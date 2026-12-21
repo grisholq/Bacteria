@@ -4,6 +4,7 @@ using UnityEngine;
 /// <summary>Food targeting and contact consumption for bacteria.</summary>
 public sealed class BacteriaFeedingSystem
 {
+    public event System.Action<Bacterium, Food> Eaten;
     private readonly IList<Bacterium> bacteria;
     private readonly IList<Food> foods;
     private readonly IBacteriaPhysics physics;
@@ -59,6 +60,7 @@ public sealed class BacteriaFeedingSystem
             float gain = food.amount * balanceConfig.foodEnergyGainMultiplier;
             cell.energy = Mathf.Min(cell.energy + gain, cell.energyCapacity);
             cell.eatingPulse = 1f;
+            Eaten?.Invoke(cell, food);
             food.eaterId = cell.teamId + 1;
             ReleaseClaim(cell);
             ClearClaimants(food);
