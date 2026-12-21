@@ -51,8 +51,8 @@ public sealed class BacteriaSimulationSpeedSystem
         Color pressed = new Color(0.12f, 0.20f, 0.28f, 1f);
 
         for (int i = 0; i < buttons.Length; i++)
-            SetButtonColors(buttons[i], Mathf.Approximately(Multipliers[i], multiplier) ? active : normal,
-                highlighted, pressed);
+            UiFactory.SetColors(buttons[i], Mathf.Approximately(Multipliers[i], multiplier) ? active : normal,
+                highlighted, pressed, highlighted, new Color(0.3f, 0.3f, 0.3f, 0.6f));
     }
 
     private void CreateUi(Transform parent)
@@ -75,63 +75,12 @@ public sealed class BacteriaSimulationSpeedSystem
 
         for (int i = 0; i < buttons.Length; i++)
         {
-            Button button = CreateButton(row.transform, Labels[i]);
+            Button button = UiFactory.CreateButton(row.transform, Labels[i] + "SpeedButton", Labels[i],
+                new Color(0.16f, 0.25f, 0.34f, 1f), new Color(0.24f, 0.40f, 0.55f, 1f),
+                new Color(0.12f, 0.20f, 0.28f, 1f), new Color(0.3f, 0.3f, 0.3f, 0.6f), tintBackground: false);
             float speed = Multipliers[i];
             button.onClick.AddListener(() => SetSpeed(speed));
             buttons[i] = button;
         }
-    }
-
-    private static Button CreateButton(Transform parent, string label)
-    {
-        GameObject go = new GameObject(label + "SpeedButton");
-        go.transform.SetParent(parent, false);
-
-        Image background = go.AddComponent<Image>();
-        background.sprite = UISprites.Rounded(8f);
-        background.type = Image.Type.Sliced;
-
-        Button button = go.AddComponent<Button>();
-        button.targetGraphic = background;
-
-        LayoutElement element = go.AddComponent<LayoutElement>();
-        element.minHeight = 38f;
-        element.preferredHeight = 38f;
-        element.flexibleWidth = 1f;
-
-        GameObject labelGo = new GameObject("Label");
-        labelGo.transform.SetParent(go.transform, false);
-        Text text = labelGo.AddComponent<Text>();
-        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        text.fontSize = 18;
-        text.fontStyle = FontStyle.Bold;
-        text.color = new Color(0.98f, 0.99f, 1f, 1f);
-        text.alignment = TextAnchor.MiddleCenter;
-        text.text = label;
-        text.horizontalOverflow = HorizontalWrapMode.Wrap;
-        text.verticalOverflow = VerticalWrapMode.Overflow;
-        text.supportRichText = false;
-        text.raycastTarget = false;
-
-        RectTransform textRect = labelGo.GetComponent<RectTransform>();
-        textRect.anchorMin = Vector2.zero;
-        textRect.anchorMax = Vector2.one;
-        textRect.offsetMin = Vector2.zero;
-        textRect.offsetMax = Vector2.zero;
-
-        return button;
-    }
-
-    private static void SetButtonColors(Button button, Color normal, Color highlighted, Color pressed)
-    {
-        ColorBlock colors = button.colors;
-        colors.normalColor = normal;
-        colors.highlightedColor = highlighted;
-        colors.pressedColor = pressed;
-        colors.selectedColor = highlighted;
-        colors.disabledColor = new Color(0.3f, 0.3f, 0.3f, 0.6f);
-        colors.colorMultiplier = 1f;
-        colors.fadeDuration = 0.08f;
-        button.colors = colors;
     }
 }

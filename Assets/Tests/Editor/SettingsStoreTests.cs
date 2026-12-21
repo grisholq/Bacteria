@@ -1,0 +1,83 @@
+using NUnit.Framework;
+
+public sealed class SettingsStoreTests
+{
+    [Test]
+    public void Clamp_keeps_all_values_inside_configured_ranges()
+    {
+        SimulationSettings settings = SimulationSettings.CreateDefaults(
+            0f, 100f, 99, -5, 20f, 1f, 20f, 50f, 0f, 1000f, 0f, -1f);
+
+        SettingsStore.Clamp(settings);
+
+        Assert.AreEqual(SettingsStore.MinFoodSpawnRate, settings.FoodSpawnRate);
+        Assert.AreEqual(SettingsStore.MaxFoodEnergy, settings.FoodEnergy);
+        Assert.AreEqual(SettingsStore.MaxPlayerStart, settings.PlayerStartCount);
+        Assert.AreEqual(SettingsStore.MinEnemyStart, settings.EnemyStartCount);
+        Assert.AreEqual(SettingsStore.MaxBacteriaSpeed, settings.PlayerSpeed);
+        Assert.AreEqual(SettingsStore.MinBacteriaEnergy, settings.PlayerEnergyCapacity);
+        Assert.AreEqual(SettingsStore.MaxBacteriaSearch, settings.PlayerSearchRadius);
+        Assert.AreEqual(SettingsStore.MaxDivisionChance, settings.PlayerDivisionChance);
+        Assert.AreEqual(SettingsStore.MinBacteriaSpeed, settings.EnemySpeed);
+        Assert.AreEqual(SettingsStore.MaxBacteriaEnergy, settings.EnemyEnergyCapacity);
+        Assert.AreEqual(SettingsStore.MinBacteriaSearch, settings.EnemySearchRadius);
+        Assert.AreEqual(SettingsStore.MinDivisionChance, settings.EnemyDivisionChance);
+    }
+
+    [Test]
+    public void TryValidate_accepts_valid_inputs()
+    {
+        bool valid = SettingsStore.TryValidate(ValidRaw(), out SimulationSettings settings, out string error);
+
+        Assert.IsTrue(valid);
+        Assert.IsNull(error);
+        Assert.AreEqual(10f, settings.FoodSpawnRate);
+        Assert.AreEqual(3, settings.EnemyStartCount);
+        Assert.AreEqual(4f, settings.PlayerDivisionChance);
+    }
+
+    [Test]
+    public void TryValidate_rejects_food_spawn_rate_out_of_range()
+    {
+        SimulationSettingsText raw = ValidRaw();
+        raw.FoodSpawnRate = "0";
+
+        bool valid = SettingsStore.TryValidate(raw, out SimulationSettings settings, out string error);
+
+        Assert.IsFalse(valid);
+        Assert.IsNull(settings);
+        Assert.AreEqual("Еда в сек: 1 - 40", error);
+    }
+
+    [Test]
+    public void TryValidate_rejects_non_numeric_enemy_energy()
+    {
+        SimulationSettingsText raw = ValidRaw();
+        raw.EnemyEnergyCapacity = "abc";
+
+        bool valid = SettingsStore.TryValidate(raw, out SimulationSettings settings, out string error);
+
+        Assert.IsFalse(valid);
+        Assert.IsNull(settings);
+        Assert.AreEqual("Энергия врага: 10 - 500", error);
+    }
+
+    private static SimulationSettingsText ValidRaw()
+    {
+        return new SimulationSettingsText
+        {
+            FoodSpawnRate = "10",
+            FoodEnergy = "10",
+            PlayerStartCount = "1",
+            EnemyStartCount = "3",
+            PlayerSpeed = "2",
+            PlayerEnergyCapacity = "100",
+            PlayerSearchRadius = "3",
+            PlayerDivisionChance = "4",
+            EnemySpeed = "2",
+            EnemyEnergyCapacity = "100",
+            EnemySearchRadius = "3",
+            EnemyDivisionChance = "4"
+        };
+    }
+}

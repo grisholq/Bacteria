@@ -70,49 +70,20 @@ public sealed class StartScreen : MonoBehaviour
     [SerializeField] private float defaultEnemySearchRadius = 3f;
     [SerializeField] private float defaultEnemyDivisionChance = 4f;
 
-    // Ranges
-    private const float MinFoodSpawnRate = 1f;
-    private const float MaxFoodSpawnRate = 40f;
-    private const float MinFoodEnergy = 1f;
-    private const float MaxFoodEnergy = 50f;
-    private const int MinPlayerStart = 1;
-    private const int MaxPlayerStart = 10;
-    private const int MinEnemyStart = 0;
-    private const int MaxEnemyStart = 50;
-    private const float MinBacteriaSpeed = 0.5f;
-    private const float MaxBacteriaSpeed = 10f;
-    private const float MinBacteriaEnergy = 10f;
-    private const float MaxBacteriaEnergy = 500f;
-    private const float MinBacteriaSearch = 0.5f;
-    private const float MaxBacteriaSearch = 15f;
-    private const float MinDivisionChance = 0f;
-    private const float MaxDivisionChance = 20f;
+    private SimulationSettings settings;
 
-    private const string PrefFoodSpawnRate = "GameSettings_FoodSpawnRate";
-    private const string PrefFoodEnergy = "GameSettings_FoodEnergy";
-    private const string PrefPlayerStartCount = "GameSettings_PlayerStartCount";
-    private const string PrefEnemyStartCount = "GameSettings_EnemyStartCount";
-    private const string PrefPlayerSpeed = "GameSettings_PlayerSpeed";
-    private const string PrefPlayerEnergy = "GameSettings_PlayerEnergy";
-    private const string PrefPlayerSearch = "GameSettings_PlayerSearch";
-    private const string PrefPlayerDivision = "GameSettings_PlayerDivision";
-    private const string PrefEnemySpeed = "GameSettings_EnemySpeed";
-    private const string PrefEnemyEnergy = "GameSettings_EnemyEnergy";
-    private const string PrefEnemySearch = "GameSettings_EnemySearch";
-    private const string PrefEnemyDivision = "GameSettings_EnemyDivision";
-
-    public float FoodSpawnRate { get; private set; }
-    public float FoodEnergy { get; private set; }
-    public int PlayerStartCount { get; private set; }
-    public int EnemyStartCount { get; private set; }
-    public float PlayerSpeed { get; private set; }
-    public float PlayerEnergyCapacity { get; private set; }
-    public float PlayerSearchRadius { get; private set; }
-    public float PlayerDivisionChance { get; private set; }
-    public float EnemySpeed { get; private set; }
-    public float EnemyEnergyCapacity { get; private set; }
-    public float EnemySearchRadius { get; private set; }
-    public float EnemyDivisionChance { get; private set; }
+    public float FoodSpawnRate { get => settings.FoodSpawnRate; set => settings.FoodSpawnRate = value; }
+    public float FoodEnergy { get => settings.FoodEnergy; set => settings.FoodEnergy = value; }
+    public int PlayerStartCount { get => settings.PlayerStartCount; set => settings.PlayerStartCount = value; }
+    public int EnemyStartCount { get => settings.EnemyStartCount; set => settings.EnemyStartCount = value; }
+    public float PlayerSpeed { get => settings.PlayerSpeed; set => settings.PlayerSpeed = value; }
+    public float PlayerEnergyCapacity { get => settings.PlayerEnergyCapacity; set => settings.PlayerEnergyCapacity = value; }
+    public float PlayerSearchRadius { get => settings.PlayerSearchRadius; set => settings.PlayerSearchRadius = value; }
+    public float PlayerDivisionChance { get => settings.PlayerDivisionChance; set => settings.PlayerDivisionChance = value; }
+    public float EnemySpeed { get => settings.EnemySpeed; set => settings.EnemySpeed = value; }
+    public float EnemyEnergyCapacity { get => settings.EnemyEnergyCapacity; set => settings.EnemyEnergyCapacity = value; }
+    public float EnemySearchRadius { get => settings.EnemySearchRadius; set => settings.EnemySearchRadius = value; }
+    public float EnemyDivisionChance { get => settings.EnemyDivisionChance; set => settings.EnemyDivisionChance = value; }
 
     public bool IsDone { get; private set; }
     public bool IsVisible { get; private set; }
@@ -125,7 +96,7 @@ public sealed class StartScreen : MonoBehaviour
     private void Awake()
     {
         UIKeyboardNavigation.EnsureEventSystem();
-        LoadSettings();
+        settings = SettingsStore.Load(CreateDefaultSettings());
         CreateUI();
         ApplySettingsToUI();
         Show();
@@ -136,33 +107,13 @@ public sealed class StartScreen : MonoBehaviour
         if (IsVisible) UIKeyboardNavigation.Cycle(canvasGo.transform);
     }
 
-    private void LoadSettings()
+    private SimulationSettings CreateDefaultSettings()
     {
-        FoodSpawnRate = PlayerPrefs.GetFloat(PrefFoodSpawnRate, defaultFoodSpawnRate);
-        FoodEnergy = PlayerPrefs.GetFloat(PrefFoodEnergy, defaultFoodEnergy);
-        PlayerStartCount = PlayerPrefs.GetInt(PrefPlayerStartCount, defaultPlayerStartCount);
-        EnemyStartCount = PlayerPrefs.GetInt(PrefEnemyStartCount, defaultEnemyStartCount);
-        PlayerSpeed = PlayerPrefs.GetFloat(PrefPlayerSpeed, defaultPlayerSpeed);
-        PlayerEnergyCapacity = PlayerPrefs.GetFloat(PrefPlayerEnergy, defaultPlayerEnergyCapacity);
-        PlayerSearchRadius = PlayerPrefs.GetFloat(PrefPlayerSearch, defaultPlayerSearchRadius);
-        PlayerDivisionChance = PlayerPrefs.GetFloat(PrefPlayerDivision, defaultPlayerDivisionChance);
-        EnemySpeed = PlayerPrefs.GetFloat(PrefEnemySpeed, defaultEnemySpeed);
-        EnemyEnergyCapacity = PlayerPrefs.GetFloat(PrefEnemyEnergy, defaultEnemyEnergyCapacity);
-        EnemySearchRadius = PlayerPrefs.GetFloat(PrefEnemySearch, defaultEnemySearchRadius);
-        EnemyDivisionChance = PlayerPrefs.GetFloat(PrefEnemyDivision, defaultEnemyDivisionChance);
-
-        FoodSpawnRate = Mathf.Clamp(FoodSpawnRate, MinFoodSpawnRate, MaxFoodSpawnRate);
-        FoodEnergy = Mathf.Clamp(FoodEnergy, MinFoodEnergy, MaxFoodEnergy);
-        PlayerStartCount = Mathf.Clamp(PlayerStartCount, MinPlayerStart, MaxPlayerStart);
-        EnemyStartCount = Mathf.Clamp(EnemyStartCount, MinEnemyStart, MaxEnemyStart);
-        PlayerSpeed = Mathf.Clamp(PlayerSpeed, MinBacteriaSpeed, MaxBacteriaSpeed);
-        PlayerEnergyCapacity = Mathf.Clamp(PlayerEnergyCapacity, MinBacteriaEnergy, MaxBacteriaEnergy);
-        PlayerSearchRadius = Mathf.Clamp(PlayerSearchRadius, MinBacteriaSearch, MaxBacteriaSearch);
-        PlayerDivisionChance = Mathf.Clamp(PlayerDivisionChance, MinDivisionChance, MaxDivisionChance);
-        EnemySpeed = Mathf.Clamp(EnemySpeed, MinBacteriaSpeed, MaxBacteriaSpeed);
-        EnemyEnergyCapacity = Mathf.Clamp(EnemyEnergyCapacity, MinBacteriaEnergy, MaxBacteriaEnergy);
-        EnemySearchRadius = Mathf.Clamp(EnemySearchRadius, MinBacteriaSearch, MaxBacteriaSearch);
-        EnemyDivisionChance = Mathf.Clamp(EnemyDivisionChance, MinDivisionChance, MaxDivisionChance);
+        return SimulationSettings.CreateDefaults(defaultFoodSpawnRate, defaultFoodEnergy,
+            defaultPlayerStartCount, defaultEnemyStartCount, defaultPlayerSpeed,
+            defaultPlayerEnergyCapacity, defaultPlayerSearchRadius, defaultPlayerDivisionChance,
+            defaultEnemySpeed, defaultEnemyEnergyCapacity, defaultEnemySearchRadius,
+            defaultEnemyDivisionChance);
     }
 
     public void Show()
@@ -251,58 +202,58 @@ public sealed class StartScreen : MonoBehaviour
         CreateSectionLabel(worldPanel.transform, "ПАРАМЕТРЫ МИРА");
         CreateDivider(worldPanel.transform, 0.16f);
         CreateSliderInputRow(worldPanel.transform, "Еда в секунду", "Сколько еды появляется каждую секунду",
-            FoodSpawnRate, MinFoodSpawnRate, MaxFoodSpawnRate, "F1",
+            FoodSpawnRate, SettingsStore.MinFoodSpawnRate, SettingsStore.MaxFoodSpawnRate, "F1",
             out foodSpawnRateSlider, out foodSpawnRateInput,
             onValueChanged: v => { FoodSpawnRate = v; SyncSliderInput(foodSpawnRateSlider, foodSpawnRateInput, v, "F1"); });
         CreateSliderInputRow(worldPanel.transform, "Энергия еды", "Сколько энергии даёт один кусочек",
-            FoodEnergy, MinFoodEnergy, MaxFoodEnergy, "F1",
+            FoodEnergy, SettingsStore.MinFoodEnergy, SettingsStore.MaxFoodEnergy, "F1",
             out foodEnergySlider, out foodEnergyInput,
             onValueChanged: v => { FoodEnergy = v; SyncSliderInput(foodEnergySlider, foodEnergyInput, v, "F1"); });
 
         CreateSectionLabel(playerPanel.transform, "БАКТЕРИЯ ИГРОКА");
         CreateSliderInputRow(playerPanel.transform, "Стартовые клетки", "Сколько ваших бактерий будет в начале",
-            PlayerStartCount, MinPlayerStart, MaxPlayerStart, "0",
+            PlayerStartCount, SettingsStore.MinPlayerStart, SettingsStore.MaxPlayerStart, "0",
             out playerStartCountSlider, out playerStartCountInput,
             onValueChanged: v => { PlayerStartCount = Mathf.RoundToInt(v); SyncSliderInput(playerStartCountSlider, playerStartCountInput, v, "0"); },
             wholeNumbers: true);
         CreateSliderInputRow(playerPanel.transform, "Скорость", "Скорость передвижения бактерий игрока",
-            PlayerSpeed, MinBacteriaSpeed, MaxBacteriaSpeed, "F1",
+            PlayerSpeed, SettingsStore.MinBacteriaSpeed, SettingsStore.MaxBacteriaSpeed, "F1",
             out playerSpeedSlider, out playerSpeedInput,
             onValueChanged: v => { PlayerSpeed = v; SyncSliderInput(playerSpeedSlider, playerSpeedInput, v, "F1"); RefreshCostTexts(); });
         CreateSliderInputRow(playerPanel.transform, "Макс. энергия", "Запас энергии бактерий игрока",
-            PlayerEnergyCapacity, MinBacteriaEnergy, MaxBacteriaEnergy, "F0",
+            PlayerEnergyCapacity, SettingsStore.MinBacteriaEnergy, SettingsStore.MaxBacteriaEnergy, "F0",
             out playerEnergySlider, out playerEnergyInput,
             onValueChanged: v => { PlayerEnergyCapacity = v; SyncSliderInput(playerEnergySlider, playerEnergyInput, v, "F0"); RefreshCostTexts(); });
         CreateSliderInputRow(playerPanel.transform, "Радиус поиска", "Как далеко бактерия видит еду",
-            PlayerSearchRadius, MinBacteriaSearch, MaxBacteriaSearch, "F1",
+            PlayerSearchRadius, SettingsStore.MinBacteriaSearch, SettingsStore.MaxBacteriaSearch, "F1",
             out playerSearchSlider, out playerSearchInput,
             onValueChanged: v => { PlayerSearchRadius = v; SyncSliderInput(playerSearchSlider, playerSearchInput, v, "F1"); RefreshCostTexts(); });
         CreateSliderInputRow(playerPanel.transform, "Шанс размножения", "Средний шанс деления в секунду (%)",
-            PlayerDivisionChance, MinDivisionChance, MaxDivisionChance, "F1",
+            PlayerDivisionChance, SettingsStore.MinDivisionChance, SettingsStore.MaxDivisionChance, "F1",
             out playerDivisionSlider, out playerDivisionInput,
             onValueChanged: v => { PlayerDivisionChance = v; SyncSliderInput(playerDivisionSlider, playerDivisionInput, v, "F1"); RefreshCostTexts(); });
         CreateInfoRow(playerPanel.transform, "Расход энергии", "Сколько энергии тратит одна бактерия", out playerCostText);
 
         CreateSectionLabel(enemyPanel.transform, "БАКТЕРИЯ ВРАГА");
         CreateSliderInputRow(enemyPanel.transform, "Стартовые клетки", "Сколько вражеских бактерий будет в начале",
-            EnemyStartCount, MinEnemyStart, MaxEnemyStart, "0",
+            EnemyStartCount, SettingsStore.MinEnemyStart, SettingsStore.MaxEnemyStart, "0",
             out enemyStartCountSlider, out enemyStartCountInput,
             onValueChanged: v => { EnemyStartCount = Mathf.RoundToInt(v); SyncSliderInput(enemyStartCountSlider, enemyStartCountInput, v, "0"); },
             wholeNumbers: true);
         CreateSliderInputRow(enemyPanel.transform, "Скорость", "Скорость передвижения бактерий врага",
-            EnemySpeed, MinBacteriaSpeed, MaxBacteriaSpeed, "F1",
+            EnemySpeed, SettingsStore.MinBacteriaSpeed, SettingsStore.MaxBacteriaSpeed, "F1",
             out enemySpeedSlider, out enemySpeedInput,
             onValueChanged: v => { EnemySpeed = v; SyncSliderInput(enemySpeedSlider, enemySpeedInput, v, "F1"); RefreshCostTexts(); });
         CreateSliderInputRow(enemyPanel.transform, "Макс. энергия", "Запас энергии бактерий врага",
-            EnemyEnergyCapacity, MinBacteriaEnergy, MaxBacteriaEnergy, "F0",
+            EnemyEnergyCapacity, SettingsStore.MinBacteriaEnergy, SettingsStore.MaxBacteriaEnergy, "F0",
             out enemyEnergySlider, out enemyEnergyInput,
             onValueChanged: v => { EnemyEnergyCapacity = v; SyncSliderInput(enemyEnergySlider, enemyEnergyInput, v, "F0"); RefreshCostTexts(); });
         CreateSliderInputRow(enemyPanel.transform, "Радиус поиска", "Как далеко бактерия видит еду",
-            EnemySearchRadius, MinBacteriaSearch, MaxBacteriaSearch, "F1",
+            EnemySearchRadius, SettingsStore.MinBacteriaSearch, SettingsStore.MaxBacteriaSearch, "F1",
             out enemySearchSlider, out enemySearchInput,
             onValueChanged: v => { EnemySearchRadius = v; SyncSliderInput(enemySearchSlider, enemySearchInput, v, "F1"); RefreshCostTexts(); });
         CreateSliderInputRow(enemyPanel.transform, "Шанс размножения", "Средний шанс деления в секунду (%)",
-            EnemyDivisionChance, MinDivisionChance, MaxDivisionChance, "F1",
+            EnemyDivisionChance, SettingsStore.MinDivisionChance, SettingsStore.MaxDivisionChance, "F1",
             out enemyDivisionSlider, out enemyDivisionInput,
             onValueChanged: v => { EnemyDivisionChance = v; SyncSliderInput(enemyDivisionSlider, enemyDivisionInput, v, "F1"); RefreshCostTexts(); });
         CreateInfoRow(enemyPanel.transform, "Расход энергии", "Сколько энергии тратит одна бактерия", out enemyCostText);
@@ -432,45 +383,11 @@ public sealed class StartScreen : MonoBehaviour
 
     private Button CreateTabButton(Transform parent, string label, UnityEngine.Events.UnityAction onClick)
     {
-        GameObject go = new GameObject("Tab_" + label);
-        go.transform.SetParent(parent, false);
-        Image bg = go.AddComponent<Image>();
-        bg.sprite = UISprites.Rounded(8f);
-        bg.type = Image.Type.Sliced;
-        bg.color = new Color(0.18f, 0.26f, 0.35f, 1f);
-        Button btn = go.AddComponent<Button>();
-        btn.targetGraphic = bg;
+        Button btn = UiFactory.CreateButton(parent, "Tab_" + label, label,
+            new Color(0.18f, 0.26f, 0.35f, 1f), new Color(0.24f, 0.35f, 0.46f, 1f),
+            new Color(0.14f, 0.20f, 0.28f, 1f), fontSize: 17,
+            labelColor: new Color(0.92f, 0.96f, 1f, 1f));
         btn.onClick.AddListener(onClick);
-
-        ColorBlock colors = btn.colors;
-        colors.normalColor = new Color(0.18f, 0.26f, 0.35f, 1f);
-        colors.highlightedColor = new Color(0.24f, 0.35f, 0.46f, 1f);
-        colors.pressedColor = new Color(0.14f, 0.20f, 0.28f, 1f);
-        colors.selectedColor = new Color(0.24f, 0.35f, 0.46f, 1f);
-        colors.colorMultiplier = 1f;
-        colors.fadeDuration = 0.08f;
-        btn.colors = colors;
-
-        GameObject textGo = new GameObject("Text");
-        textGo.transform.SetParent(go.transform, false);
-        Text t = textGo.AddComponent<Text>();
-        t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        t.fontSize = 17;
-        t.fontStyle = FontStyle.Bold;
-        t.color = new Color(0.92f, 0.96f, 1f, 1f);
-        t.alignment = TextAnchor.MiddleCenter;
-        t.text = label;
-        t.raycastTarget = false;
-        RectTransform tr = textGo.GetComponent<RectTransform>();
-        tr.anchorMin = Vector2.zero;
-        tr.anchorMax = Vector2.one;
-        tr.offsetMin = Vector2.zero;
-        tr.offsetMax = Vector2.zero;
-
-        LayoutElement le = go.AddComponent<LayoutElement>();
-        le.minHeight = 38;
-        le.preferredHeight = 38;
-        le.flexibleWidth = 1;
         return btn;
     }
 
@@ -764,30 +681,11 @@ public sealed class StartScreen : MonoBehaviour
         toggle.isOn = initialValue;
         toggle.onValueChanged.AddListener(v => onValueChanged(v));
 
-        ColorBlock colors = toggle.colors;
-        colors.normalColor = new Color(0.18f, 0.26f, 0.35f, 1f);
-        colors.highlightedColor = new Color(0.24f, 0.35f, 0.46f, 1f);
-        colors.pressedColor = new Color(0.14f, 0.20f, 0.28f, 1f);
-        colors.selectedColor = new Color(0.24f, 0.35f, 0.46f, 1f);
-        colors.colorMultiplier = 1f;
-        colors.fadeDuration = 0.08f;
-        toggle.colors = colors;
+        UiFactory.SetColors(toggle, new Color(0.18f, 0.26f, 0.35f, 1f), new Color(0.24f, 0.35f, 0.46f, 1f),
+            new Color(0.14f, 0.20f, 0.28f, 1f), new Color(0.24f, 0.35f, 0.46f, 1f));
 
-        GameObject textGo = new GameObject("Text");
-        textGo.transform.SetParent(go.transform, false);
-        Text t = textGo.AddComponent<Text>();
-        t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        t.fontSize = 17;
-        t.fontStyle = FontStyle.Bold;
-        t.color = new Color(0.92f, 0.96f, 1f, 1f);
-        t.alignment = TextAnchor.MiddleCenter;
-        t.text = label;
-        t.raycastTarget = false;
-        RectTransform tr = textGo.GetComponent<RectTransform>();
-        tr.anchorMin = Vector2.zero;
-        tr.anchorMax = Vector2.one;
-        tr.offsetMin = Vector2.zero;
-        tr.offsetMax = Vector2.zero;
+        UiFactory.StretchFull(UiFactory.CreateLabel(go.transform, label, 17, FontStyle.Bold,
+            new Color(0.92f, 0.96f, 1f, 1f), TextAnchor.MiddleCenter, "Text", false).rectTransform);
 
         LayoutElement le = go.AddComponent<LayoutElement>();
         le.minHeight = 36;
@@ -817,31 +715,12 @@ public sealed class StartScreen : MonoBehaviour
         buttonBg.type = Image.Type.Sliced;
         startButton.targetGraphic = buttonBg;
 
-        ColorBlock colors = startButton.colors;
-        colors.normalColor = new Color(0.17f, 0.60f, 0.44f, 1f);
-        colors.highlightedColor = new Color(0.23f, 0.72f, 0.52f, 1f);
-        colors.pressedColor = new Color(0.13f, 0.48f, 0.35f, 1f);
-        colors.selectedColor = new Color(0.23f, 0.72f, 0.52f, 1f);
-        colors.disabledColor = new Color(0.30f, 0.36f, 0.33f, 1f);
-        colors.colorMultiplier = 1f;
-        colors.fadeDuration = 0.08f;
-        startButton.colors = colors;
+        UiFactory.SetColors(startButton, new Color(0.17f, 0.60f, 0.44f, 1f), new Color(0.23f, 0.72f, 0.52f, 1f),
+            new Color(0.13f, 0.48f, 0.35f, 1f), new Color(0.23f, 0.72f, 0.52f, 1f),
+            new Color(0.30f, 0.36f, 0.33f, 1f));
 
-        GameObject buttonTextGo = new GameObject("Text");
-        buttonTextGo.transform.SetParent(buttonGo.transform, false);
-        Text buttonText = buttonTextGo.AddComponent<Text>();
-        buttonText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        buttonText.fontSize = 22;
-        buttonText.fontStyle = FontStyle.Bold;
-        buttonText.color = new Color(0.99f, 1f, 0.99f, 1f);
-        buttonText.alignment = TextAnchor.MiddleCenter;
-        buttonText.text = "Начать симуляцию";
-        buttonText.raycastTarget = false;
-        RectTransform buttonTextRect = buttonTextGo.GetComponent<RectTransform>();
-        buttonTextRect.anchorMin = Vector2.zero;
-        buttonTextRect.anchorMax = Vector2.one;
-        buttonTextRect.offsetMin = Vector2.zero;
-        buttonTextRect.offsetMax = Vector2.zero;
+        UiFactory.StretchFull(UiFactory.CreateLabel(buttonGo.transform, "Начать симуляцию", 22, FontStyle.Bold,
+            new Color(0.99f, 1f, 0.99f, 1f), TextAnchor.MiddleCenter, "Text", false).rectTransform);
 
         LayoutElement buttonLayout = buttonGo.AddComponent<LayoutElement>();
         buttonLayout.minHeight = 62;
@@ -854,24 +733,7 @@ public sealed class StartScreen : MonoBehaviour
 
     private Text CreateLabel(Transform parent, string text, int fontSize, FontStyle style, Color color, TextAnchor alignment = TextAnchor.MiddleCenter)
     {
-        GameObject go = new GameObject("Label");
-        go.transform.SetParent(parent, false);
-        Text label = go.AddComponent<Text>();
-        label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        label.fontSize = fontSize;
-        label.fontStyle = style;
-        label.color = color;
-        label.alignment = alignment;
-        label.text = text;
-        label.horizontalOverflow = HorizontalWrapMode.Wrap;
-        label.verticalOverflow = VerticalWrapMode.Overflow;
-        label.supportRichText = false;
-        label.raycastTarget = false;
-
-        LayoutElement layout = go.AddComponent<LayoutElement>();
-        layout.minHeight = fontSize + 8;
-        layout.flexibleWidth = 1;
-        return label;
+        return UiFactory.CreateLabel(parent, text, fontSize, style, color, alignment);
     }
 
     private Text CreateInputText(Transform parent)
@@ -933,95 +795,34 @@ public sealed class StartScreen : MonoBehaviour
 
     private void OnStartClicked()
     {
-        if (!ValidateAll())
-            return;
+        SimulationSettingsText raw = new SimulationSettingsText
+        {
+            FoodSpawnRate = foodSpawnRateInput.text,
+            FoodEnergy = foodEnergyInput.text,
+            PlayerStartCount = playerStartCountInput.text,
+            EnemyStartCount = enemyStartCountInput.text,
+            PlayerSpeed = playerSpeedInput.text,
+            PlayerEnergyCapacity = playerEnergyInput.text,
+            PlayerSearchRadius = playerSearchInput.text,
+            PlayerDivisionChance = playerDivisionInput.text,
+            EnemySpeed = enemySpeedInput.text,
+            EnemyEnergyCapacity = enemyEnergyInput.text,
+            EnemySearchRadius = enemySearchInput.text,
+            EnemyDivisionChance = enemyDivisionInput.text
+        };
 
-        SaveSettings();
+        if (!SettingsStore.TryValidate(raw, out SimulationSettings validated, out string validationError))
+        {
+            ShowError(validationError);
+            return;
+        }
+
+        settings = validated;
+        SettingsStore.Save(settings);
 
         Hide();
         Time.timeScale = 1f;
         IsDone = true;
-    }
-
-    private bool ValidateAll()
-    {
-        // Food spawn rate
-        if (!float.TryParse(foodSpawnRateInput.text, out float spawnRate) || spawnRate < MinFoodSpawnRate || spawnRate > MaxFoodSpawnRate)
-        {
-            ShowError($"Еда в сек: {MinFoodSpawnRate} - {MaxFoodSpawnRate}");
-            return false;
-        }
-
-        // Food energy
-        if (!float.TryParse(foodEnergyInput.text, out float energy) || energy < MinFoodEnergy || energy > MaxFoodEnergy)
-        {
-            ShowError($"Энергия еды: {MinFoodEnergy} - {MaxFoodEnergy}");
-            return false;
-        }
-
-        // Player start
-        if (!int.TryParse(playerStartCountInput.text, out int playerCount) || playerCount < MinPlayerStart || playerCount > MaxPlayerStart)
-        {
-            ShowError($"Игрок: {MinPlayerStart} - {MaxPlayerStart}");
-            return false;
-        }
-
-        // Enemy start
-        if (!int.TryParse(enemyStartCountInput.text, out int enemyCount) || enemyCount < MinEnemyStart || enemyCount > MaxEnemyStart)
-        {
-            ShowError($"Враги: {MinEnemyStart} - {MaxEnemyStart}");
-            return false;
-        }
-
-        if (!float.TryParse(playerSpeedInput.text, out float pSpeed) || pSpeed < MinBacteriaSpeed || pSpeed > MaxBacteriaSpeed)
-        { ShowError($"Скорость игрока: {MinBacteriaSpeed:0.#} - {MaxBacteriaSpeed:0.#}"); return false; }
-        if (!float.TryParse(playerEnergyInput.text, out float pEnergy) || pEnergy < MinBacteriaEnergy || pEnergy > MaxBacteriaEnergy)
-        { ShowError($"Энергия игрока: {MinBacteriaEnergy:0} - {MaxBacteriaEnergy:0}"); return false; }
-        if (!float.TryParse(playerSearchInput.text, out float pSearch) || pSearch < MinBacteriaSearch || pSearch > MaxBacteriaSearch)
-        { ShowError($"Поиск игрока: {MinBacteriaSearch:0.#} - {MaxBacteriaSearch:0.#}"); return false; }
-        if (!float.TryParse(enemySpeedInput.text, out float eSpeed) || eSpeed < MinBacteriaSpeed || eSpeed > MaxBacteriaSpeed)
-        { ShowError($"Скорость врага: {MinBacteriaSpeed:0.#} - {MaxBacteriaSpeed:0.#}"); return false; }
-        if (!float.TryParse(enemyEnergyInput.text, out float eEnergy) || eEnergy < MinBacteriaEnergy || eEnergy > MaxBacteriaEnergy)
-        { ShowError($"Энергия врага: {MinBacteriaEnergy:0} - {MaxBacteriaEnergy:0}"); return false; }
-        if (!float.TryParse(enemySearchInput.text, out float eSearch) || eSearch < MinBacteriaSearch || eSearch > MaxBacteriaSearch)
-        { ShowError($"Поиск врага: {MinBacteriaSearch:0.#} - {MaxBacteriaSearch:0.#}"); return false; }
-        if (!float.TryParse(playerDivisionInput.text, out float pDivision) || pDivision < MinDivisionChance || pDivision > MaxDivisionChance)
-        { ShowError($"Размножение игрока: {MinDivisionChance:0.#} - {MaxDivisionChance:0.#}%"); return false; }
-        if (!float.TryParse(enemyDivisionInput.text, out float eDivision) || eDivision < MinDivisionChance || eDivision > MaxDivisionChance)
-        { ShowError($"Размножение врага: {MinDivisionChance:0.#} - {MaxDivisionChance:0.#}%"); return false; }
-
-        // Apply validated values
-        FoodSpawnRate = spawnRate;
-        FoodEnergy = energy;
-        PlayerStartCount = playerCount;
-        EnemyStartCount = enemyCount;
-        PlayerSpeed = pSpeed;
-        PlayerEnergyCapacity = pEnergy;
-        PlayerSearchRadius = pSearch;
-        PlayerDivisionChance = pDivision;
-        EnemySpeed = eSpeed;
-        EnemyEnergyCapacity = eEnergy;
-        EnemySearchRadius = eSearch;
-        EnemyDivisionChance = eDivision;
-
-        return true;
-    }
-
-    private void SaveSettings()
-    {
-        PlayerPrefs.SetFloat(PrefFoodSpawnRate, FoodSpawnRate);
-        PlayerPrefs.SetFloat(PrefFoodEnergy, FoodEnergy);
-        PlayerPrefs.SetInt(PrefPlayerStartCount, PlayerStartCount);
-        PlayerPrefs.SetInt(PrefEnemyStartCount, EnemyStartCount);
-        PlayerPrefs.SetFloat(PrefPlayerSpeed, PlayerSpeed);
-        PlayerPrefs.SetFloat(PrefPlayerEnergy, PlayerEnergyCapacity);
-        PlayerPrefs.SetFloat(PrefPlayerSearch, PlayerSearchRadius);
-        PlayerPrefs.SetFloat(PrefPlayerDivision, PlayerDivisionChance);
-        PlayerPrefs.SetFloat(PrefEnemySpeed, EnemySpeed);
-        PlayerPrefs.SetFloat(PrefEnemyEnergy, EnemyEnergyCapacity);
-        PlayerPrefs.SetFloat(PrefEnemySearch, EnemySearchRadius);
-        PlayerPrefs.SetFloat(PrefEnemyDivision, EnemyDivisionChance);
-        PlayerPrefs.Save();
     }
 
     private void ShowError(string message)
@@ -1036,7 +837,7 @@ public sealed class StartScreen : MonoBehaviour
     public void ResetForRestart()
     {
         IsDone = false;
-        LoadSettings(); // Reload in case they were changed externally
+        settings = SettingsStore.Load(CreateDefaultSettings()); // Reload in case they were changed externally
         ApplySettingsToUI();
         Show();
     }

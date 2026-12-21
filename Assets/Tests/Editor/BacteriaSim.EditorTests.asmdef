@@ -3,7 +3,8 @@
   "rootNamespace": "",
   "references": [
     "BacteriaSim.Wander",
-    "BacteriaSim.Energy"
+    "BacteriaSim.Energy",
+    "BacteriaSim.Settings"
   ],
   "includePlatforms": [
     "Editor"

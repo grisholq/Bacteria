@@ -7,9 +7,6 @@ public class BacteriaSim : MonoBehaviour
     private readonly List<Bacterium> bacteria = new List<Bacterium>();
     private readonly List<Food> foods = new List<Food>();
     private readonly Rect worldRect = new Rect(-25f, -25f, 50f, 50f);
-    private const float SpriteCenter = 31.5f;
-    private const float SpriteAlphaFalloff = 1.1f;
-    private const float CellLightingOuterMul = 1.6f;
 
     private BalanceConfig balanceConfig;
     private SimulationRandom simulationRandom;
@@ -19,17 +16,11 @@ public class BacteriaSim : MonoBehaviour
     private IBacteriaCombat combat;
     private IBacteriaDivision division;
 
-    private Texture2D dotTex;
-    private Sprite dotSprite;
-    private Texture2D backgroundTexture;
-    private Sprite backgroundSprite;
-    private Sprite[] foodSprites;
-    private Color[] foodColors;
-    private readonly Dictionary<string, Sprite> cellSprites = new Dictionary<string, Sprite>();
+    private SimulationWorldFactory worldFactory;
     private BacteriaFoodSystem foodSystem;
+    private BacteriaFeedingSystem feedingSystem;
+    private BacteriaLifecycleSystem lifecycleSystem;
     private BacteriaRenderSystem renderSystem;
-    private Transform cellsRoot;
-    private Transform foodsRoot;
     private Camera cam;
     private BacteriaCameraController cameraController;
     private StartScreen startScreen;
@@ -62,9 +53,6 @@ public class BacteriaSim : MonoBehaviour
     // Division
     private float divisionCheckTimer = 0f;
     private const float divisionCheckInterval = 1f; // Check every second
-
-    // Animation
-    private const float deathAnimDuration = 0.5f; // Shrink + food burst
 
     // HUD (Unity UI)
     private GameObject hudCanvasGo;
@@ -138,30 +126,29 @@ public class BacteriaSim : MonoBehaviour
         cam.clearFlags = CameraClearFlags.SolidColor;
         cam.backgroundColor = VisualTokens.FieldDeep;
 
-        CreateDotSprite();
-        CreateFoodSprites();
-        CreateCellSprites();
-        CreateBackground();
-        CreateRoots();
+        worldFactory = new SimulationWorldFactory(transform, worldRect);
 
         // Find start screen
         startScreen = FindObjectOfType<StartScreen>();
 
-        foodSystem = new BacteriaFoodSystem(foods, foodSprites, worldRect, balanceConfig, simulationRandom);
+        foodSystem = new BacteriaFoodSystem(foods, worldFactory.FoodSprites, worldRect, balanceConfig, simulationRandom);
         if (foodSystem.UsePhysicsBodies)
         {
-            foodSystem.OnFoodCreated = f => physics.AttachFoodBody(f, foodsRoot, bacteria, foods);
+            foodSystem.OnFoodCreated = f => physics.AttachFoodBody(f, worldFactory.FoodsRoot, bacteria, foods);
             foodSystem.OnFoodDestroyed = f => physics.DestroyFoodBody(f);
         }
-        renderSystem = new BacteriaRenderSystem(dotSprite, foodSprites, foodColors, cellSprites,
-            balanceConfig, cellsRoot, foodsRoot);
+        feedingSystem = new BacteriaFeedingSystem(bacteria, foods, physics, foodSystem, balanceConfig);
+        lifecycleSystem = new BacteriaLifecycleSystem(physics, foodSystem);
+        renderSystem = new BacteriaRenderSystem(worldFactory.DotSprite, worldFactory.FoodSprites,
+            worldFactory.FoodColors, worldFactory.CellSprites, balanceConfig,
+            worldFactory.CellsRoot, worldFactory.FoodsRoot);
 
         UIKeyboardNavigation.EnsureEventSystem();
         CreateGameHUD();
         speedSystem = new BacteriaSimulationSpeedSystem(hudCanvasGo.transform);
         inspectionSystem = new BacteriaInspectionSystem(inspectPanelGo, inspectTitleText, inspectBodyText,
             inspectActionsRow, inspectDivideButton, inspectKillButton, cam, bacteria, foods, balanceConfig,
-            cell => division.StartDivisionAnimation(cell, bacteria, cellsRoot), StartDeathAnimation);
+            cell => division.StartDivisionAnimation(cell, bacteria, worldFactory.CellsRoot), lifecycleSystem.StartDeath);
         UpdateHUDVisibility();
 
         // Hide any leftover UI panels from scene
@@ -428,10 +415,11 @@ public class BacteriaSim : MonoBehaviour
         restartBg.color = new Color(0.70f, 0.26f, 0.26f, 1f);
         restartButton = restartGo.AddComponent<Button>();
         restartButton.targetGraphic = restartBg;
-        SetButtonColors(restartButton, new Color(0.70f, 0.26f, 0.26f, 1f), new Color(0.82f, 0.34f, 0.34f, 1f), new Color(0.56f, 0.18f, 0.18f, 1f));
+        UiFactory.SetColors(restartButton, new Color(0.70f, 0.26f, 0.26f, 1f), new Color(0.82f, 0.34f, 0.34f, 1f),
+            new Color(0.56f, 0.18f, 0.18f, 1f), new Color(0.82f, 0.34f, 0.34f, 1f), new Color(0.3f, 0.3f, 0.3f, 0.6f));
         restartButton.onClick.AddListener(RequestRestart);
-        CreateHUDLabel(restartGo.transform, "Заново", 18, FontStyle.Bold, new Color(0.98f, 0.95f, 0.95f, 1f), TextAnchor.MiddleCenter);
-        StretchFull(restartGo.transform.Find("Label").GetComponent<RectTransform>());
+        UiFactory.StretchFull(UiFactory.CreateLabel(restartGo.transform, "Заново", 18, FontStyle.Bold,
+            new Color(0.98f, 0.95f, 0.95f, 1f), TextAnchor.MiddleCenter).rectTransform);
 
         // Inspect panel (bottom-left)
         inspectPanelGo = new GameObject("InspectPanel");
@@ -474,8 +462,8 @@ public class BacteriaSim : MonoBehaviour
         layout.childForceExpandWidth = true;
         layout.childForceExpandHeight = false;
 
-        inspectTitleText = CreateHUDLabel(inspectPanelGo.transform, "", 20, FontStyle.Bold, new Color(0.98f, 0.99f, 1f, 1f), TextAnchor.MiddleLeft).GetComponent<Text>();
-        inspectBodyText = CreateHUDLabel(inspectPanelGo.transform, "", 18, FontStyle.Normal, new Color(0.88f, 0.93f, 0.97f, 1f), TextAnchor.UpperLeft).GetComponent<Text>();
+        inspectTitleText = UiFactory.CreateLabel(inspectPanelGo.transform, "", 20, FontStyle.Bold, new Color(0.98f, 0.99f, 1f, 1f), TextAnchor.MiddleLeft);
+        inspectBodyText = UiFactory.CreateLabel(inspectPanelGo.transform, "", 18, FontStyle.Normal, new Color(0.88f, 0.93f, 0.97f, 1f), TextAnchor.UpperLeft);
         inspectBodyText.horizontalOverflow = HorizontalWrapMode.Wrap;
         inspectBodyText.verticalOverflow = VerticalWrapMode.Overflow;
         LayoutElement bodyLayout = inspectBodyText.GetComponent<LayoutElement>();
@@ -495,9 +483,13 @@ public class BacteriaSim : MonoBehaviour
         actionsLE.minHeight = 40f;
         actionsLE.preferredHeight = 40f;
 
-        inspectDivideButton = CreateActionButton(inspectActionsRow.transform, "Делить", new Color(0.20f, 0.50f, 0.76f, 1f), new Color(0.28f, 0.62f, 0.88f, 1f), new Color(0.15f, 0.40f, 0.64f, 1f));
+        inspectDivideButton = UiFactory.CreateButton(inspectActionsRow.transform, "ДелитьButton", "Делить",
+            new Color(0.20f, 0.50f, 0.76f, 1f), new Color(0.28f, 0.62f, 0.88f, 1f), new Color(0.15f, 0.40f, 0.64f, 1f),
+            new Color(0.3f, 0.3f, 0.3f, 0.6f));
 
-        inspectKillButton = CreateActionButton(inspectActionsRow.transform, "Убить", new Color(0.66f, 0.26f, 0.26f, 1f), new Color(0.78f, 0.34f, 0.34f, 1f), new Color(0.52f, 0.18f, 0.18f, 1f));
+        inspectKillButton = UiFactory.CreateButton(inspectActionsRow.transform, "УбитьButton", "Убить",
+            new Color(0.66f, 0.26f, 0.26f, 1f), new Color(0.78f, 0.34f, 0.34f, 1f), new Color(0.52f, 0.18f, 0.18f, 1f),
+            new Color(0.3f, 0.3f, 0.3f, 0.6f));
 
         UIKeyboardNavigation.Prepare(hudCanvasGo.transform, null);
         inspectPanelGo.SetActive(false);
@@ -513,71 +505,6 @@ public class BacteriaSim : MonoBehaviour
 
         if (inspectionSystem != null)
             inspectionSystem.UpdateVisibility(simulationStarted, restartButton);
-    }
-
-    private Button CreateActionButton(Transform parent, string label, Color normal, Color highlighted, Color pressed)
-    {
-        GameObject go = new GameObject(label + "Button");
-        go.transform.SetParent(parent, false);
-        Image bg = go.AddComponent<Image>();
-        bg.sprite = UISprites.Rounded(8f);
-        bg.type = Image.Type.Sliced;
-        bg.color = normal;
-        Button button = go.AddComponent<Button>();
-        button.targetGraphic = bg;
-        SetButtonColors(button, normal, highlighted, pressed);
-
-        LayoutElement le = go.AddComponent<LayoutElement>();
-        le.minHeight = 38f;
-        le.preferredHeight = 38f;
-        le.flexibleWidth = 1f;
-
-        GameObject textGo = CreateHUDLabel(go.transform, label, 18, FontStyle.Bold, new Color(0.98f, 0.99f, 1f, 1f), TextAnchor.MiddleCenter);
-        StretchFull(textGo.GetComponent<RectTransform>());
-        return button;
-    }
-
-    private void SetButtonColors(Button button, Color normal, Color highlighted, Color pressed)
-    {
-        ColorBlock colors = button.colors;
-        colors.normalColor = normal;
-        colors.highlightedColor = highlighted;
-        colors.pressedColor = pressed;
-        colors.selectedColor = highlighted;
-        colors.disabledColor = new Color(0.3f, 0.3f, 0.3f, 0.6f);
-        colors.colorMultiplier = 1f;
-        colors.fadeDuration = 0.08f;
-        button.colors = colors;
-    }
-
-    private GameObject CreateHUDLabel(Transform parent, string text, int fontSize, FontStyle style, Color color, TextAnchor alignment)
-    {
-        GameObject go = new GameObject("Label");
-        go.transform.SetParent(parent, false);
-        Text label = go.AddComponent<Text>();
-        label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        label.fontSize = fontSize;
-        label.fontStyle = style;
-        label.color = color;
-        label.alignment = alignment;
-        label.text = text;
-        label.horizontalOverflow = HorizontalWrapMode.Wrap;
-        label.verticalOverflow = VerticalWrapMode.Overflow;
-        label.supportRichText = false;
-        label.raycastTarget = false;
-
-        LayoutElement le = go.AddComponent<LayoutElement>();
-        le.minHeight = fontSize + 8;
-        le.flexibleWidth = 1f;
-        return go;
-    }
-
-    private void StretchFull(RectTransform rect)
-    {
-        rect.anchorMin = Vector2.zero;
-        rect.anchorMax = Vector2.one;
-        rect.offsetMin = Vector2.zero;
-        rect.offsetMax = Vector2.zero;
     }
 
     private void UpdateBacteria(float deltaTime)
@@ -606,35 +533,12 @@ public class BacteriaSim : MonoBehaviour
             // Skip simulation updates for dying cells (division is physics-driven).
             if (cell.animState == Bacterium.AnimState.Dying)
             {
-                if (cell.rb != null) cell.rb.linearVelocity = Vector2.zero;
-                cell.status = BacteriumStatusResolver.Resolve(
-                    false,
-                    true,
-                    false, cell.wantToAttack, cell.wantsToFlee, cell.postImpulseFleeTimer > 0f);
-
-                cell.animTimer += deltaTime;
-                float t = Mathf.Clamp01(cell.animTimer / deathAnimDuration);
-                cell.animScale = 1f - t;
-                if (t >= 1f)
-                {
-                    foodSystem.SpawnDeathFood(cell, cell.divisionMemoryEnergy);
-                    physics.DestroyBacteriumBody(cell);
+                if (lifecycleSystem.TickDying(cell, deltaTime))
                     bacteria.RemoveAt(i);
-                }
                 continue;
             }
 
-            // Update post-division timers
-            if (cell.divisionSeparationTimer > 0f)
-            {
-                cell.divisionSeparationTimer -= deltaTime;
-                if (cell.divisionSeparationTimer < 0f) cell.divisionSeparationTimer = 0f;
-            }
-            if (cell.divisionSpeedRampTimer > 0f)
-            {
-                cell.divisionSpeedRampTimer -= deltaTime;
-                if (cell.divisionSpeedRampTimer < 0f) cell.divisionSpeedRampTimer = 0f;
-            }
+            lifecycleSystem.TickDivisionTimers(cell, deltaTime);
 
             // Determine attack chance based on enemy presence, ally density, and energy
             combat.DetermineAttackChance(cell, bacteria, simulationRandom);
@@ -646,9 +550,9 @@ public class BacteriaSim : MonoBehaviour
             cell.energy -= energyCost * deltaTime;
 
             movement.UpdateMovement(cell, deltaTime, bacteria, foods,
-                FindNearestFoodIndex,
+                feedingSystem.FindNearestFoodIndex,
                 foodSystem.GetWorldBounds(), simulationRandom);
-            EatFoodOnContact(cell);
+            feedingSystem.EatOnContact(cell);
 
             // Clamp energy (upper bound)
             cell.energy = Mathf.Min(cell.energy, cell.energyCapacity);
@@ -656,7 +560,7 @@ public class BacteriaSim : MonoBehaviour
             // IMMEDIATE death check: die as soon as energy reaches 0 (before division check)
             if (cell.energy <= 0f)
             {
-                StartDeathAnimation(cell);
+                lifecycleSystem.StartDeath(cell);
                 continue;
             }
 
@@ -668,7 +572,7 @@ public class BacteriaSim : MonoBehaviour
                     BacteriaEnergySystem.MinDivisionChance, cell.divisionChanceMax, energyFraction);
                 if (simulationRandom.Value() < divisionChance)
                 {
-                    division.StartDivisionAnimation(cell, bacteria, cellsRoot);
+                    division.StartDivisionAnimation(cell, bacteria, worldFactory.CellsRoot);
                 }
             }
 
@@ -678,69 +582,10 @@ public class BacteriaSim : MonoBehaviour
         UpdateEnemyPopulation(deltaTime);
     }
 
-    private void EatFoodOnContact(Bacterium cell)
-    {
-        Vector2 center = cell.rb != null ? cell.rb.position : cell.pos;
-        float eatRadius = physics.CellRadius + balanceConfig.foodRadius;
-        Collider2D[] overlaps = Physics2D.OverlapCircleAll(center, eatRadius, 1 << physics.FoodLayer);
-
-        for (int i = 0; i < overlaps.Length; i++)
-        {
-            FoodPhysicsAgent agent = overlaps[i].GetComponent<FoodPhysicsAgent>();
-            if (agent == null || agent.food == null) continue;
-
-            Food food = agent.food;
-            if (food.eaterId != 0 || !foods.Contains(food)) continue;
-
-            float energyGained = food.amount * balanceConfig.foodEnergyGainMultiplier;
-            cell.energy = Mathf.Min(cell.energy + energyGained, cell.energyCapacity);
-            cell.eatingPulse = 1f;
-            food.eaterId = cell.teamId + 1;
-            foodSystem.RemoveFood(food);
-        }
-    }
-
-    private int FindNearestFoodIndex(Bacterium cell)
-    {
-        int best = -1;
-        float bestDistSq = cell.detectionRadius * cell.detectionRadius;
-
-        for (int i = 0; i < foods.Count; i++)
-        {
-            Food food = foods[i];
-            if (food.eaterId != 0) continue; // Already being eaten
-
-            float distSq = (food.pos - cell.pos).sqrMagnitude;
-            if (distSq >= bestDistSq) continue;
-            if (IsFoodClaimedByCloserAlly(cell, i, distSq)) continue;
-
-            bestDistSq = distSq;
-            best = i;
-        }
-        return best;
-    }
-
-    private bool IsFoodClaimedByCloserAlly(Bacterium self, int foodIndex, float selfDistSq)
-    {
-        Food food = foods[foodIndex];
-        for (int i = 0; i < bacteria.Count; i++)
-        {
-            Bacterium other = bacteria[i];
-            if (other == self) continue;
-            if (other.teamId != self.teamId) continue;
-            if (other.animState != Bacterium.AnimState.None) continue;
-
-            float otherDistSq = (food.pos - other.pos).sqrMagnitude;
-            if (otherDistSq > other.detectionRadius * other.detectionRadius) continue;
-            if (otherDistSq < selfDistSq) return true;
-        }
-        return false;
-    }
-
     /// <summary>Physics collision callback: damages both cells and separates their bodies.</summary>
     public void HandleBacteriaCollision(Bacterium cell, Collision2D collision)
     {
-        combat.HandleCollision(cell, collision, StartDeathAnimation, simulationRandom);
+        combat.HandleCollision(cell, collision, lifecycleSystem.StartDeath, simulationRandom);
     }
 
     private void UpdateEnemyPopulation(float deltaTime)
@@ -760,17 +605,6 @@ public class BacteriaSim : MonoBehaviour
                     SpawnEnemyCell();
             }
         }
-    }
-
-    private void StartDeathAnimation(Bacterium cell)
-    {
-        if (cell.animState != Bacterium.AnimState.None) return;
-
-        cell.animState = Bacterium.AnimState.Dying;
-        cell.animTimer = 0f;
-        cell.animScale = 1f;
-        if (cell.rb != null) cell.rb.linearVelocity = Vector2.zero;
-        GameLogger.LogDeath(cell, "energy_depleted");
     }
 
     private void SpawnEnemyCell()
@@ -819,269 +653,9 @@ public class BacteriaSim : MonoBehaviour
             divisionChanceMax = divisionChanceMax
         };
 
-        physics.AttachBacteriumBody(b, position, cellsRoot, bacteria, foods);
+        physics.AttachBacteriumBody(b, position, worldFactory.CellsRoot, bacteria, foods);
         physics.SetCollisionHandler(b, this);
         return b;
-    }
-
-    private void CreateDotSprite()
-    {
-        // Base white sprite for tinting - simple circle with soft edge
-        dotTex = new Texture2D(64, 64, TextureFormat.RGBA32, false);
-        dotTex.filterMode = FilterMode.Bilinear;
-        Color[] pixels = new Color[64 * 64];
-        for (int y = 0; y < 64; y++)
-        {
-            for (int x = 0; x < 64; x++)
-            {
-                float dx = (x - SpriteCenter) / SpriteCenter;
-                float dy = (y - SpriteCenter) / SpriteCenter;
-                float dist = Mathf.Sqrt(dx * dx + dy * dy);
-                float alpha = Mathf.Clamp01(1f - dist * SpriteAlphaFalloff);
-                alpha = Mathf.SmoothStep(0f, 1f, alpha);
-                pixels[y * 64 + x] = new Color(1f, 1f, 1f, alpha);
-            }
-        }
-        dotTex.SetPixels(pixels);
-        dotTex.Apply();
-        dotSprite = Sprite.Create(dotTex, new Rect(0, 0, 64, 64), new Vector2(0.5f, 0.5f), 64f);
-    }
-
-    private void CreateCellSprites()
-    {
-        cellSprites["player"] = CreateCellSprite(VisualTokens.PlayerMembrane, VisualTokens.PlayerCytoplasm);
-        cellSprites["enemy"] = CreateCellSprite(VisualTokens.EnemyMembrane, VisualTokens.EnemyCytoplasm);
-    }
-
-    private Sprite CreateCellSprite(Color membraneColor, Color cytoplasmColor)
-    {
-        int size = 96;
-        Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
-        tex.filterMode = FilterMode.Bilinear;
-        Color[] pixels = new Color[size * size];
-        float center = (size - 1) * 0.5f;
-        float outer = size * 0.37f;
-        float halo = size * 0.49f;
-
-        for (int y = 0; y < size; y++)
-        {
-            for (int x = 0; x < size; x++)
-            {
-                float dx = x - center;
-                float dy = y - center;
-                float dist = Mathf.Sqrt(dx * dx + dy * dy);
-
-                if (dist > halo)
-                {
-                    pixels[y * size + x] = Color.clear;
-                    continue;
-                }
-
-                if (dist > outer)
-                {
-                    float t = (halo - dist) / (halo - outer);
-                    Color glowColor = membraneColor;
-                    glowColor.a = 0f;
-                    pixels[y * size + x] = glowColor;
-                    continue;
-                }
-
-                float edge = dist / outer;
-                float light = Mathf.Clamp01(0.5f + (-dx * 0.55f + dy * 0.83f) / (outer * CellLightingOuterMul));
-                Color c = Color.Lerp(cytoplasmColor * 0.55f, Color.Lerp(cytoplasmColor, Color.white, 0.20f), light);
-                c = Color.Lerp(c, membraneColor * 0.80f, Mathf.SmoothStep(0.78f, 0.96f, edge));
-
-                float innerRing = Mathf.SmoothStep(0.58f, 0.74f, edge) * (1f - Mathf.SmoothStep(0.74f, 0.86f, edge));
-                c = Color.Lerp(c, Color.Lerp(membraneColor, Color.white, 0.35f), innerRing * 0.25f);
-
-                float nucleus = 1f - Mathf.SmoothStep(0f, 0.34f, edge);
-                c = Color.Lerp(c, cytoplasmColor * 0.45f, nucleus * 0.55f);
-
-                float hx = dx + outer * 0.35f;
-                float hy = dy - outer * 0.35f;
-                float spec = Mathf.Clamp01(1f - Mathf.Sqrt(hx * hx + hy * hy) / (outer * 0.28f));
-                c = Color.Lerp(c, Color.white, spec * 0.22f);
-
-                float noise = Mathf.PerlinNoise(x * 0.18f, y * 0.18f);
-                c *= 0.92f + noise * 0.16f;
-                c.a = 1f;
-                pixels[y * size + x] = c;
-            }
-        }
-        tex.SetPixels(pixels);
-        tex.Apply();
-        return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
-    }
-
-    private void CreateFoodSprites()
-    {
-        foodSprites = new Sprite[3];
-        foodColors = new Color[3];
-
-        Color[] membranes = { VisualTokens.FoodGreen, VisualTokens.FoodMint, VisualTokens.FoodLime };
-
-        for (int i = 0; i < foodSprites.Length; i++)
-        {
-            foodSprites[i] = CreateFoodCellSprite(membranes[i], Color.Lerp(membranes[i], Color.white, 0.60f));
-            foodColors[i] = Color.white;
-        }
-    }
-
-    private Sprite CreateFoodCellSprite(Color membraneColor, Color innerColor)
-    {
-        int size = 64;
-        Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
-        tex.filterMode = FilterMode.Bilinear;
-        Color[] pixels = new Color[size * size];
-        float center = (size - 1) * 0.5f;
-        float outer = size * 0.30f;
-        float halo = size * 0.49f;
-
-        for (int y = 0; y < size; y++)
-        {
-            for (int x = 0; x < size; x++)
-            {
-                float dx = x - center;
-                float dy = y - center;
-                float dist = Mathf.Sqrt(dx * dx + dy * dy);
-
-                if (dist > halo)
-                {
-                    pixels[y * size + x] = Color.clear;
-                    continue;
-                }
-
-                if (dist > outer)
-                {
-                    float t = (halo - dist) / (halo - outer);
-                    Color glow = membraneColor;
-                    glow.a = 0f;
-                    pixels[y * size + x] = glow;
-                    continue;
-                }
-
-                float edge = dist / outer;
-                Color c = Color.Lerp(innerColor, membraneColor, Mathf.SmoothStep(0.55f, 1f, edge));
-                float core = 1f - Mathf.SmoothStep(0f, 0.55f, edge);
-                c = Color.Lerp(c, Color.white, core * 0.45f);
-
-                float vertical = Mathf.Clamp01(1f - Mathf.Abs(dx) / (outer * 0.10f)) *
-                    Mathf.Clamp01(1f - Mathf.Abs(dy) / (outer * 0.70f));
-                float horizontal = Mathf.Clamp01(1f - Mathf.Abs(dy) / (outer * 0.10f)) *
-                    Mathf.Clamp01(1f - Mathf.Abs(dx) / (outer * 0.70f));
-                c = Color.Lerp(c, Color.white, Mathf.Max(vertical, horizontal) * 0.35f);
-                c.a = 1f;
-                pixels[y * size + x] = c;
-            }
-        }
-        tex.SetPixels(pixels);
-        tex.Apply();
-        return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
-    }
-
-    private void CreateBackground()
-    {
-        int size = 1024;
-        backgroundTexture = new Texture2D(size, size, TextureFormat.RGBA32, false);
-        backgroundTexture.filterMode = FilterMode.Bilinear;
-        backgroundTexture.wrapMode = TextureWrapMode.Clamp;
-        Color[] pixels = new Color[size * size];
-
-        Color deep = VisualTokens.FieldDeep;
-        Color lit = VisualTokens.FieldLit;
-
-        for (int y = 0; y < size; y++)
-        {
-            for (int x = 0; x < size; x++)
-            {
-                float cloud = Mathf.PerlinNoise(x * 0.004f, y * 0.004f) * 0.65f +
-                    Mathf.PerlinNoise(x * 0.014f + 40f, y * 0.014f + 40f) * 0.35f;
-                Color c = Color.Lerp(deep, lit, cloud);
-
-                float gx = Mathf.Abs(Mathf.Repeat(x / 64f, 1f) - 0.5f) * 2f;
-                float gy = Mathf.Abs(Mathf.Repeat(y / 64f, 1f) - 0.5f) * 2f;
-                float grid = Mathf.SmoothStep(0.965f, 1f, Mathf.Max(gx, gy)) * 0.045f;
-                c += new Color(grid * 0.5f, grid * 0.9f, grid * 0.8f, 0f);
-
-                float speck = Mathf.PerlinNoise(x * 0.09f + 700f, y * 0.09f + 700f);
-                if (speck > 0.94f)
-                {
-                    float a = (speck - 0.94f) * 0.45f;
-                    c += new Color(a * 0.35f, a * 0.55f, a * 0.50f, 0f);
-                }
-
-                float u = x / (float)(size - 1);
-                float v = y / (float)(size - 1);
-                float vignette = Mathf.SmoothStep(0.28f, 0.72f,
-                    Mathf.Sqrt((u - 0.5f) * (u - 0.5f) + (v - 0.5f) * (v - 0.5f)));
-                c *= 1f - vignette * 0.22f;
-
-                pixels[y * size + x] = c;
-            }
-        }
-        backgroundTexture.SetPixels(pixels);
-        backgroundTexture.Apply();
-        float pixelsPerUnit = size / Mathf.Max(worldRect.width, worldRect.height);
-        backgroundSprite = Sprite.Create(backgroundTexture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), pixelsPerUnit);
-
-        GameObject bgGo = new GameObject("Background");
-        bgGo.transform.SetParent(transform, false);
-        bgGo.transform.position = new Vector3(0, 0, 10f);
-        SpriteRenderer bgRenderer = bgGo.AddComponent<SpriteRenderer>();
-        bgRenderer.sprite = backgroundSprite;
-        bgRenderer.sortingOrder = -100;
-
-        CreateBorderLines(bgGo.transform);
-    }
-
-    private void CreateBorderLines(Transform parent)
-    {
-        Texture2D lineTex = new Texture2D(4, 4, TextureFormat.RGBA32, false);
-        Color[] pixels = new Color[16];
-        for (int i = 0; i < pixels.Length; i++) pixels[i] = Color.white;
-        lineTex.SetPixels(pixels);
-        lineTex.Apply();
-        Sprite line = Sprite.Create(lineTex, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 4f);
-
-        float cx = worldRect.center.x;
-        float cy = worldRect.center.y;
-        float w = worldRect.width;
-        float h = worldRect.height;
-        Color glow = new Color(VisualTokens.Accent.r, VisualTokens.Accent.g, VisualTokens.Accent.b, 0.12f);
-        Color core = new Color(VisualTokens.Accent.r, VisualTokens.Accent.g, VisualTokens.Accent.b, 0.42f);
-
-        AddBorderLine(parent, line, new Vector2(cx, worldRect.yMin), new Vector2(w, 0.14f), glow, -60);
-        AddBorderLine(parent, line, new Vector2(cx, worldRect.yMax), new Vector2(w, 0.14f), glow, -60);
-        AddBorderLine(parent, line, new Vector2(worldRect.xMin, cy), new Vector2(0.14f, h), glow, -60);
-        AddBorderLine(parent, line, new Vector2(worldRect.xMax, cy), new Vector2(0.14f, h), glow, -60);
-
-        AddBorderLine(parent, line, new Vector2(cx, worldRect.yMin), new Vector2(w, 0.028f), core, -55);
-        AddBorderLine(parent, line, new Vector2(cx, worldRect.yMax), new Vector2(w, 0.028f), core, -55);
-        AddBorderLine(parent, line, new Vector2(worldRect.xMin, cy), new Vector2(0.028f, h), core, -55);
-        AddBorderLine(parent, line, new Vector2(worldRect.xMax, cy), new Vector2(0.028f, h), core, -55);
-    }
-
-    private void AddBorderLine(Transform parent, Sprite sprite, Vector2 pos, Vector2 size, Color color, int order)
-    {
-        GameObject go = new GameObject("Border");
-        go.transform.SetParent(parent, false);
-        go.transform.position = new Vector3(pos.x, pos.y, 9f);
-        go.transform.localScale = new Vector3(size.x, size.y, 1f);
-        SpriteRenderer renderer = go.AddComponent<SpriteRenderer>();
-        renderer.sprite = sprite;
-        renderer.color = color;
-        renderer.sortingOrder = order;
-    }
-
-    private void CreateRoots()
-    {
-        GameObject cellsGo = new GameObject("CellsRoot");
-        cellsGo.transform.SetParent(transform, false);
-        cellsRoot = cellsGo.transform;
-
-        GameObject foodsGo = new GameObject("FoodsRoot");
-        foodsGo.transform.SetParent(transform, false);
-        foodsRoot = foodsGo.transform;
     }
 
     private static Color GetTeamColor(int teamId)
@@ -1097,61 +671,20 @@ public class BacteriaSim : MonoBehaviour
     private void OnDestroy()
     {
         physics.ClearPhysicsBodies(bacteria, foods);
-        if (dotTex != null) Destroy(dotTex);
-        if (backgroundTexture != null) Destroy(backgroundTexture);
+        if (worldFactory != null) worldFactory.Dispose();
         GameLogger.Shutdown();
     }
 
     private void OnDrawGizmos()
     {
-        bool showWorldBounds = startScreen == null || startScreen.showWorldBounds;
-        bool showFoodSpawnBounds = startScreen == null || startScreen.showFoodSpawnBounds;
-        bool showDetectionRanges = startScreen == null || startScreen.showDetectionRanges;
-        Rect bounds = foodSystem != null ? foodSystem.GetWorldBounds() : worldRect;
-
-        if (showWorldBounds)
-        {
-            // Effective movement boundary: physics wall inner faces stop body centers here.
-            float m = movement.WorldBoundaryMargin;
-            Gizmos.color = new Color(0.2f, 0.9f, 0.9f, 0.45f);
-            Gizmos.DrawWireCube(new Vector3(bounds.center.x, bounds.center.y, 0f),
-                new Vector3(bounds.width - m * 2f, bounds.height - m * 2f, 1f));
-
-            // Hard world edge; food and cells are contained by colliders.
-            Gizmos.color = new Color(0.2f, 0.7f, 0.9f, 0.2f);
-            Gizmos.DrawWireCube(new Vector3(bounds.center.x, bounds.center.y, 0f),
-                new Vector3(bounds.width, bounds.height, 1f));
-        }
-
-        if (showFoodSpawnBounds)
-        {
-            // Food spawns inside the reachable inset; collision walls keep it there.
-            Gizmos.color = new Color(1f, 0.8f, 0.2f, 0.35f);
-            Gizmos.DrawWireCube(new Vector3(bounds.center.x, bounds.center.y, 0f),
-                new Vector3(bounds.width - movement.WorldBoundaryMargin * 2f, bounds.height - movement.WorldBoundaryMargin * 2f, 1f));
-        }
-
         Bacterium inspected = inspectionSystem == null ? null : inspectionSystem.InspectedBacterium;
-        if (showDetectionRanges || inspected != null)
-        {
-            Gizmos.color = new Color(0.8f, 0.5f, 0.2f, 0.4f);
-            if (showDetectionRanges)
-            {
-                foreach (var cell in bacteria)
-                {
-                    DrawDetectionRadius(cell);
-                }
-            }
-            if (inspected != null)
-            {
-                DrawDetectionRadius(inspected);
-            }
-        }
-    }
-
-    private void DrawDetectionRadius(Bacterium cell)
-    {
-        if (cell == null || cell.detectionRadius <= 0f) return;
-        Gizmos.DrawWireSphere(new Vector3(cell.pos.x, cell.pos.y, 0f), cell.detectionRadius);
+        BacteriaDebugGizmos.Draw(
+            startScreen == null || startScreen.showWorldBounds,
+            startScreen == null || startScreen.showFoodSpawnBounds,
+            startScreen == null || startScreen.showDetectionRanges,
+            foodSystem != null ? foodSystem.GetWorldBounds() : worldRect,
+            movement.WorldBoundaryMargin,
+            bacteria,
+            inspected);
     }
 }

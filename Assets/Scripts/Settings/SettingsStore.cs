@@ -1,0 +1,158 @@
+using UnityEngine;
+
+/// <summary>Persistence, ranges and validation for start-screen settings.</summary>
+public static class SettingsStore
+{
+    public const float MinFoodSpawnRate = 1f;
+    public const float MaxFoodSpawnRate = 40f;
+    public const float MinFoodEnergy = 1f;
+    public const float MaxFoodEnergy = 50f;
+    public const int MinPlayerStart = 1;
+    public const int MaxPlayerStart = 10;
+    public const int MinEnemyStart = 0;
+    public const int MaxEnemyStart = 50;
+    public const float MinBacteriaSpeed = 0.5f;
+    public const float MaxBacteriaSpeed = 10f;
+    public const float MinBacteriaEnergy = 10f;
+    public const float MaxBacteriaEnergy = 500f;
+    public const float MinBacteriaSearch = 0.5f;
+    public const float MaxBacteriaSearch = 15f;
+    public const float MinDivisionChance = 0f;
+    public const float MaxDivisionChance = 20f;
+
+    private const string PrefFoodSpawnRate = "GameSettings_FoodSpawnRate";
+    private const string PrefFoodEnergy = "GameSettings_FoodEnergy";
+    private const string PrefPlayerStartCount = "GameSettings_PlayerStartCount";
+    private const string PrefEnemyStartCount = "GameSettings_EnemyStartCount";
+    private const string PrefPlayerSpeed = "GameSettings_PlayerSpeed";
+    private const string PrefPlayerEnergy = "GameSettings_PlayerEnergy";
+    private const string PrefPlayerSearch = "GameSettings_PlayerSearch";
+    private const string PrefPlayerDivision = "GameSettings_PlayerDivision";
+    private const string PrefEnemySpeed = "GameSettings_EnemySpeed";
+    private const string PrefEnemyEnergy = "GameSettings_EnemyEnergy";
+    private const string PrefEnemySearch = "GameSettings_EnemySearch";
+    private const string PrefEnemyDivision = "GameSettings_EnemyDivision";
+
+    public static SimulationSettings Load(SimulationSettings defaults)
+    {
+        SimulationSettings settings = SimulationSettings.CreateDefaults(
+            PlayerPrefs.GetFloat(PrefFoodSpawnRate, defaults.FoodSpawnRate),
+            PlayerPrefs.GetFloat(PrefFoodEnergy, defaults.FoodEnergy),
+            PlayerPrefs.GetInt(PrefPlayerStartCount, defaults.PlayerStartCount),
+            PlayerPrefs.GetInt(PrefEnemyStartCount, defaults.EnemyStartCount),
+            PlayerPrefs.GetFloat(PrefPlayerSpeed, defaults.PlayerSpeed),
+            PlayerPrefs.GetFloat(PrefPlayerEnergy, defaults.PlayerEnergyCapacity),
+            PlayerPrefs.GetFloat(PrefPlayerSearch, defaults.PlayerSearchRadius),
+            PlayerPrefs.GetFloat(PrefPlayerDivision, defaults.PlayerDivisionChance),
+            PlayerPrefs.GetFloat(PrefEnemySpeed, defaults.EnemySpeed),
+            PlayerPrefs.GetFloat(PrefEnemyEnergy, defaults.EnemyEnergyCapacity),
+            PlayerPrefs.GetFloat(PrefEnemySearch, defaults.EnemySearchRadius),
+            PlayerPrefs.GetFloat(PrefEnemyDivision, defaults.EnemyDivisionChance));
+        Clamp(settings);
+        return settings;
+    }
+
+    public static void Save(SimulationSettings settings)
+    {
+        PlayerPrefs.SetFloat(PrefFoodSpawnRate, settings.FoodSpawnRate);
+        PlayerPrefs.SetFloat(PrefFoodEnergy, settings.FoodEnergy);
+        PlayerPrefs.SetInt(PrefPlayerStartCount, settings.PlayerStartCount);
+        PlayerPrefs.SetInt(PrefEnemyStartCount, settings.EnemyStartCount);
+        PlayerPrefs.SetFloat(PrefPlayerSpeed, settings.PlayerSpeed);
+        PlayerPrefs.SetFloat(PrefPlayerEnergy, settings.PlayerEnergyCapacity);
+        PlayerPrefs.SetFloat(PrefPlayerSearch, settings.PlayerSearchRadius);
+        PlayerPrefs.SetFloat(PrefPlayerDivision, settings.PlayerDivisionChance);
+        PlayerPrefs.SetFloat(PrefEnemySpeed, settings.EnemySpeed);
+        PlayerPrefs.SetFloat(PrefEnemyEnergy, settings.EnemyEnergyCapacity);
+        PlayerPrefs.SetFloat(PrefEnemySearch, settings.EnemySearchRadius);
+        PlayerPrefs.SetFloat(PrefEnemyDivision, settings.EnemyDivisionChance);
+        PlayerPrefs.Save();
+    }
+
+    public static void Clamp(SimulationSettings settings)
+    {
+        settings.FoodSpawnRate = Mathf.Clamp(settings.FoodSpawnRate, MinFoodSpawnRate, MaxFoodSpawnRate);
+        settings.FoodEnergy = Mathf.Clamp(settings.FoodEnergy, MinFoodEnergy, MaxFoodEnergy);
+        settings.PlayerStartCount = Mathf.Clamp(settings.PlayerStartCount, MinPlayerStart, MaxPlayerStart);
+        settings.EnemyStartCount = Mathf.Clamp(settings.EnemyStartCount, MinEnemyStart, MaxEnemyStart);
+        settings.PlayerSpeed = Mathf.Clamp(settings.PlayerSpeed, MinBacteriaSpeed, MaxBacteriaSpeed);
+        settings.PlayerEnergyCapacity = Mathf.Clamp(settings.PlayerEnergyCapacity, MinBacteriaEnergy, MaxBacteriaEnergy);
+        settings.PlayerSearchRadius = Mathf.Clamp(settings.PlayerSearchRadius, MinBacteriaSearch, MaxBacteriaSearch);
+        settings.PlayerDivisionChance = Mathf.Clamp(settings.PlayerDivisionChance, MinDivisionChance, MaxDivisionChance);
+        settings.EnemySpeed = Mathf.Clamp(settings.EnemySpeed, MinBacteriaSpeed, MaxBacteriaSpeed);
+        settings.EnemyEnergyCapacity = Mathf.Clamp(settings.EnemyEnergyCapacity, MinBacteriaEnergy, MaxBacteriaEnergy);
+        settings.EnemySearchRadius = Mathf.Clamp(settings.EnemySearchRadius, MinBacteriaSearch, MaxBacteriaSearch);
+        settings.EnemyDivisionChance = Mathf.Clamp(settings.EnemyDivisionChance, MinDivisionChance, MaxDivisionChance);
+    }
+
+    public static bool TryValidate(SimulationSettingsText raw, out SimulationSettings settings, out string error)
+    {
+        settings = null;
+        error = null;
+
+        if (!float.TryParse(raw.FoodSpawnRate, out float spawnRate) || spawnRate < MinFoodSpawnRate || spawnRate > MaxFoodSpawnRate)
+        {
+            error = $"Еда в сек: {MinFoodSpawnRate} - {MaxFoodSpawnRate}";
+            return false;
+        }
+        if (!float.TryParse(raw.FoodEnergy, out float energy) || energy < MinFoodEnergy || energy > MaxFoodEnergy)
+        {
+            error = $"Энергия еды: {MinFoodEnergy} - {MaxFoodEnergy}";
+            return false;
+        }
+        if (!int.TryParse(raw.PlayerStartCount, out int playerCount) || playerCount < MinPlayerStart || playerCount > MaxPlayerStart)
+        {
+            error = $"Игрок: {MinPlayerStart} - {MaxPlayerStart}";
+            return false;
+        }
+        if (!int.TryParse(raw.EnemyStartCount, out int enemyCount) || enemyCount < MinEnemyStart || enemyCount > MaxEnemyStart)
+        {
+            error = $"Враги: {MinEnemyStart} - {MaxEnemyStart}";
+            return false;
+        }
+        if (!float.TryParse(raw.PlayerSpeed, out float pSpeed) || pSpeed < MinBacteriaSpeed || pSpeed > MaxBacteriaSpeed)
+        {
+            error = $"Скорость игрока: {MinBacteriaSpeed:0.#} - {MaxBacteriaSpeed:0.#}";
+            return false;
+        }
+        if (!float.TryParse(raw.PlayerEnergyCapacity, out float pEnergy) || pEnergy < MinBacteriaEnergy || pEnergy > MaxBacteriaEnergy)
+        {
+            error = $"Энергия игрока: {MinBacteriaEnergy:0} - {MaxBacteriaEnergy:0}";
+            return false;
+        }
+        if (!float.TryParse(raw.PlayerSearchRadius, out float pSearch) || pSearch < MinBacteriaSearch || pSearch > MaxBacteriaSearch)
+        {
+            error = $"Поиск игрока: {MinBacteriaSearch:0.#} - {MaxBacteriaSearch:0.#}";
+            return false;
+        }
+        if (!float.TryParse(raw.EnemySpeed, out float eSpeed) || eSpeed < MinBacteriaSpeed || eSpeed > MaxBacteriaSpeed)
+        {
+            error = $"Скорость врага: {MinBacteriaSpeed:0.#} - {MaxBacteriaSpeed:0.#}";
+            return false;
+        }
+        if (!float.TryParse(raw.EnemyEnergyCapacity, out float eEnergy) || eEnergy < MinBacteriaEnergy || eEnergy > MaxBacteriaEnergy)
+        {
+            error = $"Энергия врага: {MinBacteriaEnergy:0} - {MaxBacteriaEnergy:0}";
+            return false;
+        }
+        if (!float.TryParse(raw.EnemySearchRadius, out float eSearch) || eSearch < MinBacteriaSearch || eSearch > MaxBacteriaSearch)
+        {
+            error = $"Поиск врага: {MinBacteriaSearch:0.#} - {MaxBacteriaSearch:0.#}";
+            return false;
+        }
+        if (!float.TryParse(raw.PlayerDivisionChance, out float pDivision) || pDivision < MinDivisionChance || pDivision > MaxDivisionChance)
+        {
+            error = $"Размножение игрока: {MinDivisionChance:0.#} - {MaxDivisionChance:0.#}%";
+            return false;
+        }
+        if (!float.TryParse(raw.EnemyDivisionChance, out float eDivision) || eDivision < MinDivisionChance || eDivision > MaxDivisionChance)
+        {
+            error = $"Размножение врага: {MinDivisionChance:0.#} - {MaxDivisionChance:0.#}%";
+            return false;
+        }
+
+        settings = SimulationSettings.CreateDefaults(spawnRate, energy, playerCount, enemyCount,
+            pSpeed, pEnergy, pSearch, pDivision, eSpeed, eEnergy, eSearch, eDivision);
+        return true;
+    }
+}

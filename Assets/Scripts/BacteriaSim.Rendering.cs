@@ -17,8 +17,6 @@ public sealed class BacteriaRenderSystem
     private readonly List<SpriteRenderer> bodyRenderers = new List<SpriteRenderer>();
     private readonly List<SpriteRenderer> coreRenderers = new List<SpriteRenderer>();
     private readonly List<SpriteRenderer> foodRenderers = new List<SpriteRenderer>();
-    private readonly List<SpriteRenderer> animBodyRenderers = new List<SpriteRenderer>(); // For division ghost cells
-    private readonly List<SpriteRenderer> animCoreRenderers = new List<SpriteRenderer>();
     private readonly Transform cellsRoot;
     private readonly Transform foodsRoot;
 
@@ -39,8 +37,6 @@ public sealed class BacteriaRenderSystem
         bodyRenderers.Clear();
         coreRenderers.Clear();
         foodRenderers.Clear();
-        animBodyRenderers.Clear();
-        animCoreRenderers.Clear();
     }
 
     public void Sync(List<Bacterium> bacteria, List<Food> foods, float totalTime)
@@ -60,7 +56,6 @@ public sealed class BacteriaRenderSystem
         }
 
         SyncBodyAndCorePools(bacteria);
-        DisableAnimPool();
 
         for (int i = 0; i < bacteria.Count; i++)
         {
@@ -186,38 +181,6 @@ public sealed class BacteriaRenderSystem
         }
         for (int i = 0; i < coreRenderers.Count; i++)
             coreRenderers[i].enabled = i < bacteria.Count;
-    }
-
-    private void SyncAnimPools()
-    {
-        // Animation pools need 2 renderers per dividing cell (2 ghost cells)
-        // Max 2 per cell, so allocate 2 * bacteria.Count
-        int maxAnim = 0;
-        // Expand on demand
-    }
-
-    private void DisableAnimPool()
-    {
-        for (int i = 0; i < animBodyRenderers.Count; i++) animBodyRenderers[i].enabled = false;
-        for (int i = 0; i < animCoreRenderers.Count; i++) animCoreRenderers[i].enabled = false;
-    }
-
-    private void EnsureAnimPoolCapacity(int required)
-    {
-        while (animBodyRenderers.Count < required)
-        {
-            GameObject goBody = new GameObject("AnimBody");
-            goBody.transform.SetParent(cellsRoot, false);
-            SpriteRenderer rendererBody = goBody.AddComponent<SpriteRenderer>();
-            rendererBody.sprite = dotSprite;
-            animBodyRenderers.Add(rendererBody);
-
-            GameObject goCore = new GameObject("AnimCore");
-            goCore.transform.SetParent(cellsRoot, false);
-            SpriteRenderer rendererCore = goCore.AddComponent<SpriteRenderer>();
-            rendererCore.sprite = dotSprite;
-            animCoreRenderers.Add(rendererCore);
-        }
     }
 
     private void SyncPool<T>(List<T> source, List<SpriteRenderer> pool, Transform root, int sortingOrder = 10)
