@@ -7,6 +7,8 @@ public static class SettingsStore
     public const float MaxFoodSpawnRate = 40f;
     public const float MinFoodEnergy = 1f;
     public const float MaxFoodEnergy = 50f;
+    public const int MinInitialFood = 1;
+    public const int MaxInitialFood = 500;
     public const int MinPlayerStart = 1;
     public const int MaxPlayerStart = 10;
     public const int MinEnemyStart = 0;
@@ -24,6 +26,7 @@ public static class SettingsStore
 
     private const string PrefFoodSpawnRate = "GameSettings_FoodSpawnRate";
     private const string PrefFoodEnergy = "GameSettings_FoodEnergy";
+    private const string PrefInitialFoodCount = "GameSettings_InitialFoodCount";
     private const string PrefPlayerStartCount = "GameSettings_PlayerStartCount";
     private const string PrefEnemyStartCount = "GameSettings_EnemyStartCount";
     private const string PrefPlayerSpeed = "GameSettings_PlayerSpeed";
@@ -41,6 +44,7 @@ public static class SettingsStore
         SimulationSettings settings = SimulationSettings.CreateDefaults(
             PlayerPrefs.GetFloat(PrefFoodSpawnRate, defaults.FoodSpawnRate),
             PlayerPrefs.GetFloat(PrefFoodEnergy, defaults.FoodEnergy),
+            PlayerPrefs.GetInt(PrefInitialFoodCount, defaults.InitialFoodCount),
             PlayerPrefs.GetInt(PrefPlayerStartCount, defaults.PlayerStartCount),
             PlayerPrefs.GetInt(PrefEnemyStartCount, defaults.EnemyStartCount),
             PlayerPrefs.GetFloat(PrefPlayerSpeed, defaults.PlayerSpeed),
@@ -60,6 +64,7 @@ public static class SettingsStore
     {
         PlayerPrefs.SetFloat(PrefFoodSpawnRate, settings.FoodSpawnRate);
         PlayerPrefs.SetFloat(PrefFoodEnergy, settings.FoodEnergy);
+        PlayerPrefs.SetInt(PrefInitialFoodCount, settings.InitialFoodCount);
         PlayerPrefs.SetInt(PrefPlayerStartCount, settings.PlayerStartCount);
         PlayerPrefs.SetInt(PrefEnemyStartCount, settings.EnemyStartCount);
         PlayerPrefs.SetFloat(PrefPlayerSpeed, settings.PlayerSpeed);
@@ -78,6 +83,7 @@ public static class SettingsStore
     {
         settings.FoodSpawnRate = Mathf.Clamp(settings.FoodSpawnRate, MinFoodSpawnRate, MaxFoodSpawnRate);
         settings.FoodEnergy = Mathf.Clamp(settings.FoodEnergy, MinFoodEnergy, MaxFoodEnergy);
+        settings.InitialFoodCount = Mathf.Clamp(settings.InitialFoodCount, MinInitialFood, MaxInitialFood);
         settings.PlayerStartCount = Mathf.Clamp(settings.PlayerStartCount, MinPlayerStart, MaxPlayerStart);
         settings.EnemyStartCount = Mathf.Clamp(settings.EnemyStartCount, MinEnemyStart, MaxEnemyStart);
         settings.PlayerSpeed = Mathf.Clamp(settings.PlayerSpeed, MinBacteriaSpeed, MaxBacteriaSpeed);
@@ -104,6 +110,11 @@ public static class SettingsStore
         if (!float.TryParse(raw.FoodEnergy, out float energy) || energy < MinFoodEnergy || energy > MaxFoodEnergy)
         {
             error = $"Энергия еды: {MinFoodEnergy} - {MaxFoodEnergy}";
+            return false;
+        }
+        if (!int.TryParse(raw.InitialFoodCount, out int initialFood) || initialFood < MinInitialFood || initialFood > MaxInitialFood)
+        {
+            error = $"Еда в начале: {MinInitialFood} - {MaxInitialFood}";
             return false;
         }
         if (!int.TryParse(raw.PlayerStartCount, out int playerCount) || playerCount < MinPlayerStart || playerCount > MaxPlayerStart)
@@ -163,7 +174,7 @@ public static class SettingsStore
             return false;
         }
 
-        settings = SimulationSettings.CreateDefaults(spawnRate, energy, playerCount, enemyCount,
+        settings = SimulationSettings.CreateDefaults(spawnRate, energy, initialFood, playerCount, enemyCount,
             pSpeed, pEnergy, pSearch, pDivision, eSpeed, eEnergy, eSearch, eDivision, mapSize);
         return true;
     }

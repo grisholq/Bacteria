@@ -3,6 +3,7 @@ public sealed class SimulationSettingsText
 {
     public string FoodSpawnRate;
     public string FoodEnergy;
+    public string InitialFoodCount;
     public string PlayerStartCount;
     public string EnemyStartCount;
     public string PlayerSpeed;

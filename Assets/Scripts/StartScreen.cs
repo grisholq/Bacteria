@@ -20,6 +20,10 @@ public sealed class StartScreen : MonoBehaviour
     private Slider foodEnergySlider;
     private InputField foodEnergyInput;
 
+    // Initial food count
+    private Slider initialFoodCountSlider;
+    private InputField initialFoodCountInput;
+
     // Player start count
     private Slider playerStartCountSlider;
     private InputField playerStartCountInput;
@@ -66,6 +70,7 @@ public sealed class StartScreen : MonoBehaviour
     [Header("Default Values")]
     [SerializeField] private float defaultFoodSpawnRate = 10f;
     [SerializeField] private float defaultFoodEnergy = 10f;
+    [SerializeField] private int defaultInitialFoodCount = 30;
     [SerializeField] private int defaultPlayerStartCount = 1;
     [SerializeField] private int defaultEnemyStartCount = 3;
     [SerializeField] private float defaultPlayerSpeed = 2f;
@@ -82,6 +87,7 @@ public sealed class StartScreen : MonoBehaviour
 
     public float FoodSpawnRate { get => settings.FoodSpawnRate; set => settings.FoodSpawnRate = value; }
     public float FoodEnergy { get => settings.FoodEnergy; set => settings.FoodEnergy = value; }
+    public int InitialFoodCount { get => settings.InitialFoodCount; set => settings.InitialFoodCount = value; }
     public int PlayerStartCount { get => settings.PlayerStartCount; set => settings.PlayerStartCount = value; }
     public int EnemyStartCount { get => settings.EnemyStartCount; set => settings.EnemyStartCount = value; }
     public float PlayerSpeed { get => settings.PlayerSpeed; set => settings.PlayerSpeed = value; }
@@ -131,7 +137,7 @@ public sealed class StartScreen : MonoBehaviour
     private SimulationSettings CreateDefaultSettings()
     {
         return SimulationSettings.CreateDefaults(defaultFoodSpawnRate, defaultFoodEnergy,
-            defaultPlayerStartCount, defaultEnemyStartCount, defaultPlayerSpeed,
+            defaultInitialFoodCount, defaultPlayerStartCount, defaultEnemyStartCount, defaultPlayerSpeed,
             defaultPlayerEnergyCapacity, defaultPlayerSearchRadius, defaultPlayerDivisionChance,
             defaultEnemySpeed, defaultEnemyEnergyCapacity, defaultEnemySearchRadius,
             defaultEnemyDivisionChance, defaultMapSize);
@@ -239,6 +245,11 @@ public sealed class StartScreen : MonoBehaviour
             FoodEnergy, SettingsStore.MinFoodEnergy, SettingsStore.MaxFoodEnergy, "F1",
             out foodEnergySlider, out foodEnergyInput,
             onValueChanged: v => { FoodEnergy = v; SyncSliderInput(foodEnergySlider, foodEnergyInput, v, "F1"); });
+        CreateSliderInputRow(worldPanel.transform, "Еда в начале", "Количество еды при старте игры",
+            InitialFoodCount, SettingsStore.MinInitialFood, SettingsStore.MaxInitialFood, "0",
+            out initialFoodCountSlider, out initialFoodCountInput,
+            onValueChanged: v => { InitialFoodCount = Mathf.RoundToInt(v); SyncSliderInput(initialFoodCountSlider, initialFoodCountInput, v, "0"); },
+            wholeNumbers: true);
 
         CreateSectionLabel(worldPanel.transform, "СТАРТОВАЯ ПОПУЛЯЦИЯ");
         CreateSliderInputRow(worldPanel.transform, "Клетки игрока", "Сколько ваших бактерий будет в начале",
@@ -794,6 +805,7 @@ public sealed class StartScreen : MonoBehaviour
         SyncSliderInput(mapSizeSlider, mapSizeInput, MapSize, "0");
         SyncSliderInput(foodSpawnRateSlider, foodSpawnRateInput, FoodSpawnRate, "F1");
         SyncSliderInput(foodEnergySlider, foodEnergyInput, FoodEnergy, "F1");
+        SyncSliderInput(initialFoodCountSlider, initialFoodCountInput, InitialFoodCount, "0");
         SyncSliderInput(playerStartCountSlider, playerStartCountInput, PlayerStartCount, "0");
         SyncSliderInput(enemyStartCountSlider, enemyStartCountInput, EnemyStartCount, "0");
         SyncSliderInput(playerSpeedSlider, playerSpeedInput, PlayerSpeed, "F1");
@@ -817,6 +829,7 @@ public sealed class StartScreen : MonoBehaviour
             MapSize = mapSizeInput.text,
             FoodSpawnRate = foodSpawnRateInput.text,
             FoodEnergy = foodEnergyInput.text,
+            InitialFoodCount = initialFoodCountInput.text,
             PlayerStartCount = playerStartCountInput.text,
             EnemyStartCount = enemyStartCountInput.text,
             PlayerSpeed = playerSpeedInput.text,

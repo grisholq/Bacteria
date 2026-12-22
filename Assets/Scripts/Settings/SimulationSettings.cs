@@ -3,6 +3,7 @@ public sealed class SimulationSettings
 {
     public float FoodSpawnRate { get; set; }
     public float FoodEnergy { get; set; }
+    public int InitialFoodCount { get; set; }
     public int PlayerStartCount { get; set; }
     public int EnemyStartCount { get; set; }
     public float PlayerSpeed { get; set; }
@@ -16,7 +17,7 @@ public sealed class SimulationSettings
     public float MapSize { get; set; }
 
     public static SimulationSettings CreateDefaults(float foodSpawnRate, float foodEnergy,
-        int playerStartCount, int enemyStartCount, float playerSpeed, float playerEnergyCapacity,
+        int initialFoodCount, int playerStartCount, int enemyStartCount, float playerSpeed, float playerEnergyCapacity,
         float playerSearchRadius, float playerDivisionChance, float enemySpeed,
         float enemyEnergyCapacity, float enemySearchRadius, float enemyDivisionChance,
         float mapSize)
@@ -25,6 +26,7 @@ public sealed class SimulationSettings
         {
             FoodSpawnRate = foodSpawnRate,
             FoodEnergy = foodEnergy,
+            InitialFoodCount = initialFoodCount,
             PlayerStartCount = playerStartCount,
             EnemyStartCount = enemyStartCount,
             PlayerSpeed = playerSpeed,

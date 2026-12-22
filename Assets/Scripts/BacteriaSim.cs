@@ -218,15 +218,14 @@ public class BacteriaSim : MonoBehaviour
         totalTime = 0f;
         foodSystem.ResetSpawnTimer();
 
-        GameLogger.LogFormat("SIM START: Player cells={0}, Enemy cells={1}, Food={2}, FoodEnergy={3}",
-            startScreen != null ? startScreen.PlayerStartCount : 1,
-            startScreen != null ? startScreen.EnemyStartCount : 3,
-            30, startScreen != null ? startScreen.FoodEnergy : 10f);
-
         // Use start screen values if available
         float foodEnergy = startScreen != null ? startScreen.FoodEnergy : 10f;
         int playerStartCount = startScreen != null ? startScreen.PlayerStartCount : 1;
         int enemyStartCount = startScreen != null ? startScreen.EnemyStartCount : 3;
+        int initialFoodCount = startScreen != null ? startScreen.InitialFoodCount : 30;
+
+        GameLogger.LogFormat("SIM START: Player cells={0}, Enemy cells={1}, Food={2}, FoodEnergy={3}",
+            playerStartCount, enemyStartCount, initialFoodCount, foodEnergy);
 
         // Spawn initial player cells (blue)
         for (int i = 0; i < playerStartCount; i++)
@@ -254,7 +253,7 @@ public class BacteriaSim : MonoBehaviour
 
         // Spawn initial food - use custom food energy
         // Initial food spreads over the whole map (inset caps proportionally, so tiny maps never collapse to a point)
-        int initialFoodPieces = 30;
+        int initialFoodPieces = initialFoodCount;
         Rect initialFoodArea = map.InsetBounds(BacteriaFoodSystem.FoodEdgeMargin);
         for (int i = 0; i < initialFoodPieces; i++)
         {
