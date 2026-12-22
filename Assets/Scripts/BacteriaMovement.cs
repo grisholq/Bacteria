@@ -10,7 +10,6 @@ public sealed class BacteriaMovement : IBacteriaMovement
     public float WanderTimerMin => 3f;
     public float WanderTimerMax => 8f;
     public float TargetEnemyCacheDuration => 0.5f;
-    public float BoundaryAvoidanceWeight => 2f;
     public float WorldBoundaryMargin => 1.5f;
     public float DivisionSpeedRampDuration => 2f;
 
@@ -43,8 +42,17 @@ public sealed class BacteriaMovement : IBacteriaMovement
                 Vector2 enemyPos = enemy.rb != null ? enemy.rb.position : enemy.pos;
                 Vector2 toEnemy = enemyPos - currentPos;
                 if (toEnemy.sqrMagnitude > 0.0001f) cell.fleeDirection = -toEnemy.normalized;
+
+                // Cornered against a wall: fleeing leads into the wall, so turn and fight.
+                if (toEnemy.sqrMagnitude > 0.0001f && IsCorneredByWall(currentPos, cell.fleeDirection, worldBounds))
+                {
+                    cell.wantsToFlee = false;
+                    cell.wantToAttack = true;
+                    desiredDir = toEnemy.normalized;
+                }
+                else desiredDir = cell.fleeDirection;
             }
-            desiredDir = cell.fleeDirection;
+            else desiredDir = cell.fleeDirection;
         }
         else if (enemyVisible && cell.wantToAttack)
         {
@@ -119,19 +127,47 @@ public sealed class BacteriaMovement : IBacteriaMovement
     private readonly Vector2[] wanderAllyPositions = new Vector2[16];
     private readonly int[] wanderAllyTeamIds = new int[16];
 
+    // Trigger zone extends one body radius past the margin line: a body resting on the
+    // wall collider stops with its center exactly on that line, where strict < never fires.
+    private float BoundaryTriggerMargin(Rect worldBounds) =>
+        Mathf.Min(worldBounds.width * 0.5f, Mathf.Min(WorldBoundaryMargin, worldBounds.width * 0.25f) + 0.3f);
+
+    // True when at a wall and fleeing mostly into it rather than along it (corner included).
+    private bool IsCorneredByWall(Vector2 pos, Vector2 fleeDirection, Rect worldBounds)
+    {
+        if (fleeDirection.sqrMagnitude < 0.0001f) return false;
+        Vector2 dir = fleeDirection.normalized;
+        float margin = BoundaryTriggerMargin(worldBounds);
+
+        float outwardSq = 0f;
+        Vector2 alongWall = dir;
+        if (pos.x < worldBounds.xMin + margin && dir.x < 0f) { outwardSq += dir.x * dir.x; alongWall.x = 0f; }
+        if (pos.x > worldBounds.xMax - margin && dir.x > 0f) { outwardSq += dir.x * dir.x; alongWall.x = 0f; }
+        if (pos.y < worldBounds.yMin + margin && dir.y < 0f) { outwardSq += dir.y * dir.y; alongWall.y = 0f; }
+        if (pos.y > worldBounds.yMax - margin && dir.y > 0f) { outwardSq += dir.y * dir.y; alongWall.y = 0f; }
+
+        return outwardSq > alongWall.sqrMagnitude;
+    }
+
     public Vector2 ApplyWorldBoundaryAvoidance(Bacterium cell, Vector2 desiredDir, Rect worldBounds)
     {
-        float margin = Mathf.Min(WorldBoundaryMargin, worldBounds.width * 0.25f);
-        Vector2 inward = Vector2.zero;
+        float margin = BoundaryTriggerMargin(worldBounds);
+        bool nearLeft = cell.pos.x < worldBounds.xMin + margin;
+        bool nearRight = cell.pos.x > worldBounds.xMax - margin;
+        bool nearBottom = cell.pos.y < worldBounds.yMin + margin;
+        bool nearTop = cell.pos.y > worldBounds.yMax - margin;
 
-        if (cell.pos.x < worldBounds.xMin + margin) inward.x = 1f;
-        if (cell.pos.x > worldBounds.xMax - margin) inward.x = -1f;
-        if (cell.pos.y < worldBounds.yMin + margin) inward.y = 1f;
-        if (cell.pos.y > worldBounds.yMax - margin) inward.y = -1f;
+        if (!nearLeft && !nearRight && !nearBottom && !nearTop) return desiredDir;
 
-        if (inward.sqrMagnitude < 0.0001f) return desiredDir;
+        Vector2 inward = new Vector2((nearLeft ? 1f : 0f) + (nearRight ? -1f : 0f),
+            (nearBottom ? 1f : 0f) + (nearTop ? -1f : 0f));
         if (desiredDir.sqrMagnitude < 0.0001f) return inward.normalized;
-        return (desiredDir.normalized + inward.normalized * BoundaryAvoidanceWeight).normalized;
+
+        // Reflect only the outward normal component; tangential motion slides along the wall.
+        Vector2 reflected = desiredDir;
+        if ((nearLeft && reflected.x < 0f) || (nearRight && reflected.x > 0f)) reflected.x = -reflected.x;
+        if ((nearBottom && reflected.y < 0f) || (nearTop && reflected.y > 0f)) reflected.y = -reflected.y;
+        return reflected.normalized;
     }
 
     public Bacterium GetTargetEnemy(Bacterium cell, Dictionary<int, List<Bacterium>> bacteriaByTeam, SimulationRandom random)
