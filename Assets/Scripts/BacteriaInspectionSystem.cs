@@ -122,12 +122,15 @@ public sealed class BacteriaInspectionSystem
 
         if (target == Target.Food)
         {
-            title.text = "Еда";
-            title.color = VisualTokens.FoodMint;
+            bool bonus = inspectedFood.isMutagen;
+            title.text = bonus ? "Мутаген" : "Еда";
+            title.color = bonus ? new Color(0.85f, 0.65f, 1f) : VisualTokens.FoodMint;
+            rangeIndicator.enabled = false;
             energyBar.transform.parent.gameObject.SetActive(false);
-            panel.GetComponent<RectTransform>().sizeDelta = new Vector2(300, 144);
-            body.text = $"Энергия: {inspectedFood.amount:F1}\n" +
-                $"Радиус: {inspectedFood.radius:F2}";
+            panel.GetComponent<RectTransform>().sizeDelta = bonus ? new Vector2(430, 164) : new Vector2(300, 144);
+            body.text = bonus
+                ? $"Энергия: 0\nВсе характеристики +{Bacterium.MutagenPercent}% на {Bacterium.MutagenDuration:0} с\nПовторный подбор обновляет таймер"
+                : $"Энергия: {inspectedFood.amount:F1}\nРадиус: {inspectedFood.radius:F2}";
             actionsRow.SetActive(false);
             return;
         }
@@ -136,8 +139,7 @@ public sealed class BacteriaInspectionSystem
         float energyFraction = inspectedBacterium.energyCapacity > 0f
             ? inspectedBacterium.energy / inspectedBacterium.energyCapacity
             : 0f;
-        float divisionChancePercent = BacteriaEnergySystem.DivisionChance(
-            BacteriaEnergySystem.MinDivisionChance, inspectedBacterium.divisionChanceMax, energyFraction) * 100f;
+        float divisionChancePercent = inspectedBacterium.DivisionChance() * 100f;
         float energyCost = BacteriaEnergySystem.MaintenanceCost(inspectedBacterium.speed,
             inspectedBacterium.detectionRadius, inspectedBacterium.attack, inspectedBacterium.defense,
             inspectedBacterium.energyCapacity, balanceConfig.baseMaintenanceCost,
@@ -145,7 +147,8 @@ public sealed class BacteriaInspectionSystem
 
         title.text = $"Бактерия ({teamName})";
         title.color = inspectedBacterium.isEnemy ? VisualTokens.Rival : VisualTokens.Ally;
-        panel.GetComponent<RectTransform>().sizeDelta = new Vector2(430, 380);
+        bool boosted = inspectedBacterium.mutagenRemaining > 0f;
+        panel.GetComponent<RectTransform>().sizeDelta = new Vector2(430, boosted ? 440 : 380);
         energyBar.transform.parent.gameObject.SetActive(true);
         energyBar.color = energyFraction < 0.2f ? VisualTokens.Rival : VisualTokens.Mint;
         float amount = Mathf.MoveTowards(energyBar.rectTransform.anchorMax.x, Mathf.Clamp01(energyFraction), Time.unscaledDeltaTime * 4);
@@ -155,10 +158,12 @@ public sealed class BacteriaInspectionSystem
         killButton.interactable = alive;
         body.text =
             $"Статус: {BacteriumStatusLabels.Get(inspectedBacterium.status)}\n" +
-            $"Скорость: {inspectedBacterium.speed:F1}\n" +
-            $"Шанс деления: {divisionChancePercent:F1}% / сек\n" +
+            (boosted ? $"Мутаген +{Bacterium.MutagenPercent}% · {inspectedBacterium.mutagenRemaining:F1} с\n" +
+                $"Атака: {inspectedBacterium.attack:F2}   Защита: {inspectedBacterium.defense:F2}\n" : "") +
+            $"Скорость: {inspectedBacterium.speed:F2}\n" +
+            $"Шанс деления: {divisionChancePercent:F2}% / сек\n" +
             $"Энергия: {inspectedBacterium.energy:F1} / {inspectedBacterium.energyCapacity:F1}\n" +
-            $"Радиус обнаружения: {inspectedBacterium.detectionRadius:F1}\n" +
+            $"Радиус обнаружения: {inspectedBacterium.detectionRadius:F2}\n" +
             $"Расход: {energyCost:F2} / сек\n" +
             $"Плата за деление: {BacteriaEnergySystem.DivisionCost(inspectedBacterium.divisionChanceMax):F1}\n" +
             $"При смерти: {inspectedBacterium.divisionMemoryEnergy:F1} энергии еды";

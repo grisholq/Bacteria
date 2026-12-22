@@ -21,6 +21,7 @@
 | [spec/SPEC-physics-movement.md](spec/SPEC-physics-movement.md) | Physics migration requirements |
 | [spec/SPEC-acceleration-06.md](spec/SPEC-acceleration-06.md) | 0.6 s acceleration time · [plan](tasks/plan.md) · [checks](tasks/todo.md) |
 | [spec/SPEC-turn-03.md](spec/SPEC-turn-03.md) | 0.3 s reversal and 0.5 s acceleration |
+| [Food and mutagen](spec/capability-map.md#еда-и-мутаген--утверждённые-этапы) | Food shapes, temporary bonus and inspection UI |
 | [spec/PLAN-physics-movement.md](spec/PLAN-physics-movement.md) | Implementation plan |
 | [spec/TASKS-physics-movement.md](spec/TASKS-physics-movement.md) | Task breakdown (all done) |
 | [spec/SPEC-ally-aware-wander.md](spec/SPEC-ally-aware-wander.md) | Wander behavior spec |

@@ -53,6 +53,11 @@ public sealed class SimulationWorldFactory
 
     public void Dispose()
     {
+        foreach (var sprite in FoodSprites)
+        {
+            Object.Destroy(sprite.texture);
+            Object.Destroy(sprite);
+        }
         if (dotTex != null) Object.Destroy(dotTex);
         if (backgroundTexture != null) Object.Destroy(backgroundTexture);
         if (CoreSprite != null)
@@ -197,68 +202,61 @@ public sealed class SimulationWorldFactory
 
     private void CreateFoodSprites()
     {
-        FoodSprites = new Sprite[3];
-        FoodColors = new Color[3];
-
-        Color[] membranes = { VisualTokens.FoodGreen, VisualTokens.FoodMint, VisualTokens.FoodLime };
-
+        FoodSprites = new Sprite[Food.ShapeCount + 1];
+        FoodColors = new Color[FoodSprites.Length];
         for (int i = 0; i < FoodSprites.Length; i++)
         {
-            FoodSprites[i] = CreateFoodCellSprite(membranes[i], Color.Lerp(membranes[i], Color.white, 0.60f));
+            FoodSprites[i] = CreateFoodCellSprite(i);
             FoodColors[i] = Color.white;
         }
     }
 
-    private static Sprite CreateFoodCellSprite(Color membraneColor, Color innerColor)
+    private static float FoodDistance(int shape, Vector2 p)
     {
-        int size = 64;
-        Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
-        tex.filterMode = FilterMode.Bilinear;
-        Color[] pixels = new Color[size * size];
-        float center = (size - 1) * 0.5f;
-        float outer = size * 0.30f;
-        float halo = size * 0.49f;
-
-        for (int y = 0; y < size; y++)
+        switch (shape)
         {
-            for (int x = 0; x < size; x++)
+            case 1: return new Vector2(p.x * 0.83f, p.y * 1.22f).magnitude;
+            case 2: return new Vector2(Mathf.Abs(p.x) - 0.31f, p.y).magnitude * 1.55f;
+            case 3: return p.magnitude / (0.95f - 0.15f * Mathf.Sin(3f * Mathf.Atan2(p.y, p.x)));
+            case 4:
+                float angle = Mathf.Atan2(p.y, p.x);
+                return p.magnitude / (0.95f + 0.12f * Mathf.Cos(5f * angle) + 0.09f * Mathf.Sin(3f * angle));
+            case 5: return new Vector2(p.x, Mathf.Max(0f, Mathf.Abs(p.y) - 0.51f)).magnitude * 1.7f;
+            case Food.ShapeCount: return (Mathf.Abs(p.x) + Mathf.Abs(p.y)) * 0.77f;
+            default: return p.magnitude;
+        }
+    }
+
+    private static Sprite CreateFoodCellSprite(int shape)
+    {
+        const int size = 64;
+        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+        var pixels = new Color[size * size];
+        bool mutagen = shape == Food.ShapeCount;
+        Color membrane = mutagen ? new Color(0.72f, 0.26f, 1f) : new Color(0.16f, 0.94f, 0.42f);
+        Color center = new Color(0.84f, 1f, 0.54f);
+        for (int y = 0; y < size; y++)
+        for (int x = 0; x < size; x++)
+        {
+            Vector2 p = new Vector2(x - SpriteCenter, y - SpriteCenter) / (size * 0.32f);
+            float d = FoodDistance(shape, p);
+            float coverage = Mathf.Clamp01((1.04f - d) * 12f);
+            float halo = Mathf.Clamp01(1f - p.magnitude / 1.54f);
+            Color c = Color.Lerp(membrane, center, 1f - Mathf.SmoothStep(0f, 1f, d));
+            if (mutagen)
             {
-                float dx = x - center;
-                float dy = y - center;
-                float dist = Mathf.Sqrt(dx * dx + dy * dy);
-
-                if (dist > halo)
-                {
-                    pixels[y * size + x] = Color.clear;
-                    continue;
-                }
-
-                if (dist > outer)
-                {
-                    float t = (halo - dist) / (halo - outer);
-                    Color glow = membraneColor;
-                    glow.a = 0f;
-                    pixels[y * size + x] = glow;
-                    continue;
-                }
-
-                float edge = dist / outer;
-                Color c = Color.Lerp(innerColor, membraneColor, Mathf.SmoothStep(0.55f, 1f, edge));
-                float core = 1f - Mathf.SmoothStep(0f, 0.55f, edge);
-                c = Color.Lerp(c, Color.white, core * 0.45f);
-
-                float vertical = Mathf.Clamp01(1f - Mathf.Abs(dx) / (outer * 0.10f)) *
-                    Mathf.Clamp01(1f - Mathf.Abs(dy) / (outer * 0.70f));
-                float horizontal = Mathf.Clamp01(1f - Mathf.Abs(dy) / (outer * 0.10f)) *
-                    Mathf.Clamp01(1f - Mathf.Abs(dx) / (outer * 0.70f));
-                c = Color.Lerp(c, Color.white, Mathf.Max(vertical, horizontal) * 0.35f);
-                c.a = 1f;
-                pixels[y * size + x] = c;
+                float core = Mathf.InverseLerp(0.48f, 0.34f, p.magnitude);
+                c = Color.Lerp(membrane, new Color(1f, 0.81f, 0.18f), core);
             }
+            float rim = Mathf.Clamp01(1f - Mathf.Abs(d - 0.88f) * 12f);
+            float glint = Mathf.Clamp01(1f - (p - new Vector2(-0.25f, 0.34f)).sqrMagnitude * 23f);
+            c = Color.Lerp(c, Color.white, 0.34f * rim + 0.8f * glint);
+            c.a = Mathf.Lerp(0.45f * halo, 1f - 0.23f * d + 0.19f * rim, coverage);
+            pixels[y * size + x] = c;
         }
         tex.SetPixels(pixels);
         tex.Apply();
-        return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
+        return Sprite.Create(tex, new Rect(0, 0, size, size), Vector2.one * 0.5f, size);
     }
 
     private void CreateBackground(Transform parent)

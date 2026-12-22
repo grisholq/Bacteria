@@ -56,6 +56,58 @@ public sealed class Bacterium
     // Per-bacterium tunables (from start settings)
     public float divisionChanceMax = 0.07f;
 
+    public const float MutagenDuration = 10f;
+    public const int MutagenPercent = 5;
+    private const float MutagenFactor = 1f + MutagenPercent / 100f;
+    public float mutagenRemaining;
+    private (float speed, float capacity, float radius, float attack, float defense) beforeMutagen;
+
+    public void Consume(Food food, float gainMultiplier)
+    {
+        if (!food.isMutagen)
+        {
+            energy = Mathf.Min(energy + food.amount * gainMultiplier, energyCapacity);
+            return;
+        }
+
+        if (mutagenRemaining <= 0f)
+        {
+            beforeMutagen = (speed, energyCapacity, detectionRadius, attack, defense);
+            speed *= MutagenFactor;
+            energyCapacity *= MutagenFactor;
+            detectionRadius *= MutagenFactor;
+            attack *= MutagenFactor;
+            defense *= MutagenFactor;
+        }
+        mutagenRemaining = MutagenDuration;
+    }
+
+    public void TickMutagen(float deltaTime)
+    {
+        if (mutagenRemaining <= 0f) return;
+        if (mutagenRemaining > deltaTime)
+        {
+            mutagenRemaining -= deltaTime;
+            return;
+        }
+        ClearMutagen();
+        energy = Mathf.Min(energy, energyCapacity);
+    }
+
+    public void ClearMutagen()
+    {
+        if (mutagenRemaining <= 0f) return;
+        (speed, energyCapacity, detectionRadius, attack, defense) = beforeMutagen;
+        mutagenRemaining = 0f;
+    }
+
+    public float DivisionChance()
+    {
+        float fraction = energyCapacity > 0f ? energy / energyCapacity : 0f;
+        float chance = BacteriaEnergySystem.DivisionChance(BacteriaEnergySystem.MinDivisionChance, divisionChanceMax, fraction);
+        return mutagenRemaining > 0f ? Mathf.Min(1f, chance * MutagenFactor) : chance;
+    }
+
     // Physics runtime
     public GameObject go;
     public Rigidbody2D rb;
@@ -64,6 +116,9 @@ public sealed class Bacterium
 
 public sealed class Food
 {
+    public const int ShapeCount = 6;
+    public bool isMutagen;
+    public int SpriteIndex => isMutagen ? ShapeCount : variant;
     public Vector2 pos;
     public Vector2 vel; // velocity for ejected food (death drops)
     public float amount; // energy value

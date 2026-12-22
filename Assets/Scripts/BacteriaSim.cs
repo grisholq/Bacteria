@@ -579,6 +579,7 @@ public class BacteriaSim : MonoBehaviour
             Bacterium cell = bacteria[i];
             physics.SyncBacteriumFromBody(cell);
             cell.age += deltaTime;
+            cell.TickMutagen(deltaTime);
             cell.eatingPulse = Mathf.Max(0f, cell.eatingPulse - deltaTime / 0.28f);
             if (cell.battleDamageCooldown > 0f)
                 cell.battleDamageCooldown = Mathf.Max(0f, cell.battleDamageCooldown - deltaTime);
@@ -631,10 +632,7 @@ public class BacteriaSim : MonoBehaviour
             // Division check (once per second) - only for non-animating cells with positive energy
             if (checkDivisionThisFrame && cell.energy > 0f)
             {
-                float energyFraction = cell.energyCapacity > 0f ? cell.energy / cell.energyCapacity : 0f;
-                float divisionChance = BacteriaEnergySystem.DivisionChance(
-                    BacteriaEnergySystem.MinDivisionChance, cell.divisionChanceMax, energyFraction);
-                if (simulationRandom.Value() < divisionChance)
+                if (simulationRandom.Value() < cell.DivisionChance())
                 {
                     Divide(cell);
                 }

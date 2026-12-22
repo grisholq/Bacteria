@@ -6,7 +6,7 @@ public sealed class BacteriaRenderSystem
 {
     private const float FoodPulseFrequency = 2.4f;
     private const float FoodPulseOffsetPerItem = 0.7f;
-    private const float FoodPulseAmplitude = 0.10f;
+    private const float FoodPulseAmplitude = 0.035f;
     private const float FoodSizeMultiplier = 2.4f;
 
     private readonly Sprite dotSprite;
@@ -16,6 +16,7 @@ public sealed class BacteriaRenderSystem
     private readonly Dictionary<string, Sprite> cellSprites;
     private readonly BalanceConfig balanceConfig;
     private readonly List<SpriteRenderer> bodyRenderers = new List<SpriteRenderer>();
+    private readonly List<SpriteRenderer> mutagenGlows = new List<SpriteRenderer>();
     private readonly List<SpriteRenderer> coreRenderers = new List<SpriteRenderer>();
     private readonly List<SpriteRenderer> foodRenderers = new List<SpriteRenderer>();
     private readonly Transform cellsRoot;
@@ -37,6 +38,7 @@ public sealed class BacteriaRenderSystem
     public void ClearPools()
     {
         bodyRenderers.Clear();
+        mutagenGlows.Clear();
         coreRenderers.Clear();
         foodRenderers.Clear();
     }
@@ -47,7 +49,7 @@ public sealed class BacteriaRenderSystem
         for (int i = 0; i < foods.Count; i++)
         {
             SpriteRenderer renderer = foodRenderers[i];
-            int variant = Mathf.Clamp(foods[i].variant, 0, foodSprites.Length - 1);
+            int variant = foods[i].SpriteIndex;
             Vector3 position = new Vector3(foods[i].pos.x, foods[i].pos.y, 0f);
             renderer.transform.position = position;
             renderer.sprite = foodSprites[variant];
@@ -113,6 +115,14 @@ public sealed class BacteriaRenderSystem
             bodyRenderer.color = bodyColor;
             bodyRenderer.sortingOrder = 10;
 
+            var glow = mutagenGlows[i];
+            glow.enabled = bacterium.mutagenRemaining > 0f && !dying;
+            if (glow.enabled)
+            {
+                glow.transform.localScale = Vector3.one * (bodySize * 2.25f);
+                glow.color = new Color(0.76f, 0.29f, 1f, 0.9f + 0.1f * Mathf.Sin(phase));
+            }
+
             Color dim = Color.Lerp(new Color(0.12f, 0.16f, 0.2f), bacterium.baseColor, 0.24f);
             Color bright = Color.Lerp(bacterium.baseColor, Color.white, 0.68f);
             Color coreColor = Color.Lerp(dim, bright, energy);
@@ -139,9 +149,16 @@ public sealed class BacteriaRenderSystem
             SpriteRenderer renderer = go.AddComponent<SpriteRenderer>();
             renderer.sprite = dotSprite;
             bodyRenderers.Add(renderer);
+            var glow = new GameObject("MutagenGlow").AddComponent<SpriteRenderer>();
+            glow.transform.SetParent(shape, false);
+            glow.sprite = dotSprite;
+            glow.sortingOrder = 9;
+            mutagenGlows.Add(glow);
         }
         for (int i = 0; i < bodyRenderers.Count; i++)
             bodyRenderers[i].enabled = i < bacteria.Count;
+        for (int i = bacteria.Count; i < mutagenGlows.Count; i++)
+            mutagenGlows[i].enabled = false;
 
         // Core pool
         while (coreRenderers.Count < bacteria.Count)

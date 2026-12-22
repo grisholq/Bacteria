@@ -57,8 +57,7 @@ public sealed class BacteriaFeedingSystem
             if (food == null) continue;
             if (food.eaterId != 0 || !foods.Contains(food)) continue;
 
-            float gain = food.amount * balanceConfig.foodEnergyGainMultiplier;
-            cell.energy = Mathf.Min(cell.energy + gain, cell.energyCapacity);
+            cell.Consume(food, balanceConfig.foodEnergyGainMultiplier);
             cell.eatingPulse = 1f;
             Eaten?.Invoke(cell, food);
             food.eaterId = cell.teamId + 1;

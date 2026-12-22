@@ -35,6 +35,7 @@ public class BacteriaDivision : IBacteriaDivision
             return; // Caller handles death
         }
         parent.energy -= cost;
+        parent.ClearMutagen();
 
         float angle = random.Range(0f, 360f) * Mathf.Deg2Rad;
         Vector2 dir = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));

@@ -85,6 +85,20 @@ public class CellContrastTests
             Sync(2f);
             Assert.AreEqual(body.color.a, core.color.a, 0.001f);
             Assert.AreEqual(0.5f, body.color.a, 0.001f);
+            Set("animState", Enum.Parse(bacteriumType.GetField("animState").FieldType, "None"));
+            Set("mutagenRemaining", 10f);
+            Sync(3f);
+            var glow = root.transform.Find("CellsRoot/Shape/MutagenGlow");
+            Assert.IsNotNull(glow);
+            Assert.IsTrue(glow.GetComponent<SpriteRenderer>().enabled);
+            Set("mutagenRemaining", 0f);
+            Sync(4f);
+            Assert.IsFalse(glow.GetComponent<SpriteRenderer>().enabled);
+            var foodSprites = (Sprite[])Get("FoodSprites");
+            Assert.AreEqual(7, foodSprites.Length);
+            var bonus = foodSprites[6].texture.GetPixels32();
+            Assert.IsTrue(Array.Exists(bonus, c => c.a > 180 && c.b > c.g && c.r > c.g));
+            Assert.IsTrue(Array.Exists(bonus, c => c.a > 180 && c.r > c.b && c.g > c.b));
         }
         finally
         {

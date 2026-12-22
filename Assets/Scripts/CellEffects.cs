@@ -54,7 +54,7 @@ public sealed class CellEffects : System.IDisposable
 
     public void Eat(Bacterium cell, Food food)
     {
-        var sprite = foodSprites[Mathf.Clamp(food.variant, 0, foodSprites.Length - 1)];
+        var sprite = foodSprites[food.SpriteIndex];
         Play(Kind.Eat, sprite, food.pos, Color.white, 0.19f, food.radius * 2.4f, cell);
     }
 

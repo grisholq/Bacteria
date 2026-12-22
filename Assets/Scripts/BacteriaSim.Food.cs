@@ -162,7 +162,7 @@ public sealed class BacteriaFoodSystem
             float angle = random.Range(0f, 360f) * Mathf.Deg2Rad;
             float speed = random.Range(2f, 5f);
             Vector2 velocity = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * speed;
-            SpawnAt(spawnPos, energyPerPiece, velocity);
+            SpawnAt(spawnPos, energyPerPiece, velocity, deathDrop: true);
         }
     }
 
@@ -176,7 +176,7 @@ public sealed class BacteriaFoodSystem
         SpawnAt(pos, energy);
     }
 
-    private void SpawnAt(Vector2 pos, float energy, Vector2 velocity = default)
+    private void SpawnAt(Vector2 pos, float energy, Vector2 velocity = default, bool deathDrop = false)
     {
         if (foodSprites == null || foodSprites.Length == 0) return;
 
@@ -185,13 +185,17 @@ public sealed class BacteriaFoodSystem
             Mathf.Clamp(pos.x, InsetBounds.xMin, InsetBounds.xMax),
             Mathf.Clamp(pos.y, InsetBounds.yMin, InsetBounds.yMax));
 
+        // One seeded draw per spawn. Each of the 100 buckets contains all six shapes.
+        int roll = random.Range(0, 100 * Food.ShapeCount);
+        bool mutagen = !deathDrop && roll < 3 * Food.ShapeCount;
         Food food = new Food
         {
             pos = pos,
             vel = velocity,
-            amount = energy,
+            isMutagen = mutagen,
+            amount = mutagen ? 0f : energy,
             radius = config.foodRadius,
-            variant = random.Range(0, foodSprites.Length),
+            variant = roll % Food.ShapeCount,
             eaterId = 0
         };
         foods.Add(food);
