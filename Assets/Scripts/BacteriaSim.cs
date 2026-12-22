@@ -49,10 +49,6 @@ public class BacteriaSim : MonoBehaviour
     private const float enemyAttack = 5f;
     private const float enemyDefense = 5f;
 
-    private float enemySpawnAccumulator = 0f;
-    private int enemyCarryingCapacity = 20;
-    private float enemySpawnRate = 0.5f;
-
     // Division
     private float divisionCheckTimer = 0f;
     private const float divisionCheckInterval = 1f; // Check every second
@@ -111,8 +107,6 @@ public class BacteriaSim : MonoBehaviour
         enemySpeed = 2f;
         enemyEnergyCapacity = 100f * balanceConfig.globalEnergyCapacityMultiplier;
         enemyDetectionRadius = 3f;
-        enemyCarryingCapacity = balanceConfig.enemyCarryingCapacity;
-        enemySpawnRate = balanceConfig.enemySpawnRate;
 
         cam = Camera.main;
         if (cam == null)
@@ -222,7 +216,6 @@ public class BacteriaSim : MonoBehaviour
         ClearBacteria();
         foods.Clear();
         totalTime = 0f;
-        enemySpawnAccumulator = 0f;
         foodSystem.ResetSpawnTimer();
 
         GameLogger.LogFormat("SIM START: Player cells={0}, Enemy cells={1}, Food={2}, FoodEnergy={3}",
@@ -382,7 +375,6 @@ public class BacteriaSim : MonoBehaviour
         physics.ClearPhysicsBodies(bacteria, foods);
         simulationStarted = false;
         totalTime = 0f;
-        enemySpawnAccumulator = 0f;
         ClearBacteria();
         foods.Clear();
         divisionCheckTimer = 0f;
@@ -634,8 +626,6 @@ public class BacteriaSim : MonoBehaviour
 
         }
 
-        // Simple enemy population control
-        UpdateEnemyPopulation(deltaTime);
     }
 
     private List<Bacterium> TeamList(int teamId)
@@ -685,35 +675,6 @@ public class BacteriaSim : MonoBehaviour
     public void HandleBacteriaCollision(Bacterium cell, Collision2D collision)
     {
         combat.HandleCollision(cell, collision, lifecycleSystem.StartDeath, simulationRandom);
-    }
-
-    private void UpdateEnemyPopulation(float deltaTime)
-    {
-        int enemyCount = TeamCount(1);
-
-        // Simple spawn rate
-        if (enemyCount < enemyCarryingCapacity)
-        {
-            enemySpawnAccumulator += enemySpawnRate * deltaTime;
-            if (enemySpawnAccumulator >= 1f)
-            {
-                enemySpawnAccumulator -= 1f;
-                if (enemyCount < enemyCarryingCapacity)
-                    SpawnEnemyCell();
-            }
-        }
-    }
-
-    private void SpawnEnemyCell()
-    {
-        Vector2 position = new Vector2(
-            map.SpawnArea.xMax - 3f,
-            simulationRandom.Range(map.SpawnArea.yMin + 2f, map.SpawnArea.yMax - 2f)
-        );
-        Bacterium enemy = CreateBacterium(position, 1, true);
-        enemy.energy = enemyEnergyCapacity * balanceConfig.initialEnemyEnergyFraction;
-        AddBacterium(enemy);
-        GameLogger.LogSpawn("Enemy", position, 1);
     }
 
     Bacterium CreateBacterium(Vector2 position, int teamId, bool isEnemy)

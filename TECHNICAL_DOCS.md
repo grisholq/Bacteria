@@ -160,7 +160,7 @@ public sealed class Bacterium {
 - **Logistic growth:** `enemyPerCapitaGrowthRate × pop × (1 - pop/K)`.
 - **Spawn position:** right edge inset (`enemySpawnInset`), random Y.
 - **Starting generation:** matches current `maxGeneration`.
-- **Evolution toggle:** `enemyEvolution` (default true).
+- **Evolution toggle:** simple spawn mechanism removed; enemies spawn only via profile start count.
 
 ### 8. Rendering (`BacteriaRenderSystem`)
 - Object pools for cell sprites + food sprites.

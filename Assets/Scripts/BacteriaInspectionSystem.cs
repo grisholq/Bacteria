@@ -25,6 +25,8 @@ public sealed class BacteriaInspectionSystem
     private readonly Action<Bacterium> onDivide;
     private readonly Action<Bacterium> onKill;
 
+    private LineRenderer rangeIndicator;
+
     private Target target = Target.None;
     private Food inspectedFood;
     private Bacterium inspectedBacterium;
@@ -61,6 +63,16 @@ public sealed class BacteriaInspectionSystem
 
         divideButton.onClick.AddListener(OnDivideClicked);
         killButton.onClick.AddListener(OnKillClicked);
+
+        var indicatorGo = new GameObject("RangeIndicator");
+        indicatorGo.transform.SetParent(panel.transform, false);
+        rangeIndicator = indicatorGo.AddComponent<LineRenderer>();
+        rangeIndicator.useWorldSpace = true;
+        rangeIndicator.loop = true;
+        rangeIndicator.positionCount = 64;
+        rangeIndicator.widthMultiplier = 0.05f;
+        rangeIndicator.material = new Material(Shader.Find("Sprites/Default"));
+        rangeIndicator.enabled = false;
     }
 
     public void HandleInput()
@@ -151,6 +163,7 @@ public sealed class BacteriaInspectionSystem
             $"Плата за деление: {BacteriaEnergySystem.DivisionCost(inspectedBacterium.divisionChanceMax):F1}\n" +
             $"При смерти: {inspectedBacterium.divisionMemoryEnergy:F1} энергии еды";
         actionsRow.SetActive(true);
+        UpdateRangeIndicator(inspectedBacterium);
     }
 
     public void Clear()
@@ -158,6 +171,27 @@ public sealed class BacteriaInspectionSystem
         target = Target.None;
         inspectedFood = null;
         inspectedBacterium = null;
+        if (rangeIndicator != null)
+            rangeIndicator.enabled = false;
+    }
+
+    private void UpdateRangeIndicator(Bacterium cell)
+    {
+        if (rangeIndicator == null || cell == null) return;
+
+        rangeIndicator.enabled = true;
+        rangeIndicator.startColor = cell.isEnemy ? VisualTokens.Rival : VisualTokens.Ally;
+        rangeIndicator.endColor = rangeIndicator.startColor;
+
+        float radius = cell.detectionRadius;
+        Vector3 center = new Vector3(cell.pos.x, cell.pos.y, 0f);
+        int segments = rangeIndicator.positionCount;
+        for (int i = 0; i < segments; i++)
+        {
+            float angle = (float)i / segments * Mathf.PI * 2f;
+            Vector3 point = center + new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f) * radius;
+            rangeIndicator.SetPosition(i, point);
+        }
     }
 
     public void UpdateVisibility(bool simulationStarted, Button fallbackButton)
@@ -194,6 +228,8 @@ public sealed class BacteriaInspectionSystem
         inspectedBacterium = cell;
         inspectedFood = null;
         target = Target.Bacterium;
+
+        UpdateRangeIndicator(cell);
     }
 
     private void OnDivideClicked()
