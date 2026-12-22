@@ -121,7 +121,7 @@ public sealed class BacteriaMovement : IBacteriaMovement
 
     public Vector2 ApplyWorldBoundaryAvoidance(Bacterium cell, Vector2 desiredDir, Rect worldBounds)
     {
-        float margin = WorldBoundaryMargin;
+        float margin = Mathf.Min(WorldBoundaryMargin, worldBounds.width * 0.25f);
         Vector2 inward = Vector2.zero;
 
         if (cell.pos.x < worldBounds.xMin + margin) inward.x = 1f;

@@ -50,6 +50,9 @@ public sealed class StartScreen : MonoBehaviour
     private InputField enemyDivisionInput;
     private Text enemyCostText;
 
+    private Slider mapSizeSlider;
+    private InputField mapSizeInput;
+
     private Button startButton;
     private Text errorText;
 
@@ -73,6 +76,7 @@ public sealed class StartScreen : MonoBehaviour
     [SerializeField] private float defaultEnemyEnergyCapacity = 100f;
     [SerializeField] private float defaultEnemySearchRadius = 3f;
     [SerializeField] private float defaultEnemyDivisionChance = 4f;
+    [SerializeField] private float defaultMapSize = 12.5f;
 
     private SimulationSettings settings;
 
@@ -88,6 +92,17 @@ public sealed class StartScreen : MonoBehaviour
     public float EnemyEnergyCapacity { get => settings.EnemyEnergyCapacity; set => settings.EnemyEnergyCapacity = value; }
     public float EnemySearchRadius { get => settings.EnemySearchRadius; set => settings.EnemySearchRadius = value; }
     public float EnemyDivisionChance { get => settings.EnemyDivisionChance; set => settings.EnemyDivisionChance = value; }
+    public float MapSize
+    {
+        get { EnsureSettingsLoaded(); return settings.MapSize; }
+        set { EnsureSettingsLoaded(); settings.MapSize = value; }
+    }
+
+    private void EnsureSettingsLoaded()
+    {
+        if (settings == null)
+            settings = SettingsStore.Load(CreateDefaultSettings());
+    }
 
     public bool IsDone { get; private set; }
     public bool IsVisible { get; private set; }
@@ -100,7 +115,7 @@ public sealed class StartScreen : MonoBehaviour
     private void Awake()
     {
         UIKeyboardNavigation.EnsureEventSystem();
-        settings = SettingsStore.Load(CreateDefaultSettings());
+        EnsureSettingsLoaded();
         CreateUI();
         ApplySettingsToUI();
         Show();
@@ -119,7 +134,7 @@ public sealed class StartScreen : MonoBehaviour
             defaultPlayerStartCount, defaultEnemyStartCount, defaultPlayerSpeed,
             defaultPlayerEnergyCapacity, defaultPlayerSearchRadius, defaultPlayerDivisionChance,
             defaultEnemySpeed, defaultEnemyEnergyCapacity, defaultEnemySearchRadius,
-            defaultEnemyDivisionChance);
+            defaultEnemyDivisionChance, defaultMapSize);
     }
 
     public void Show()
@@ -211,6 +226,11 @@ public sealed class StartScreen : MonoBehaviour
 
         CreateSectionLabel(worldPanel.transform, "ПАРАМЕТРЫ МИРА");
         CreateDivider(worldPanel.transform, 0.16f);
+        CreateSliderInputRow(worldPanel.transform, "Размер карты", "Размер игровой области (ширина и высота)",
+            MapSize, SettingsStore.MinMapSize, SettingsStore.MaxMapSize, "0",
+            out mapSizeSlider, out mapSizeInput,
+            onValueChanged: v => { MapSize = v; SyncSliderInput(mapSizeSlider, mapSizeInput, v, "0"); },
+            wholeNumbers: true);
         CreateSliderInputRow(worldPanel.transform, "Еда в секунду", "Сколько еды появляется каждую секунду",
             FoodSpawnRate, SettingsStore.MinFoodSpawnRate, SettingsStore.MaxFoodSpawnRate, "F1",
             out foodSpawnRateSlider, out foodSpawnRateInput,
@@ -771,6 +791,7 @@ public sealed class StartScreen : MonoBehaviour
 
     private void ApplySettingsToUI()
     {
+        SyncSliderInput(mapSizeSlider, mapSizeInput, MapSize, "0");
         SyncSliderInput(foodSpawnRateSlider, foodSpawnRateInput, FoodSpawnRate, "F1");
         SyncSliderInput(foodEnergySlider, foodEnergyInput, FoodEnergy, "F1");
         SyncSliderInput(playerStartCountSlider, playerStartCountInput, PlayerStartCount, "0");
@@ -793,6 +814,7 @@ public sealed class StartScreen : MonoBehaviour
     {
         SimulationSettingsText raw = new SimulationSettingsText
         {
+            MapSize = mapSizeInput.text,
             FoodSpawnRate = foodSpawnRateInput.text,
             FoodEnergy = foodEnergyInput.text,
             PlayerStartCount = playerStartCountInput.text,

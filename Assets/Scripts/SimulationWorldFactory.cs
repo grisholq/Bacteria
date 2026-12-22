@@ -8,7 +8,11 @@ public sealed class SimulationWorldFactory
     private const float SpriteAlphaFalloff = 1.1f;
     private const float CellLightingOuterMul = 1.6f;
 
-    private readonly Rect worldRect;
+    private Rect worldRect;
+    private Rect borderRect;
+    private readonly Transform parent;
+    private GameObject backgroundGo;
+    private Sprite backgroundSprite;
     private Texture2D dotTex;
     private Texture2D backgroundTexture;
 
@@ -22,13 +26,29 @@ public sealed class SimulationWorldFactory
 
     public SimulationWorldFactory(Transform parent, Rect worldRect)
     {
+        this.parent = parent;
         this.worldRect = worldRect;
+        borderRect = worldRect;
         CreateDotSprite();
         CreateFoodSprites();
         CreateCellSprites();
         CoreSprite = CreateCoreSprite();
         CreateBackground(parent);
         CreateRoots(parent);
+    }
+
+    public void SetWorldRect(Rect rect) => SetWorldRect(rect, rect);
+
+    public void SetWorldRect(Rect rect, Rect border)
+    {
+        if (rect == worldRect && border == borderRect) return;
+        worldRect = rect;
+        borderRect = border;
+        // Destroy is deferred in EditMode, leaving the old border visible next to the new one
+        if (backgroundGo != null) { if (Application.isPlaying) Object.Destroy(backgroundGo); else Object.DestroyImmediate(backgroundGo); }
+        if (backgroundSprite != null) { if (Application.isPlaying) Object.Destroy(backgroundSprite); else Object.DestroyImmediate(backgroundSprite); }
+        if (backgroundTexture != null) { if (Application.isPlaying) Object.Destroy(backgroundTexture); else Object.DestroyImmediate(backgroundTexture); }
+        CreateBackground(parent);
     }
 
     public void Dispose()
@@ -280,9 +300,10 @@ public sealed class SimulationWorldFactory
         backgroundTexture.SetPixels(pixels);
         backgroundTexture.Apply();
         float pixelsPerUnit = size / Mathf.Max(72f, worldRect.width, worldRect.height);
-        Sprite backgroundSprite = Sprite.Create(backgroundTexture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), pixelsPerUnit);
+        backgroundSprite = Sprite.Create(backgroundTexture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), pixelsPerUnit);
 
         GameObject bgGo = new GameObject("Background");
+        backgroundGo = bgGo;
         bgGo.transform.SetParent(parent, false);
         bgGo.transform.position = new Vector3(0, 0, 10f);
         SpriteRenderer bgRenderer = bgGo.AddComponent<SpriteRenderer>();
@@ -301,22 +322,23 @@ public sealed class SimulationWorldFactory
         lineTex.Apply();
         Sprite line = Sprite.Create(lineTex, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 4f);
 
-        float cx = worldRect.center.x;
-        float cy = worldRect.center.y;
-        float w = worldRect.width;
-        float h = worldRect.height;
+        // Borders mark the playable rect (where physics walls hold bacteria), not the full bounds
+        float cx = borderRect.center.x;
+        float cy = borderRect.center.y;
+        float w = borderRect.width;
+        float h = borderRect.height;
         Color glow = new Color(VisualTokens.Accent.r, VisualTokens.Accent.g, VisualTokens.Accent.b, 0.12f);
         Color core = new Color(VisualTokens.Accent.r, VisualTokens.Accent.g, VisualTokens.Accent.b, 0.42f);
 
-        AddBorderLine(parent, line, new Vector2(cx, worldRect.yMin), new Vector2(w, 0.14f), glow, -60);
-        AddBorderLine(parent, line, new Vector2(cx, worldRect.yMax), new Vector2(w, 0.14f), glow, -60);
-        AddBorderLine(parent, line, new Vector2(worldRect.xMin, cy), new Vector2(0.14f, h), glow, -60);
-        AddBorderLine(parent, line, new Vector2(worldRect.xMax, cy), new Vector2(0.14f, h), glow, -60);
+        AddBorderLine(parent, line, new Vector2(cx, borderRect.yMin), new Vector2(w, 0.14f), glow, -60);
+        AddBorderLine(parent, line, new Vector2(cx, borderRect.yMax), new Vector2(w, 0.14f), glow, -60);
+        AddBorderLine(parent, line, new Vector2(borderRect.xMin, cy), new Vector2(0.14f, h), glow, -60);
+        AddBorderLine(parent, line, new Vector2(borderRect.xMax, cy), new Vector2(0.14f, h), glow, -60);
 
-        AddBorderLine(parent, line, new Vector2(cx, worldRect.yMin), new Vector2(w, 0.028f), core, -55);
-        AddBorderLine(parent, line, new Vector2(cx, worldRect.yMax), new Vector2(w, 0.028f), core, -55);
-        AddBorderLine(parent, line, new Vector2(worldRect.xMin, cy), new Vector2(0.028f, h), core, -55);
-        AddBorderLine(parent, line, new Vector2(worldRect.xMax, cy), new Vector2(0.028f, h), core, -55);
+        AddBorderLine(parent, line, new Vector2(cx, borderRect.yMin), new Vector2(w, 0.028f), core, -55);
+        AddBorderLine(parent, line, new Vector2(cx, borderRect.yMax), new Vector2(w, 0.028f), core, -55);
+        AddBorderLine(parent, line, new Vector2(borderRect.xMin, cy), new Vector2(0.028f, h), core, -55);
+        AddBorderLine(parent, line, new Vector2(borderRect.xMax, cy), new Vector2(0.028f, h), core, -55);
     }
 
     private static void AddBorderLine(Transform parent, Sprite sprite, Vector2 pos, Vector2 size, Color color, int order)

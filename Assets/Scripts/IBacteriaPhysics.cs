@@ -4,7 +4,6 @@ using UnityEngine;
 /// <summary>Physics abstraction for bacteria simulation: world bounds, body lifecycle, collision callbacks.</summary>
 public interface IBacteriaPhysics
 {
-    void CreateWorldBounds(Rect worldRect, float worldBoundaryMargin, float cellRadius, Transform parent);
     void ClearPhysicsBodies(System.Collections.Generic.List<Bacterium> bacteria, System.Collections.Generic.List<Food> foods);
     void AttachBacteriumBody(Bacterium cell, Vector2 position, Transform cellsRoot, System.Collections.Generic.List<Bacterium> allBacteria, System.Collections.Generic.List<Food> allFoods);
     void DestroyBacteriumBody(Bacterium cell);

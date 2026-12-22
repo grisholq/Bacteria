@@ -205,10 +205,12 @@ public class CellContrastTests
         try
         {
             var sim = host.AddComponent(Type.GetType("BacteriaSim, Assembly-CSharp", true));
-            Rect Read(string field) => (Rect)sim.GetType().GetField(field,
+            object mapObj = sim.GetType().GetField("map",
                 System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(sim);
-            Assert.AreEqual(new Rect(-62.5f, -62.5f, 125, 125), Read("worldRect"));
-            Assert.AreEqual(new Rect(-25, -25, 50, 50), Read("spawnArea"));
+            Rect bounds = (Rect)mapObj.GetType().GetProperty("Bounds").GetValue(mapObj);
+            Rect spawn = (Rect)mapObj.GetType().GetProperty("SpawnArea").GetValue(mapObj);
+            Assert.AreEqual(new Rect(-6.25f, -6.25f, 12.5f, 12.5f), bounds);
+            Assert.AreEqual(new Rect(-2.5f, -2.5f, 5f, 5f), spawn);
         }
         finally
         {

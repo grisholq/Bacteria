@@ -19,6 +19,8 @@ public static class SettingsStore
     public const float MaxBacteriaSearch = 15f;
     public const float MinDivisionChance = 0f;
     public const float MaxDivisionChance = 20f;
+    public const float MinMapSize = 1f;
+    public const float MaxMapSize = 100f;
 
     private const string PrefFoodSpawnRate = "GameSettings_FoodSpawnRate";
     private const string PrefFoodEnergy = "GameSettings_FoodEnergy";
@@ -32,6 +34,7 @@ public static class SettingsStore
     private const string PrefEnemyEnergy = "GameSettings_EnemyEnergy";
     private const string PrefEnemySearch = "GameSettings_EnemySearch";
     private const string PrefEnemyDivision = "GameSettings_EnemyDivision";
+    private const string PrefMapSize = "GameSettings_MapSize";
 
     public static SimulationSettings Load(SimulationSettings defaults)
     {
@@ -47,7 +50,8 @@ public static class SettingsStore
             PlayerPrefs.GetFloat(PrefEnemySpeed, defaults.EnemySpeed),
             PlayerPrefs.GetFloat(PrefEnemyEnergy, defaults.EnemyEnergyCapacity),
             PlayerPrefs.GetFloat(PrefEnemySearch, defaults.EnemySearchRadius),
-            PlayerPrefs.GetFloat(PrefEnemyDivision, defaults.EnemyDivisionChance));
+            PlayerPrefs.GetFloat(PrefEnemyDivision, defaults.EnemyDivisionChance),
+            PlayerPrefs.GetFloat(PrefMapSize, defaults.MapSize));
         Clamp(settings);
         return settings;
     }
@@ -66,6 +70,7 @@ public static class SettingsStore
         PlayerPrefs.SetFloat(PrefEnemyEnergy, settings.EnemyEnergyCapacity);
         PlayerPrefs.SetFloat(PrefEnemySearch, settings.EnemySearchRadius);
         PlayerPrefs.SetFloat(PrefEnemyDivision, settings.EnemyDivisionChance);
+        PlayerPrefs.SetFloat(PrefMapSize, settings.MapSize);
         PlayerPrefs.Save();
     }
 
@@ -83,6 +88,7 @@ public static class SettingsStore
         settings.EnemyEnergyCapacity = Mathf.Clamp(settings.EnemyEnergyCapacity, MinBacteriaEnergy, MaxBacteriaEnergy);
         settings.EnemySearchRadius = Mathf.Clamp(settings.EnemySearchRadius, MinBacteriaSearch, MaxBacteriaSearch);
         settings.EnemyDivisionChance = Mathf.Clamp(settings.EnemyDivisionChance, MinDivisionChance, MaxDivisionChance);
+        settings.MapSize = Mathf.Clamp(settings.MapSize, MinMapSize, MaxMapSize);
     }
 
     public static bool TryValidate(SimulationSettingsText raw, out SimulationSettings settings, out string error)
@@ -151,8 +157,14 @@ public static class SettingsStore
             return false;
         }
 
+        if (!float.TryParse(raw.MapSize, out float mapSize) || mapSize < MinMapSize || mapSize > MaxMapSize)
+        {
+            error = $"Размер карты: {MinMapSize:0} - {MaxMapSize:0}";
+            return false;
+        }
+
         settings = SimulationSettings.CreateDefaults(spawnRate, energy, playerCount, enemyCount,
-            pSpeed, pEnergy, pSearch, pDivision, eSpeed, eEnergy, eSearch, eDivision);
+            pSpeed, pEnergy, pSearch, pDivision, eSpeed, eEnergy, eSearch, eDivision, mapSize);
         return true;
     }
 }

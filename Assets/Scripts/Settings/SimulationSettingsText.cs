@@ -13,4 +13,5 @@ public sealed class SimulationSettingsText
     public string EnemyEnergyCapacity;
     public string EnemySearchRadius;
     public string EnemyDivisionChance;
+    public string MapSize;
 }

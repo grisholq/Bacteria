@@ -13,11 +13,13 @@ public sealed class SimulationSettings
     public float EnemyEnergyCapacity { get; set; }
     public float EnemySearchRadius { get; set; }
     public float EnemyDivisionChance { get; set; }
+    public float MapSize { get; set; }
 
     public static SimulationSettings CreateDefaults(float foodSpawnRate, float foodEnergy,
         int playerStartCount, int enemyStartCount, float playerSpeed, float playerEnergyCapacity,
         float playerSearchRadius, float playerDivisionChance, float enemySpeed,
-        float enemyEnergyCapacity, float enemySearchRadius, float enemyDivisionChance)
+        float enemyEnergyCapacity, float enemySearchRadius, float enemyDivisionChance,
+        float mapSize)
     {
         return new SimulationSettings
         {
@@ -32,7 +34,8 @@ public sealed class SimulationSettings
             EnemySpeed = enemySpeed,
             EnemyEnergyCapacity = enemyEnergyCapacity,
             EnemySearchRadius = enemySearchRadius,
-            EnemyDivisionChance = enemyDivisionChance
+            EnemyDivisionChance = enemyDivisionChance,
+            MapSize = mapSize
         };
     }
 }

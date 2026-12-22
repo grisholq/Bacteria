@@ -7,8 +7,7 @@ public class BacteriaSim : MonoBehaviour
     private readonly List<Bacterium> bacteria = new List<Bacterium>();
     private readonly Dictionary<int, List<Bacterium>> bacteriaByTeam = new Dictionary<int, List<Bacterium>>();
     private readonly List<Food> foods = new List<Food>();
-    private readonly Rect worldRect = new Rect(-62.5f, -62.5f, 125f, 125f);
-    private readonly Rect spawnArea = new Rect(-25f, -25f, 50f, 50f);
+    private readonly SimulationMap map = new SimulationMap();
 
     private BalanceConfig balanceConfig;
     private SimulationRandom simulationRandom;
@@ -126,17 +125,21 @@ public class BacteriaSim : MonoBehaviour
         cam.orthographicSize = 12f;
         cam.rect = new Rect(0f, 0f, mapViewportWidth, 1f);
         cam.transform.position = new Vector3(0f, 0f, -10f);
-        cameraController = new BacteriaCameraController(cam, worldRect, mapViewportWidth);
+
+        // Find start screen (before world/camera setup: map size comes from it)
+        startScreen = FindObjectOfType<StartScreen>();
+        map.Apply(startScreen != null ? startScreen.MapSize : SimulationMap.DefaultSize);
+        map.ConfigurePhysics(movement.WorldBoundaryMargin, physics.CellRadius, transform);
+
+        cameraController = new BacteriaCameraController(cam, map, mapViewportWidth);
         cam.clearFlags = CameraClearFlags.SolidColor;
         cam.backgroundColor = VisualTokens.FieldDeep;
 
-        worldFactory = new SimulationWorldFactory(transform, worldRect);
+        worldFactory = new SimulationWorldFactory(transform, map.Bounds);
+        map.BindVisuals(worldFactory, transform);
         backdrop = new LivingBackground(transform);
 
-        // Find start screen
-        startScreen = FindObjectOfType<StartScreen>();
-
-        foodSystem = new BacteriaFoodSystem(foods, worldFactory.FoodSprites, worldRect, balanceConfig, simulationRandom);
+        foodSystem = new BacteriaFoodSystem(foods, worldFactory.FoodSprites, map, balanceConfig, simulationRandom);
         if (foodSystem.UsePhysicsBodies)
         {
             foodSystem.OnFoodCreated = f => physics.AttachFoodBody(f, worldFactory.FoodsRoot, bacteria, foods);
@@ -196,6 +199,9 @@ public class BacteriaSim : MonoBehaviour
     {
         if (startScreen == null) return;
 
+        // Map owns geometry + visual + walls; consumers read map.Bounds live
+        map.Apply(startScreen.MapSize);
+
         // Apply custom food spawn rate and energy to food system
         foodSystem.SetCustomSpawnRate(startScreen.FoodSpawnRate);
         foodSystem.SetCustomFoodEnergy(startScreen.FoodEnergy);
@@ -219,8 +225,6 @@ public class BacteriaSim : MonoBehaviour
         enemySpawnAccumulator = 0f;
         foodSystem.ResetSpawnTimer();
 
-        physics.CreateWorldBounds(worldRect, movement.WorldBoundaryMargin, physics.CellRadius, transform);
-
         GameLogger.LogFormat("SIM START: Player cells={0}, Enemy cells={1}, Food={2}, FoodEnergy={3}",
             startScreen != null ? startScreen.PlayerStartCount : 1,
             startScreen != null ? startScreen.EnemyStartCount : 3,
@@ -235,8 +239,8 @@ public class BacteriaSim : MonoBehaviour
         for (int i = 0; i < playerStartCount; i++)
         {
             Vector2 spawnPos = new Vector2(
-                spawnArea.xMin + 5f + simulationRandom.Range(-2f, 2f),
-                spawnArea.center.y + simulationRandom.Range(-5f, 5f)
+                map.SpawnArea.xMin + 5f + simulationRandom.Range(-2f, 2f),
+                map.SpawnArea.center.y + simulationRandom.Range(-5f, 5f)
             );
             Bacterium playerCell = CreateBacterium(spawnPos, 0, false); // teamId 0 = player (blue)
             playerCell.energy = playerEnergyCapacity * balanceConfig.initialPlayerEnergyFraction;
@@ -247,8 +251,8 @@ public class BacteriaSim : MonoBehaviour
         for (int i = 0; i < enemyStartCount; i++)
         {
             Vector2 enemyPos = new Vector2(
-                spawnArea.xMax - 5f + simulationRandom.Range(-3f, 3f),
-                spawnArea.center.y + simulationRandom.Range(-8f, 8f)
+                map.SpawnArea.xMax - 5f + simulationRandom.Range(-3f, 3f),
+                map.SpawnArea.center.y + simulationRandom.Range(-8f, 8f)
             );
             Bacterium enemy = CreateBacterium(enemyPos, 1, true); // teamId 1 = enemy (red)
             enemy.energy = enemyEnergyCapacity * balanceConfig.initialEnemyEnergyFraction;
@@ -256,12 +260,14 @@ public class BacteriaSim : MonoBehaviour
         }
 
         // Spawn initial food - use custom food energy
+        // Initial food spreads over the whole map (inset caps proportionally, so tiny maps never collapse to a point)
         int initialFoodPieces = 30;
+        Rect initialFoodArea = map.InsetBounds(BacteriaFoodSystem.FoodEdgeMargin);
         for (int i = 0; i < initialFoodPieces; i++)
         {
             Vector2 pos = new Vector2(
-                simulationRandom.Range(spawnArea.xMin + 1f, spawnArea.xMax - 1f),
-                simulationRandom.Range(spawnArea.yMin + 1f, spawnArea.yMax - 1f)
+                simulationRandom.Range(initialFoodArea.xMin, initialFoodArea.xMax),
+                simulationRandom.Range(initialFoodArea.yMin, initialFoodArea.yMax)
             );
             foodSystem.AddFood(pos, foodEnergy);
         }
@@ -601,7 +607,7 @@ public class BacteriaSim : MonoBehaviour
 
             movement.UpdateMovement(cell, deltaTime, bacteriaByTeam, foods,
                 feedingSystem.FindNearestFoodIndex,
-                foodSystem.GetWorldBounds(), simulationRandom);
+                map.Bounds, simulationRandom);
             feedingSystem.EatOnContact(cell);
 
             // Clamp energy (upper bound)
@@ -701,8 +707,8 @@ public class BacteriaSim : MonoBehaviour
     private void SpawnEnemyCell()
     {
         Vector2 position = new Vector2(
-            spawnArea.xMax - 3f,
-            simulationRandom.Range(spawnArea.yMin + 2f, spawnArea.yMax - 2f)
+            map.SpawnArea.xMax - 3f,
+            simulationRandom.Range(map.SpawnArea.yMin + 2f, map.SpawnArea.yMax - 2f)
         );
         Bacterium enemy = CreateBacterium(position, 1, true);
         enemy.energy = enemyEnergyCapacity * balanceConfig.initialEnemyEnergyFraction;
@@ -712,6 +718,9 @@ public class BacteriaSim : MonoBehaviour
 
     Bacterium CreateBacterium(Vector2 position, int teamId, bool isEnemy)
     {
+        // Absolute spawn offsets overflow tiny maps; clamp before body creation (all spawns pass here)
+        position = map.ClampInsideBounds(position, movement.WorldBoundaryMargin);
+
         float energyCapacity = isEnemy ? enemyEnergyCapacity : playerEnergyCapacity;
         float speed = isEnemy ? enemySpeed : playerSpeed;
         float detectionRadius = isEnemy ? enemyDetectionRadius : playerDetectionRadius;
@@ -774,7 +783,7 @@ public class BacteriaSim : MonoBehaviour
             startScreen == null || startScreen.showWorldBounds,
             startScreen == null || startScreen.showFoodSpawnBounds,
             startScreen == null || startScreen.showDetectionRanges,
-            foodSystem != null ? foodSystem.GetWorldBounds() : worldRect,
+            map.Bounds,
             movement.WorldBoundaryMargin,
             bacteria,
             inspected);

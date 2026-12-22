@@ -4,11 +4,15 @@ using UnityEngine;
 /// <summary>Simple food system - spawns food randomly, bacteria eat on contact.</summary>
 public sealed class BacteriaFoodSystem
 {
-    private const float FoodEdgeMargin = 1.5f; // keep food reachable by bacteria (matches BacteriaSim clamp margin)
+    public const float FoodEdgeMargin = 1.8f; // boundary margin (1.5) + a bit, so food never lies on the visual border
 
     private readonly List<Food> foods;
     private readonly Sprite[] foodSprites;
-    private readonly Rect worldBounds;
+    private readonly SimulationMap map;
+    private Rect WorldBounds => map != null ? map.Bounds : default(Rect);
+    private Rect InsetBounds => map != null ? map.InsetBounds(FoodEdgeMargin)
+        : new Rect(WorldBounds.xMin + FoodEdgeMargin, WorldBounds.yMin + FoodEdgeMargin,
+            WorldBounds.width - FoodEdgeMargin * 2f, WorldBounds.height - FoodEdgeMargin * 2f);
     private readonly BalanceConfig config;
     private readonly SimulationRandom random;
     private float spawnAccumulator;
@@ -22,11 +26,11 @@ public sealed class BacteriaFoodSystem
     public System.Action<Food> OnFoodDestroyed;
     public bool UsePhysicsBodies = true;
 
-    public BacteriaFoodSystem(List<Food> foods, Sprite[] foodSprites, Rect worldBounds, BalanceConfig config, SimulationRandom random)
+    public BacteriaFoodSystem(List<Food> foods, Sprite[] foodSprites, SimulationMap map, BalanceConfig config, SimulationRandom random)
     {
         this.foods = foods;
         this.foodSprites = foodSprites;
-        this.worldBounds = worldBounds;
+        this.map = map;
         this.config = config;
         this.random = random;
     }
@@ -61,10 +65,10 @@ public sealed class BacteriaFoodSystem
 
         // Physics bodies own food motion. Data-only mode keeps the old fallback for pure-data callers.
         const float foodDrag = 3f; // How quickly food slows down
-        float minX = worldBounds.xMin + FoodEdgeMargin;
-        float maxX = worldBounds.xMax - FoodEdgeMargin;
-        float minY = worldBounds.yMin + FoodEdgeMargin;
-        float maxY = worldBounds.yMax - FoodEdgeMargin;
+        float minX = InsetBounds.xMin;
+        float maxX = InsetBounds.xMax;
+        float minY = InsetBounds.yMin;
+        float maxY = InsetBounds.yMax;
         for (int i = 0; i < foods.Count; i++)
         {
             Food food = foods[i];
@@ -123,8 +127,8 @@ public sealed class BacteriaFoodSystem
         for (int i = 0; i < playerPieces; i++)
         {
             Vector2 pos = new Vector2(
-                worldBounds.xMin + 5f + random.Range(-3f, 3f),
-                worldBounds.center.y + random.Range(-5f, 5f)
+                WorldBounds.xMin + 5f + random.Range(-3f, 3f),
+                WorldBounds.center.y + random.Range(-5f, 5f)
             );
             SpawnAt(pos, config.foodEnergy * energyScale);
         }
@@ -135,8 +139,8 @@ public sealed class BacteriaFoodSystem
             for (int i = 0; i < enemyPiecesPerCell; i++)
             {
                 Vector2 pos = new Vector2(
-                    worldBounds.xMax - 5f + random.Range(-3f, 3f),
-                    worldBounds.center.y + random.Range(-5f, 5f)
+                    WorldBounds.xMax - 5f + random.Range(-3f, 3f),
+                    WorldBounds.center.y + random.Range(-5f, 5f)
                 );
                 SpawnAt(pos, config.foodEnergy * energyScale);
             }
@@ -165,8 +169,8 @@ public sealed class BacteriaFoodSystem
     public void SpawnRandomFood()
     {
         Vector2 pos = new Vector2(
-            random.Range(worldBounds.xMin + 1f, worldBounds.xMax - 1f),
-            random.Range(worldBounds.yMin + 1f, worldBounds.yMax - 1f)
+            random.Range(WorldBounds.xMin + 1f, WorldBounds.xMax - 1f),
+            random.Range(WorldBounds.yMin + 1f, WorldBounds.yMax - 1f)
         );
         float energy = customFoodEnergy > 0f ? customFoodEnergy : config.foodEnergy;
         SpawnAt(pos, energy);
@@ -177,8 +181,9 @@ public sealed class BacteriaFoodSystem
         if (foodSprites == null || foodSprites.Length == 0) return;
 
         // Clamp food to reachable bounds so bacteria can reach it (matches cell boundary margin).
-        pos.x = Mathf.Clamp(pos.x, worldBounds.xMin + FoodEdgeMargin, worldBounds.xMax - FoodEdgeMargin);
-        pos.y = Mathf.Clamp(pos.y, worldBounds.yMin + FoodEdgeMargin, worldBounds.yMax - FoodEdgeMargin);
+        pos = new Vector2(
+            Mathf.Clamp(pos.x, InsetBounds.xMin, InsetBounds.xMax),
+            Mathf.Clamp(pos.y, InsetBounds.yMin, InsetBounds.yMax));
 
         Food food = new Food
         {
@@ -212,6 +217,5 @@ public sealed class BacteriaFoodSystem
         SpawnAt(pos, energy, Vector2.zero);
     }
 
-    public Rect GetWorldBounds() => worldBounds;
     public IReadOnlyList<Food> GetFoods() => foods;
 }

@@ -7,9 +7,9 @@ public sealed class BacteriaPhysics : IBacteriaPhysics
 {
     public int BacteriaLayer => 8;
     public int FoodLayer => 9;
-    public int BoundsLayer => 10;
+    public int BoundsLayer => SimulationMap.BoundsLayer;
     public float CellRadius => 0.3f;
-    public float BoundsWallThickness => 2f;
+    public float BoundsWallThickness => SimulationMap.BoundsWallThickness;
     public float BattleDamageCooldown => 0.25f;
     public float DamageFlashDuration => 0.18f;
     public float FleeDecisionDuration => 1f;
@@ -20,38 +20,6 @@ public sealed class BacteriaPhysics : IBacteriaPhysics
     public BacteriaPhysics(SimulationRandom simulationRandom)
     {
         this.simulationRandom = simulationRandom;
-    }
-
-    public void CreateWorldBounds(Rect worldRect, float worldBoundaryMargin, float cellRadius, Transform parent)
-    {
-        Rect effective = new Rect(worldRect.xMin + worldBoundaryMargin, worldRect.yMin + worldBoundaryMargin,
-            worldRect.width - worldBoundaryMargin * 2f, worldRect.height - worldBoundaryMargin * 2f);
-        float innerLeft = effective.xMin - cellRadius;
-        float innerRight = effective.xMax + cellRadius;
-        float innerBottom = effective.yMin - cellRadius;
-        float innerTop = effective.yMax + cellRadius;
-        float half = BoundsWallThickness * 0.5f;
-        float horizontalSpan = effective.width + cellRadius * 2f + BoundsWallThickness * 2f;
-        float verticalSpan = effective.height + cellRadius * 2f + BoundsWallThickness * 2f;
-
-        CreateBoundsWall("WorldBounds_Left", new Vector2(innerLeft - half, effective.center.y),
-            new Vector2(BoundsWallThickness, verticalSpan), parent);
-        CreateBoundsWall("WorldBounds_Right", new Vector2(innerRight + half, effective.center.y),
-            new Vector2(BoundsWallThickness, verticalSpan), parent);
-        CreateBoundsWall("WorldBounds_Bottom", new Vector2(effective.center.x, innerBottom - half),
-            new Vector2(horizontalSpan, BoundsWallThickness), parent);
-        CreateBoundsWall("WorldBounds_Top", new Vector2(effective.center.x, innerTop + half),
-            new Vector2(horizontalSpan, BoundsWallThickness), parent);
-    }
-
-    private void CreateBoundsWall(string name, Vector2 center, Vector2 size, Transform parent)
-    {
-        GameObject go = new GameObject(name);
-        go.layer = BoundsLayer;
-        go.transform.SetParent(parent, false);
-        go.transform.position = new Vector3(center.x, center.y, 0f);
-        BoxCollider2D col = go.AddComponent<BoxCollider2D>();
-        col.size = size;
     }
 
     public void ClearPhysicsBodies(List<Bacterium> bacteria, List<Food> foods)

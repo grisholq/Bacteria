@@ -4,15 +4,15 @@ using UnityEngine;
 public sealed class BacteriaCameraController
 {
     private readonly Camera camera;
-    private readonly Rect worldBounds;
+    private readonly SimulationMap map;
     private readonly float mapViewportWidth;
     private bool draggingMap;
     private Vector2 lastPanPosition;
 
-    public BacteriaCameraController(Camera camera, Rect worldBounds, float mapViewportWidth)
+    public BacteriaCameraController(Camera camera, SimulationMap map, float mapViewportWidth)
     {
         this.camera = camera;
-        this.worldBounds = worldBounds;
+        this.map = map;
         this.mapViewportWidth = mapViewportWidth;
     }
 
@@ -60,6 +60,7 @@ public sealed class BacteriaCameraController
     {
         if (camera == null) return;
 
+        Rect worldBounds = map != null ? map.Bounds : default(Rect);
         float halfHeight = camera.orthographicSize;
         float halfWidth = halfHeight * camera.aspect;
         float minX = worldBounds.xMin + halfWidth;
@@ -75,6 +76,7 @@ public sealed class BacteriaCameraController
     public void ResetToCenter()
     {
         if (camera == null) return;
+        Rect worldBounds = map != null ? map.Bounds : default(Rect);
         camera.transform.position = new Vector3(worldBounds.center.x, worldBounds.center.y, -10f);
         camera.orthographicSize = 12f;
         ClampToWorld();

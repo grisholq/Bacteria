@@ -71,6 +71,7 @@ public class BacteriaCombat : IBacteriaCombat
 
         Bacterium other = otherAgent.cell;
         if (other == cell || other.teamId == cell.teamId) return;
+        if (cell.battleDamageCooldown > 0f || other.battleDamageCooldown > 0f) return;
 
         float damageToCell = CalculateDamage(cell.attack, other.defense);
         float damageToOther = CalculateDamage(other.attack, cell.defense);
@@ -94,18 +95,13 @@ public class BacteriaCombat : IBacteriaCombat
         }
 
         Vector2 impulseDir = (cell.pos - other.pos).normalized;
-        float impulseMagnitude = 2f;
+        float impulseMagnitude = 0.5f;
         if (cell.rb != null) cell.rb.AddForce(impulseDir * impulseMagnitude, ForceMode2D.Impulse);
         if (other.rb != null) other.rb.AddForce(-impulseDir * impulseMagnitude, ForceMode2D.Impulse);
 
-        cell.postImpulseFleeTimer = 1f;
-        other.postImpulseFleeTimer = 1f;
+        // Impulse is physical only: intentions stay. Fighters steer back at each other, fleers use the updated direction.
         cell.fleeDirection = impulseDir;
         other.fleeDirection = -impulseDir;
-        cell.wantsToFlee = true;
-        other.wantsToFlee = true;
-        cell.wantToAttack = false;
-        other.wantToAttack = false;
 
         if (cell.energy <= 0f) startDeathAnimation(cell);
         if (other.energy <= 0f) startDeathAnimation(other);

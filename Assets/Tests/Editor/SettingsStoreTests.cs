@@ -6,7 +6,7 @@ public sealed class SettingsStoreTests
     public void Clamp_keeps_all_values_inside_configured_ranges()
     {
         SimulationSettings settings = SimulationSettings.CreateDefaults(
-            0f, 100f, 99, -5, 20f, 1f, 20f, 50f, 0f, 1000f, 0f, -1f);
+            0f, 100f, 99, -5, 20f, 1f, 20f, 50f, 0f, 1000f, 0f, -1f, 9999f);
 
         SettingsStore.Clamp(settings);
 
@@ -22,6 +22,7 @@ public sealed class SettingsStoreTests
         Assert.AreEqual(SettingsStore.MaxBacteriaEnergy, settings.EnemyEnergyCapacity);
         Assert.AreEqual(SettingsStore.MinBacteriaSearch, settings.EnemySearchRadius);
         Assert.AreEqual(SettingsStore.MinDivisionChance, settings.EnemyDivisionChance);
+        Assert.AreEqual(SettingsStore.MaxMapSize, settings.MapSize);
     }
 
     [Test]
@@ -77,7 +78,8 @@ public sealed class SettingsStoreTests
             EnemySpeed = "2",
             EnemyEnergyCapacity = "100",
             EnemySearchRadius = "3",
-            EnemyDivisionChance = "4"
+            EnemyDivisionChance = "4",
+            MapSize = "25"
         };
     }
 }
