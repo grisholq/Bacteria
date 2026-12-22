@@ -19,7 +19,6 @@ public sealed class Bacterium
     // Movement
     public float wanderAngle;
     public float wanderTimer;
-    public float acceleration; // Zero uses the standard time to reach cruising speed.
 
     public bool wantToAttack = true; // Whether cell currently wants to attack (for compatibility)
     public bool wantsToFlee;
@@ -50,7 +49,7 @@ public sealed class Bacterium
     public Vector2 animDirection; // legacy, unused
     public float animScale = 1f; // Scale multiplier for animations
 
-    // Post-division separation/speed ramp
+    // Post-division separation and visual growth
     public float divisionSeparationTimer = 0f;
     public float divisionSpeedRampTimer = 0f;
 

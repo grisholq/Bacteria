@@ -19,6 +19,8 @@
 | File | Purpose |
 |------|---------|
 | [spec/SPEC-physics-movement.md](spec/SPEC-physics-movement.md) | Physics migration requirements |
+| [spec/SPEC-acceleration-06.md](spec/SPEC-acceleration-06.md) | 0.6 s acceleration time · [plan](tasks/plan.md) · [checks](tasks/todo.md) |
+| [spec/SPEC-turn-03.md](spec/SPEC-turn-03.md) | 0.3 s reversal and 0.5 s acceleration |
 | [spec/PLAN-physics-movement.md](spec/PLAN-physics-movement.md) | Implementation plan |
 | [spec/TASKS-physics-movement.md](spec/TASKS-physics-movement.md) | Task breakdown (all done) |
 | [spec/SPEC-ally-aware-wander.md](spec/SPEC-ally-aware-wander.md) | Wander behavior spec |
@@ -67,7 +69,7 @@ Assets/Scripts/
 | Flee decision duration (post-collision) | **1s** | `BacteriaSim.cs:FleeDecisionDuration` |
 | Battle damage cooldown | 0.25s | `BacteriaSim.cs:BattleDamageCooldown` |
 | Damage flash duration | 0.18s | `BacteriaSim.cs:DamageFlashDuration` |
-| Max turn rate | 360°/s | `BacteriaSim.cs:MaxTurnRateDegPerSec` |
+| Max turn rate | 600°/s | `BacteriaMovement.cs:TurnRateDegPerSec` |
 | Wander timer range | 3–8s | `BacteriaSim.cs:WanderTimerMin/Max` |
 | Battle impulse | 2.5 | `BacteriaSim.cs:BattleImpulse` |
 
@@ -121,7 +123,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "C:\Game\build_windows.ps1"
 - ✅ Red damage blink on collision
 - ✅ 5s attack decision + 0.5s cached target; flee 1s post-collision
 - ✅ Explicit `wantsToFlee` + `fleeDirection` — no Убегает↔Двигается flicker
-- ✅ Turn rate limit 360°/s + wander 3–8s — no jitter
+- ✅ Turn rate limit 600°/s + wander 3–8s
 - ✅ Removed 3 world-bounds toggles from start screen
 - ✅ `GameLogger` — session logs to persistentDataPath
 - ✅ EditMode 16/16, compile OK, Windows build OK

@@ -6,6 +6,78 @@ using Object = UnityEngine.Object;
 
 public class InterfaceTests
 {
+    [TestCase(false)]
+    [TestCase(true)]
+    public void MenuMaintenanceCostMatchesSimulationForBothTeams(bool customConfig)
+    {
+        var menuType = Type.GetType("StartScreen, Assembly-CSharp", true);
+        var simType = Type.GetType("BacteriaSim, Assembly-CSharp", true);
+        var configType = Type.GetType("BalanceConfig, Assembly-CSharp", true);
+        var config = customConfig ? ScriptableObject.CreateInstance(configType) : Resources.Load("Simulation/BalanceConfig", configType);
+        Assert.IsNotNull(config);
+        if (customConfig)
+        {
+            configType.GetField("baseMaintenanceCost").SetValue(config, 3.7f);
+            configType.GetField("kAttack").SetValue(config, 0.3f);
+            configType.GetField("kDefense").SetValue(config, 0.2f);
+            configType.GetField("globalEnergyCapacityMultiplier").SetValue(config, 1.8f);
+        }
+        const BindingFlags instance = BindingFlags.Instance | BindingFlags.NonPublic;
+        const BindingFlags publicInstance = BindingFlags.Instance | BindingFlags.Public;
+        const BindingFlags constants = BindingFlags.Static | BindingFlags.NonPublic;
+        float Config(string name) => (float)configType.GetField(name).GetValue(config);
+        float Stat(string name) => (float)simType.GetField(name, constants).GetRawConstantValue();
+        var host = new GameObject("Energy preview test");
+        host.SetActive(false);
+        var menu = host.AddComponent(menuType);
+        object Get(string name) => menuType.GetField(name, instance).GetValue(menu);
+        void Invoke(string name) => menuType.GetMethod(name, instance).Invoke(menu, null);
+        try
+        {
+            menuType.GetField("settings", instance).SetValue(menu,
+                menuType.GetMethod("CreateDefaultSettings", instance).Invoke(menu, null));
+            Invoke("CreateUI");
+            Invoke("ApplySettingsToUI");
+            var sim = host.AddComponent(simType);
+            simType.GetField("balanceConfig", instance).SetValue(sim, config);
+            var calculateCost = Delegate.CreateDelegate(typeof(Func<bool, float, float, float, float>), sim,
+                simType.GetMethod("PreviewMaintenanceCost", instance));
+            menuType.GetMethod("BindEnergyPreview", publicInstance).Invoke(menu, new object[] { calculateCost });
+            for (int pass = 0; pass < 2; pass++)
+            {
+                if (pass == 1)
+                {
+                    void Set(string name, float value) => menuType.GetProperty(name, publicInstance).SetValue(menu, value);
+                    Set("PlayerSpeed", 3.3f);
+                    Set("PlayerSearchRadius", 4f);
+                    Set("PlayerEnergyCapacity", 64f);
+                    Set("EnemySpeed", 1.4f);
+                    Set("EnemySearchRadius", 8f);
+                    Set("EnemyEnergyCapacity", 144f);
+                    Invoke("RefreshCostTexts");
+                }
+                foreach (string team in new[] { "Player", "Enemy" })
+                {
+                    float Value(string suffix) => (float)menuType.GetProperty(team + suffix, publicInstance).GetValue(menu);
+                    string prefix = team == "Player" ? "player" : "enemy";
+                    float expected = BacteriaEnergySystem.MaintenanceCost(Value("Speed"), Value("SearchRadius"),
+                        Stat(prefix + "Attack"), Stat(prefix + "Defense"),
+                        Value("EnergyCapacity") * Config("globalEnergyCapacityMultiplier"),
+                        Config("baseMaintenanceCost"), Config("kAttack"), Config("kDefense"));
+                    var label = Get(prefix + "CostText");
+                    string text = (string)label.GetType().GetProperty("text").GetValue(label);
+                    Assert.That(text, Does.StartWith($"{expected:F2} / сек"), team);
+                }
+            }
+        }
+        finally
+        {
+            if (Get("canvasGo") is GameObject canvas) Object.DestroyImmediate(canvas);
+            Object.DestroyImmediate(host);
+            if (customConfig) Object.DestroyImmediate(config);
+        }
+    }
+
     [Test]
     public void MenuOpensEachTabAndKeepsStartButtonInsidePanel()
     {

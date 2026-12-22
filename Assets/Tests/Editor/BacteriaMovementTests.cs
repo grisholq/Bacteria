@@ -8,7 +8,7 @@ using UnityEngine;
 public sealed class BacteriaMovementTests
 {
     [Test]
-    public void Velocity_changes_direction_toward_food_without_turn_limit()
+    public void Cell_turns_toward_food_while_accelerating()
     {
         Type bacteriumType = FindType("Bacterium");
         Type foodType = FindType("Food");
@@ -19,7 +19,6 @@ public sealed class BacteriaMovementTests
         SetField(bacteriumType, cell, "pos", Vector2.zero);
         SetField(bacteriumType, cell, "vel", Vector2.left);
         SetField(bacteriumType, cell, "speed", 10f);
-        SetField(bacteriumType, cell, "acceleration", 1000f);
         SetField(bacteriumType, cell, "detectionRadius", 0f);
         SetField(bacteriumType, cell, "teamId", 0);
 
@@ -40,13 +39,16 @@ public sealed class BacteriaMovementTests
 
         object movement = Activator.CreateInstance(movementType);
         object random = Activator.CreateInstance(randomType, new object[] { 1 });
-        movementType.GetMethod("UpdateMovement").Invoke(movement, new object[]
+        void Step() => movementType.GetMethod("UpdateMovement").Invoke(movement, new object[]
         {
             cell, 0.02f, bacteriaByTeam, foods, findFood, new Rect(-100f, -100f, 200f, 200f), random
         });
 
-        Vector2 velocity = (Vector2)bacteriumType.GetField("vel").GetValue(cell);
-        Assert.Greater(velocity.x, 0f, "Cell should turn toward food in one tick.");
+        Vector2 Velocity() => (Vector2)bacteriumType.GetField("vel").GetValue(cell);
+        Step();
+        Assert.AreEqual(12f, Vector2.Angle(Vector2.left, Velocity()), 0.01f);
+        for (int i = 1; i < 15; i++) Step();
+        Assert.Less(Vector2.Distance(Vector2.right * 7f, Velocity()), 0.001f);
     }
 
     [Test]
@@ -88,7 +90,6 @@ public sealed class BacteriaMovementTests
         object cell = Activator.CreateInstance(bacteriumType);
         SetField(bacteriumType, cell, "pos", new Vector2(-4.75f, 0f)); // exactly on the wall-contact line
         SetField(bacteriumType, cell, "speed", 10f);
-        SetField(bacteriumType, cell, "acceleration", 1000f);
         SetField(bacteriumType, cell, "detectionRadius", 10f);
         SetField(bacteriumType, cell, "teamId", 0);
         SetField(bacteriumType, cell, "wantsToFlee", true);

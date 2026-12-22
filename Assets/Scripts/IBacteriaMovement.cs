@@ -19,5 +19,4 @@ public interface IBacteriaMovement
     float WanderTimerMax { get; }
     float TargetEnemyCacheDuration { get; }
     float WorldBoundaryMargin { get; }
-    float DivisionSpeedRampDuration { get; }
 }

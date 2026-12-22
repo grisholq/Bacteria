@@ -10,17 +10,11 @@ public static class BacteriaEnergySystem
     public const float MinDivisionChance = 0.01f;
     public const float MaxDivisionChance = 0.07f;
 
-    public static float PreviewMaintenanceCost(float speed, float searchRadius, float energyCapacity)
-    {
-        return MaintenanceSpeedFactor * speed * speed +
-            MaintenanceSearchFactor * searchRadius +
-            MaintenanceCapacityFactor * Mathf.Sqrt(Mathf.Max(0f, energyCapacity));
-    }
-
     public static float MaintenanceCost(float speed, float searchRadius, float attack, float defense,
         float energyCapacity, float baseCost, float kAttack, float kDefense)
     {
-        return baseCost + PreviewMaintenanceCost(speed, searchRadius, energyCapacity) +
+        return baseCost + MaintenanceSpeedFactor * speed * speed + MaintenanceSearchFactor * searchRadius +
+            MaintenanceCapacityFactor * Mathf.Sqrt(Mathf.Max(0f, energyCapacity)) +
             kAttack * attack + kDefense * defense;
     }
 
@@ -31,7 +25,7 @@ public static class BacteriaEnergySystem
 
     public static float PreviewDivisionCost(float divisionChancePercent)
     {
-        return Mathf.Max(0f, divisionChancePercent) * DivisionCostPerPercent;
+        return DivisionCost(Mathf.Max(0f, divisionChancePercent) * 0.01f);
     }
 
     public static float DivisionChance(float minChance, float maxChance, float energyFraction)

@@ -8,9 +8,15 @@ public sealed class StartScreen : MonoBehaviour
     private GameObject canvasGo;
     private GameObject startPanel;
     private CulturePreview preview;
+    private System.Func<bool, float, float, float, float> maintenanceCostPreview;
     private event System.Action SettingsApplied;
     public GameObject MenuCanvas => canvasGo;
     public void BindPreview(SimulationWorldFactory world) => preview.Bind(world);
+    public void BindEnergyPreview(System.Func<bool, float, float, float, float> calculateCost)
+    {
+        maintenanceCostPreview = calculateCost;
+        RefreshCostTexts();
+    }
     
     // Food spawn rate
     private Slider foodSpawnRateSlider;
@@ -687,11 +693,12 @@ public sealed class StartScreen : MonoBehaviour
 
     private void RefreshCostTexts()
     {
+        if (maintenanceCostPreview == null) return;
         if (playerCostText != null)
-            playerCostText.text = $"{BacteriaEnergySystem.PreviewMaintenanceCost(PlayerSpeed, PlayerSearchRadius, PlayerEnergyCapacity):F2} / сек\n" +
+            playerCostText.text = $"{maintenanceCostPreview(false, PlayerSpeed, PlayerSearchRadius, PlayerEnergyCapacity):F2} / сек\n" +
                 $"деление: {BacteriaEnergySystem.PreviewDivisionCost(PlayerDivisionChance):F1}";
         if (enemyCostText != null)
-            enemyCostText.text = $"{BacteriaEnergySystem.PreviewMaintenanceCost(EnemySpeed, EnemySearchRadius, EnemyEnergyCapacity):F2} / сек\n" +
+            enemyCostText.text = $"{maintenanceCostPreview(true, EnemySpeed, EnemySearchRadius, EnemyEnergyCapacity):F2} / сек\n" +
                 $"деление: {BacteriaEnergySystem.PreviewDivisionCost(EnemyDivisionChance):F1}";
     }
 

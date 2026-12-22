@@ -172,7 +172,24 @@ public class BacteriaSim : MonoBehaviour
 
     private void Start()
     {
-        if (startScreen != null) startScreen.BindPreview(worldFactory);
+        if (startScreen != null)
+        {
+            startScreen.BindPreview(worldFactory);
+            startScreen.BindEnergyPreview(PreviewMaintenanceCost);
+        }
+    }
+
+    private float EffectiveEnergyCapacity(float configuredCapacity)
+    {
+        return configuredCapacity * balanceConfig.globalEnergyCapacityMultiplier;
+    }
+
+    private float PreviewMaintenanceCost(bool isEnemy, float speed, float searchRadius, float energyCapacity)
+    {
+        return BacteriaEnergySystem.MaintenanceCost(speed, searchRadius,
+            isEnemy ? enemyAttack : playerAttack, isEnemy ? enemyDefense : playerDefense,
+            EffectiveEnergyCapacity(energyCapacity), balanceConfig.baseMaintenanceCost,
+            balanceConfig.kAttack, balanceConfig.kDefense);
     }
 
     private void HideLegacyUIPanels()
@@ -201,11 +218,11 @@ public class BacteriaSim : MonoBehaviour
         foodSystem.SetCustomFoodEnergy(startScreen.FoodEnergy);
 
         playerSpeed = startScreen.PlayerSpeed;
-        playerEnergyCapacity = startScreen.PlayerEnergyCapacity * balanceConfig.globalEnergyCapacityMultiplier;
+        playerEnergyCapacity = EffectiveEnergyCapacity(startScreen.PlayerEnergyCapacity);
         playerDetectionRadius = startScreen.PlayerSearchRadius;
         playerDivisionChancePercent = startScreen.PlayerDivisionChance;
         enemySpeed = startScreen.EnemySpeed;
-        enemyEnergyCapacity = startScreen.EnemyEnergyCapacity * balanceConfig.globalEnergyCapacityMultiplier;
+        enemyEnergyCapacity = EffectiveEnergyCapacity(startScreen.EnemyEnergyCapacity);
         enemyDetectionRadius = startScreen.EnemySearchRadius;
         enemyDivisionChancePercent = startScreen.EnemyDivisionChance;
     }

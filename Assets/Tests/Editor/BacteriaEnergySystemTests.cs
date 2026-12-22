@@ -3,9 +3,9 @@ using NUnit.Framework;
 public sealed class BacteriaEnergySystemTests
 {
     [Test]
-    public void Preview_maintenance_cost_matches_existing_formula()
+    public void Maintenance_cost_without_base_and_combat_terms()
     {
-        float cost = BacteriaEnergySystem.PreviewMaintenanceCost(2f, 3f, 100f);
+        float cost = BacteriaEnergySystem.MaintenanceCost(2f, 3f, 0f, 0f, 100f, 0f, 0f, 0f);
 
         Assert.AreEqual(1.97f, cost, 0.0001f);
     }

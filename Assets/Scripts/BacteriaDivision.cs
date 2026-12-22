@@ -55,7 +55,6 @@ public class BacteriaDivision : IBacteriaDivision
             energy = daughterEnergy,
             energyCapacity = parent.energyCapacity,
             speed = parent.speed,
-            acceleration = parent.acceleration,
             detectionRadius = parent.detectionRadius,
             attack = parent.attack,
             defense = parent.defense,

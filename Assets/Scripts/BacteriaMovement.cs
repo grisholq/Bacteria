@@ -6,12 +6,12 @@ using UnityEngine;
 public sealed class BacteriaMovement : IBacteriaMovement
 {
     private const float AccelerationTime = 0.5f;
+    private const float TurnRateDegPerSec = 600f;
 
     public float WanderTimerMin => 3f;
     public float WanderTimerMax => 8f;
     public float TargetEnemyCacheDuration => 0.5f;
     public float WorldBoundaryMargin => 1.5f;
-    public float DivisionSpeedRampDuration => 2f;
 
     public void UpdateMovement(Bacterium cell, float deltaTime,
         Dictionary<int, List<Bacterium>> bacteriaByTeam, List<Food> allFoods,
@@ -104,21 +104,24 @@ public sealed class BacteriaMovement : IBacteriaMovement
 
         desiredDir = ApplyWorldBoundaryAvoidance(cell, desiredDir, worldBounds);
 
-        float speedMultiplier = 1f;
-        if (cell.divisionSpeedRampTimer > 0f)
-        {
-            float progress = 1f - cell.divisionSpeedRampTimer / DivisionSpeedRampDuration;
-            speedMultiplier = Mathf.Clamp01(progress);
-        }
-
-        Vector2 targetVel = desiredDir.sqrMagnitude > 0.0001f
-            ? desiredDir * (cell.speed * speedMultiplier)
-            : Vector2.zero;
-
-        float acceleration = cell.acceleration > 0f ? cell.acceleration : cell.speed / AccelerationTime;
-        Vector2 newVel = Vector2.MoveTowards(currentVel, targetVel, acceleration * deltaTime);
+        float speedStep = cell.speed / AccelerationTime * deltaTime;
+        Vector2 newVel;
         if (desiredDir.sqrMagnitude <= 0.0001f)
-            newVel *= Mathf.Exp(-5f * deltaTime);
+        {
+            newVel = Vector2.MoveTowards(currentVel, Vector2.zero, speedStep) * Mathf.Exp(-5f * deltaTime);
+        }
+        else
+        {
+            float speed = currentVel.magnitude;
+            float targetAngle = Mathf.Atan2(desiredDir.y, desiredDir.x) * Mathf.Rad2Deg;
+            float angle = speed > 0.0001f
+                ? Mathf.MoveTowardsAngle(Mathf.Atan2(currentVel.y, currentVel.x) * Mathf.Rad2Deg,
+                    targetAngle, TurnRateDegPerSec * deltaTime)
+                : targetAngle;
+            float radians = angle * Mathf.Deg2Rad;
+            newVel = new Vector2(Mathf.Cos(radians), Mathf.Sin(radians)) *
+                Mathf.MoveTowards(speed, cell.speed, speedStep);
+        }
 
         cell.vel = newVel;
         if (cell.rb != null) cell.rb.linearVelocity = newVel;
