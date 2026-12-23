@@ -49,5 +49,6 @@ simulation_assets.log
 urp_migration.log
 test_run*.log
 test_results.xml
+/TestResults.xml
 compile_check.log
 *.log
