@@ -4,6 +4,17 @@ using UnityEngine.UI;
 /// <summary>Shared uGUI construction helpers.</summary>
 public static class UiFactory
 {
+    public static void CreateVersionLabel(Transform parent)
+    {
+        Text label = CreateLabel(parent, "v" + Application.version, 18, FontStyle.Bold,
+            Color.white, TextAnchor.LowerRight, "VersionLabel", false);
+        label.gameObject.AddComponent<Outline>().effectColor = VisualTokens.Panel;
+        RectTransform rect = label.rectTransform;
+        rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.right;
+        rect.anchoredPosition = new Vector2(-28f, 24f);
+        rect.sizeDelta = new Vector2(140f, 28f);
+    }
+
     public static Text CreateLabel(Transform parent, string text, int fontSize, FontStyle style, Color color,
         TextAnchor alignment, string name = "Label", bool addLayoutElement = true)
     {

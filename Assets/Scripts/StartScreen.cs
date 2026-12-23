@@ -185,6 +185,8 @@ public sealed class StartScreen : MonoBehaviour
         CreateBackdrop(canvasGo.transform);
         preview = new CulturePreview(canvasGo.transform, this);
 
+        UiFactory.CreateVersionLabel(canvasGo.transform);
+
         // Main panel
         startPanel = new GameObject("StartPanel");
         startPanel.transform.SetParent(canvasGo.transform, false);

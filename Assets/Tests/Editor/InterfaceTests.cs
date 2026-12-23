@@ -6,6 +6,40 @@ using Object = UnityEngine.Object;
 
 public class InterfaceTests
 {
+    [TestCase("StartScreen", "CreateUI", "canvasGo")]
+    [TestCase("BacteriaSim", "CreateGameHUD", "hudCanvasGo")]
+    public void VersionLabelFitsInsideCanvas(string screen, string create, string field)
+    {
+        const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;
+        var type = Type.GetType(screen + ", Assembly-CSharp", true);
+        var host = new GameObject("Version test");
+        host.SetActive(false);
+        var view = host.AddComponent(type);
+        GameObject CanvasRoot() => (GameObject)type.GetField(field, flags).GetValue(view);
+        try
+        {
+            if (screen == "StartScreen")
+                type.GetField("settings", flags).SetValue(view, type.GetMethod("CreateDefaultSettings", flags).Invoke(view, null));
+            type.GetMethod(create, flags).Invoke(view, null);
+            var canvas = CanvasRoot().GetComponent<RectTransform>();
+            var label = (RectTransform)canvas.Find("VersionLabel");
+            Assert.IsNotNull(label);
+            var corners = new Vector3[4];
+            label.GetWorldCorners(corners);
+            foreach (var corner in corners)
+            {
+                var point = canvas.InverseTransformPoint(corner);
+                Assert.That(point.y, Is.InRange(canvas.rect.yMin, canvas.rect.yMax));
+                Assert.That(point.x, Is.InRange(canvas.rect.xMin, canvas.rect.xMax));
+            }
+        }
+        finally
+        {
+            Object.DestroyImmediate(CanvasRoot());
+            Object.DestroyImmediate(host);
+        }
+    }
+
     [TestCase(false)]
     [TestCase(true)]
     public void MenuMaintenanceCostMatchesSimulationForBothTeams(bool customConfig)

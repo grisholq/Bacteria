@@ -550,6 +550,8 @@ public class BacteriaSim : MonoBehaviour
             new Color(0.66f, 0.26f, 0.26f, 1f), new Color(0.78f, 0.34f, 0.34f, 1f), new Color(0.52f, 0.18f, 0.18f, 1f),
             new Color(0.3f, 0.3f, 0.3f, 0.6f));
 
+        UiFactory.CreateVersionLabel(hudCanvasGo.transform);
+
         UIKeyboardNavigation.Prepare(hudCanvasGo.transform, null);
         inspectPanelGo.SetActive(false);
         UpdateHUDVisibility();
