@@ -80,7 +80,7 @@ public sealed class BacteriaMovement : IBacteriaMovement
                         cell.wanderAngle = WanderDirectionSelector.Choose(
                             currentPos, cell.wanderAngle, cell.teamId,
                             wanderAllyPositions, wanderAllyTeamIds, allyCount,
-                            random.Value());
+                            random.Value(), PlayableBounds(worldBounds), cell.detectionRadius);
                         cell.wanderTimer = random.Range(WanderTimerMin, WanderTimerMax);
                     }
                     desiredDir = new Vector2(Mathf.Cos(cell.wanderAngle), Mathf.Sin(cell.wanderAngle));
@@ -95,7 +95,7 @@ public sealed class BacteriaMovement : IBacteriaMovement
                     cell.wanderAngle = WanderDirectionSelector.Choose(
                         currentPos, cell.wanderAngle, cell.teamId,
                         wanderAllyPositions, wanderAllyTeamIds, allyCount,
-                        random.Value());
+                        random.Value(), PlayableBounds(worldBounds), cell.detectionRadius);
                     cell.wanderTimer = random.Range(WanderTimerMin, WanderTimerMax);
                 }
                 desiredDir = new Vector2(Mathf.Cos(cell.wanderAngle), Mathf.Sin(cell.wanderAngle));
@@ -129,6 +129,14 @@ public sealed class BacteriaMovement : IBacteriaMovement
 
     private readonly Vector2[] wanderAllyPositions = new Vector2[16];
     private readonly int[] wanderAllyTeamIds = new int[16];
+
+    // Same inset SimulationMap builds its walls from: centers stop on this rect's lines.
+    private Rect PlayableBounds(Rect worldBounds)
+    {
+        float m = Mathf.Min(WorldBoundaryMargin, worldBounds.width * 0.25f);
+        return new Rect(worldBounds.xMin + m, worldBounds.yMin + m,
+            worldBounds.width - 2f * m, worldBounds.height - 2f * m);
+    }
 
     // Trigger zone extends one body radius past the margin line: a body resting on the
     // wall collider stops with its center exactly on that line, where strict < never fires.
@@ -170,6 +178,14 @@ public sealed class BacteriaMovement : IBacteriaMovement
         Vector2 reflected = desiredDir;
         if ((nearLeft && reflected.x < 0f) || (nearRight && reflected.x > 0f)) reflected.x = -reflected.x;
         if ((nearBottom && reflected.y < 0f) || (nearTop && reflected.y > 0f)) reflected.y = -reflected.y;
+
+        // Purely tangential heading never leaves the margin (e.g. fleeing an enemy
+        // directly along the wall): bias it inward so the cell exits the boundary zone.
+        float absX = Mathf.Abs(reflected.x), absY = Mathf.Abs(reflected.y);
+        if (nearLeft && reflected.x < 0.5f * absY) reflected.x += 0.5f * absY;
+        if (nearRight && reflected.x > -0.5f * absY) reflected.x -= 0.5f * absY;
+        if (nearBottom && reflected.y < 0.5f * absX) reflected.y += 0.5f * absX;
+        if (nearTop && reflected.y > -0.5f * absX) reflected.y -= 0.5f * absX;
         return reflected.normalized;
     }
 
