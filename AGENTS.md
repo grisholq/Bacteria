@@ -10,6 +10,7 @@ This project uses agent skills installed under `.opencode/skills/`.
 
 ## Core Rules
 
+- **Build version rule**: every build auto-increments the patch version (see `BUILD_GUIDE.md` §5). After EVERY build, write the current version in the chat (e.g. «Версия сборки: 0.1.1»). Read it from `bundleVersion` in `ProjectSettings/ProjectSettings.asset` or the `[BuildVersion]` line in the build log — never from memory.
 - If a task matches a skill, invoke it with the `skill` tool before acting.
 - Skills are located in `.opencode/skills/<skill-name>/SKILL.md`.
 - Follow the skill workflow strictly; do not partially apply it.

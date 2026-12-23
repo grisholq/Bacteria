@@ -81,8 +81,13 @@ BuildScript.BuildAndroidAab()  // → Builds/Android/BacteriaEvolutionSim.aab
 
 **Key settings applied programmatically**:
 - Android: IL2CPP, ARM64 + ARMv7, App Bundle enabled
-- `bundleVersionCode` auto-incremented (min 1)
 - Single scene: `Assets/Scenes/MainScene.unity`
+
+**Version auto-bump (every build)**: `BumpVersionOnBuild` (`Assets/Scripts/BuildScript.cs`, `IPreprocessBuildWithReport`) runs before every player build — via ps1 wrappers, BuildScript, or Editor Build Settings. It increments:
+- `PlayerSettings.bundleVersion` patch by 1 (`0.1.0` → `0.1.1` → …; logic: `BuildScript.NextVersion`)
+- `Android.bundleVersionCode` by 1
+
+The bumped version is baked into the build, shown in-game as a small `v<version>` label in the bottom-right corner (`Application.version`, in HUD and start screen), saved to `ProjectSettings/ProjectSettings.asset`, and logged as `[BuildVersion] x.y.z (bundleVersionCode N)`. The ps1 wrappers also print `Version: x.y.z` after Unity exits. To change major/minor manually, edit `bundleVersion` in Player Settings — the patch counter keeps auto-incrementing from there.
 
 > **Do not modify** `BuildScript.cs` unless you change target platforms, scenes, or output paths.
 
@@ -165,9 +170,11 @@ java -jar bundletool.jar install-apks --apks=test.apks
 
 ## 10. Versioning & Release Checklist
 
-1. Update `PlayerSettings.bundleVersion` (semantic: `MAJOR.MINOR.PATCH`)
-2. Let `BuildScript` increment `bundleVersionCode` automatically, **or** set manually higher than last Play Console upload
-3. Commit `ProjectSettings/ProjectVersion.txt` if Unity version changes
+**Agent rule (mandatory)**: after EVERY project build, the agent MUST write the current version in the chat (e.g. «Версия сборки: 0.1.1»). Source of truth: `bundleVersion` in `ProjectSettings/ProjectSettings.asset`, `Version:` line printed by the ps1 wrapper, or `[BuildVersion]` line in the build log. Never report a version from memory — read it after the build finishes.
+
+1. Patch version and `bundleVersionCode` auto-increment on every build (see §5) — do not edit them by hand for regular builds
+2. For a release, optionally bump MAJOR/MINOR manually in Player Settings before building; make sure `bundleVersionCode` stays higher than the last Play Console upload
+3. Commit `ProjectSettings/ProjectSettings.asset` (version bump) with the build changes
 4. Tag release: `git tag -a v1.0.0 -m "Release 1.0.0"`
 5. Upload AAB to Google Play Console → Internal/Closed/Open testing → Production
 

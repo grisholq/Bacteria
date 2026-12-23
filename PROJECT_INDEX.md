@@ -128,6 +128,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "C:\Game\build_windows.ps1"
 - ✅ Removed 3 world-bounds toggles from start screen
 - ✅ `GameLogger` — session logs to persistentDataPath
 - ✅ EditMode 16/16, compile OK, Windows build OK
+- ✅ Auto version bump on every build (`BumpVersionOnBuild`), `v<version>` label bottom-right in game, agent must report version after every build (`BUILD_GUIDE.md` §5, §10; `AGENTS.md`)
 - ⬜ Play Mode manual smoke test (requires Unity Editor)
 
 ---

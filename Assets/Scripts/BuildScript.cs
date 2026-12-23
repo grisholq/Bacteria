@@ -1,11 +1,13 @@
 ﻿using UnityEngine;
 #if UNITY_EDITOR
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 #endif
 
 public static class BuildScript
 {
+
     public static void BuildAndroidAab()
     {
 #if UNITY_EDITOR
@@ -14,7 +16,6 @@ public static class BuildScript
 
         System.IO.Directory.CreateDirectory("Builds/Android");
 
-        PlayerSettings.Android.bundleVersionCode = Mathf.Max(1, PlayerSettings.Android.bundleVersionCode);
         PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64 | AndroidArchitecture.ARMv7;
 
@@ -77,3 +78,21 @@ public static class BuildScript
 #endif
     }
 }
+
+#if UNITY_EDITOR
+/// <summary>Runs before every player build (script or Editor Build Settings): patch version +1, Android code +1.</summary>
+public sealed class BumpVersionOnBuild : IPreprocessBuildWithReport
+{
+    public int callbackOrder => 0;
+
+    public void OnPreprocessBuild(BuildReport report)
+    {
+        string next = BuildVersion.NextVersion(PlayerSettings.bundleVersion);
+        PlayerSettings.bundleVersion = next;
+        int code = Mathf.Max(1, PlayerSettings.Android.bundleVersionCode) + 1;
+        PlayerSettings.Android.bundleVersionCode = code;
+        AssetDatabase.SaveAssets();
+        Debug.Log($"[BuildVersion] {next} (bundleVersionCode {code})");
+    }
+}
+#endif
