@@ -84,10 +84,10 @@ BuildScript.BuildAndroidAab()  // → Builds/Android/BacteriaEvolutionSim.aab
 - Single scene: `Assets/Scenes/MainScene.unity`
 
 **Version auto-bump (every build)**: `BumpVersionOnBuild` (`Assets/Scripts/BuildScript.cs`, `IPreprocessBuildWithReport`) runs before every player build — via ps1 wrappers, BuildScript, or Editor Build Settings. It increments:
-- `PlayerSettings.bundleVersion` patch by 1 (`0.1.0` → `0.1.1` → …; logic: `BuildScript.NextVersion`)
+- `PlayerSettings.bundleVersion` in 4-segment format `0.1.X.Y`: last `Y` 1..20, `X` 1..10, carry left on overflow (`0.1.12.1` → `0.1.12.2` → … → `0.1.12.20` → `0.2.1.1`; logic: `BuildVersion.NextVersion`)
 - `Android.bundleVersionCode` by 1
 
-The bumped version is baked into the build, shown in-game as a small `v<version>` label in the bottom-right corner (`Application.version`, in HUD and start screen), saved to `ProjectSettings/ProjectSettings.asset`, and logged as `[BuildVersion] x.y.z (bundleVersionCode N)`. The ps1 wrappers also print `Version: x.y.z` after Unity exits. To change major/minor manually, edit `bundleVersion` in Player Settings — the patch counter keeps auto-incrementing from there.
+The bumped version is baked into the build, shown in-game as a small `v<version>` label in the bottom-right corner (`Application.version`, in HUD and start screen), saved to `ProjectSettings/ProjectSettings.asset`, and logged as `[BuildVersion] a.b.c.d (bundleVersionCode N)`. The ps1 wrappers also print `Version: a.b.c.d` after Unity exits. To change major/minor manually, edit `bundleVersion` in Player Settings — the counters keep auto-incrementing from there.
 
 > **Do not modify** `BuildScript.cs` unless you change target platforms, scenes, or output paths.
 

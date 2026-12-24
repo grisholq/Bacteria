@@ -1,5 +1,14 @@
 {
   "dependencies": {
+    "com.demigiant.dotween": {
+      "version": "https://github.com/nikunjkareliya/com.nktools.dotween-upm.git#v1.3.46",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {
+        "com.unity.ugui": "1.0.0"
+      },
+      "hash": "f58e05840554acd827e383bfbac54fbc6ee2b475"
+    },
     "com.unity.ext.nunit": {
       "version": "2.1.0",
       "depth": 1,

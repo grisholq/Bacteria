@@ -72,7 +72,7 @@ Assets/Scripts/
 | Damage flash duration | 0.18s | `BacteriaSim.cs:DamageFlashDuration` |
 | Max turn rate | 600°/s | `BacteriaMovement.cs:TurnRateDegPerSec` |
 | Wander timer range | 3–8s | `BacteriaSim.cs:WanderTimerMin/Max` |
-| Battle impulse | 2.5 | `BacteriaSim.cs:BattleImpulse` |
+| Battle impulse | 2.5 | `BacteriaCombat.cs:ImpulseMagnitude` |
 
 ---
 

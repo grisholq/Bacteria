@@ -163,8 +163,8 @@ public sealed class BacteriaPhysics : IBacteriaPhysics
         if (cell.animState != Bacterium.AnimState.None || other.animState != Bacterium.AnimState.None) return;
         if (cell.battleDamageCooldown > 0f || other.battleDamageCooldown > 0f) return;
 
-        float damageToCell = Mathf.Max(1f, cell.attack - other.defense);
-        float damageToOther = Mathf.Max(1f, other.attack - cell.defense);
+        float damageToCell = Mathf.Max(1f, other.attack - cell.defense);
+        float damageToOther = Mathf.Max(1f, cell.attack - other.defense);
         cell.energy -= damageToCell;
         other.energy -= damageToOther;
 

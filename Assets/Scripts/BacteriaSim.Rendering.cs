@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using DG.Tweening;
 using UnityEngine;
 
 /// <summary>Maps simulation state to reusable Unity sprite renderers.</summary>
@@ -18,6 +19,34 @@ public sealed class BacteriaRenderSystem
     private readonly List<SpriteRenderer> bodyRenderers = new List<SpriteRenderer>();
     private readonly List<SpriteRenderer> mutagenGlows = new List<SpriteRenderer>();
     private readonly List<SpriteRenderer> coreRenderers = new List<SpriteRenderer>();
+    private readonly List<SpriteRenderer> damageBarBackgrounds = new List<SpriteRenderer>();
+    private readonly List<SpriteRenderer> damageBarShadows = new List<SpriteRenderer>();
+    private readonly List<SpriteRenderer> damageBarFills = new List<SpriteRenderer>();
+    private readonly List<SpriteRenderer> damageBarGhosts = new List<SpriteRenderer>();
+    private readonly DamagePopupState popupState = new DamagePopupState();
+    private readonly List<PopupVisual> popupVisuals = new List<PopupVisual>();
+    private sealed class PopupVisual
+    {
+        public TextMesh number;
+        public TextMesh shadow;
+        public MeshRenderer numberRenderer;
+        public MeshRenderer shadowRenderer;
+        public int lastSpawnId = -1;
+    }
+    private const float DamageBarWidth = 1.428f * 0.8f * 0.85f;
+    private const float DamageBarHeight = 0.17f * 0.85f;
+    private const float DamageBarOffsetY = 0.56f;
+    private const float DamageBarPadding = 0.03f * 0.85f;
+    private const float DamageNumberStartScale = 0.2f;
+    private const float DamageNumberAnimDuration = 0.35f;
+    private const float DamageNumberRotateDuration = 0.5f;
+    private const float DamageNumberRise = 0.26f * 1.4f;
+    private const float DamageNumberTiltMinDeg = -180f;
+    private const float DamageNumberTiltMaxDeg = 180f;
+    // Rounded-rect sprite (128x32 @64ppu) is 2 x 0.5 world units at scale 1.
+    private const float PillSpriteWidth = 2f;
+    private const float PillSpriteHeight = 0.5f;
+    private Sprite pillSprite;
     private readonly List<SpriteRenderer> foodRenderers = new List<SpriteRenderer>();
     private readonly Transform cellsRoot;
     private readonly Transform foodsRoot;
@@ -35,11 +64,29 @@ public sealed class BacteriaRenderSystem
         this.foodsRoot = foodsRoot;
     }
 
+    public void EnqueueDamagePopup(Bacterium bacterium)
+    {
+        Color accent = bacterium.isEnemy ? new Color(1f, 0.55f, 0.18f) : new Color(0.28f, 1f, 0.85f);
+        popupState.Spawn(bacterium.damagePopupSpawnPos, bacterium.lastDamageTaken, accent);
+    }
+
     public void ClearPools()
     {
         bodyRenderers.Clear();
         mutagenGlows.Clear();
         coreRenderers.Clear();
+        damageBarBackgrounds.Clear();
+        damageBarShadows.Clear();
+        damageBarFills.Clear();
+        damageBarGhosts.Clear();
+        popupState.Clear();
+        for (int i = 0; i < popupVisuals.Count; i++)
+        {
+            DOTween.Kill(popupVisuals[i].number.transform);
+            DOTween.Kill(popupVisuals[i].shadow.transform);
+            popupVisuals[i].lastSpawnId = -1;
+        }
+        popupVisuals.Clear();
         foodRenderers.Clear();
     }
 
@@ -135,8 +182,141 @@ public sealed class BacteriaRenderSystem
             coreColor.a = fade;
             coreRenderer.color = coreColor;
             coreRenderer.sortingOrder = 11;
+
+            // Hit bar: drains from the pre-hit value, just-lost segment glows at the leading edge.
+            // Damage numbers live independently in popupState and are synced after the cell loop.
+            bool showPopup = bacterium.damagePopupTimer > 0f && !dying;
+            SpriteRenderer barBg = damageBarBackgrounds[i];
+            SpriteRenderer barShadow = damageBarShadows[i];
+            SpriteRenderer barFill = damageBarFills[i];
+            SpriteRenderer barGhost = damageBarGhosts[i];
+            barBg.enabled = showPopup;
+            barShadow.enabled = showPopup;
+            barFill.enabled = showPopup;
+            barGhost.enabled = false;
+            if (showPopup)
+            {
+                float progress = 1f - Mathf.Clamp01(bacterium.damagePopupTimer / Bacterium.DamagePopupDuration);
+                // Fade in fast, hold, fade out over the last third — no hard cut-off.
+                float alpha = progress < 0.12f ? progress / 0.12f
+                    : progress > 0.7f ? 1f - (progress - 0.7f) / 0.3f : 1f;
+                float displayedEnergy = Mathf.Lerp(bacterium.energyBeforeHit, bacterium.energy, progress);
+                float capacity = bacterium.energyCapacity;
+                float fraction = capacity > 0f ? Mathf.Clamp01(displayedEnergy / capacity) : 0f;
+                float lostFraction = capacity > 0f
+                    ? Mathf.Clamp01((bacterium.energyBeforeHit - bacterium.energy) / capacity) : 0f;
+                Vector3 barCenter = bacterium.pos + new Vector2(0f, DamageBarOffsetY);
+                float innerWidth = DamageBarWidth - DamageBarPadding * 2f;
+                float innerHeight = DamageBarHeight - DamageBarPadding * 2f;
+                float innerLeft = barCenter.x - innerWidth * 0.5f;
+
+                barShadow.transform.position = barCenter + new Vector3(0f, -0.02f, 0f);
+                barShadow.transform.localScale = new Vector3(
+                    DamageBarWidth / PillSpriteWidth, DamageBarHeight / PillSpriteHeight, 1f);
+                barShadow.color = new Color(0f, 0f, 0f, 0.35f * alpha);
+
+                barBg.transform.position = barCenter;
+                barBg.transform.localScale = barShadow.transform.localScale;
+                barBg.color = new Color(0.04f, 0.08f, 0.12f, 0.92f * alpha);
+
+                float fillWidth = innerWidth * fraction;
+                float fillRight = innerLeft + fillWidth;
+                barFill.transform.position = new Vector3(innerLeft + fillWidth * 0.5f, barCenter.y, 0f);
+                barFill.transform.localScale = new Vector3(
+                    Mathf.Max(fillWidth, 0.001f) / PillSpriteWidth, innerHeight / PillSpriteHeight, 1f);
+                Color fillColor = bacterium.baseColor;
+                fillColor.a = alpha;
+                barFill.color = fillColor;
+                barFill.enabled = fillWidth > 0.004f;
+
+                // Just-lost energy: bright segment riding the draining edge, cooling as it goes.
+                float ghostWidth = Mathf.Min(innerWidth * lostFraction, fillWidth);
+                if (ghostWidth > 0.004f)
+                {
+                    barGhost.enabled = true;
+                    barGhost.transform.position = new Vector3(fillRight - ghostWidth * 0.5f, barCenter.y, 0f);
+                    barGhost.transform.localScale = new Vector3(
+                        ghostWidth / PillSpriteWidth, innerHeight / PillSpriteHeight, 1f);
+                    Color ghostColor = Color.Lerp(bacterium.baseColor, Color.white, 0.55f);
+                    ghostColor.a = 0.85f * alpha * (1f - progress * 0.75f);
+                    barGhost.color = ghostColor;
+                }
+            }
+        }
+        SyncDamagePopups();
+    }
+
+    private void SyncDamagePopups()
+    {
+        popupState.Tick(Time.deltaTime);
+        while (popupVisuals.Count < popupState.Entries.Count)
+        {
+            TextMesh numberShadow = MakeDamageNumber("DamageNumberShadow", 23);
+            TextMesh number = MakeDamageNumber("DamageNumber", 24);
+            popupVisuals.Add(new PopupVisual
+            {
+                number = number,
+                shadow = numberShadow,
+                numberRenderer = number.GetComponent<MeshRenderer>(),
+                shadowRenderer = numberShadow.GetComponent<MeshRenderer>()
+            });
+        }
+        for (int i = 0; i < popupVisuals.Count; i++)
+        {
+            PopupVisual visual = popupVisuals[i];
+            bool active = i < popupState.Entries.Count && popupState.Entries[i].active;
+            if (!active)
+            {
+                if (visual.lastSpawnId != -1)
+                {
+                    DOTween.Kill(visual.number.transform);
+                    DOTween.Kill(visual.shadow.transform);
+                    visual.lastSpawnId = -1;
+                }
+                visual.numberRenderer.enabled = false;
+                visual.shadowRenderer.enabled = false;
+                continue;
+            }
+
+            DamagePopupState.Entry entry = popupState.Entries[i];
+            if (visual.lastSpawnId != entry.spawnId)
+            {
+                Transform numberTf = visual.number.transform;
+                Transform shadowTf = visual.shadow.transform;
+                DOTween.Kill(numberTf);
+                DOTween.Kill(shadowTf);
+                float tilt = Random.Range(DamageNumberTiltMinDeg, DamageNumberTiltMaxDeg);
+                numberTf.localScale = Vector3.one * DamageNumberStartScale;
+                shadowTf.localScale = numberTf.localScale;
+                numberTf.localRotation = Quaternion.Euler(0f, 0f, tilt);
+                shadowTf.localRotation = numberTf.localRotation;
+                numberTf.DOScale(Vector3.one, DamageNumberAnimDuration).SetEase(Ease.OutBack);
+                numberTf.DOLocalRotate(Vector3.zero, DamageNumberRotateDuration).SetEase(Ease.OutQuad);
+                shadowTf.DOScale(Vector3.one, DamageNumberAnimDuration).SetEase(Ease.OutBack);
+                shadowTf.DOLocalRotate(Vector3.zero, DamageNumberRotateDuration).SetEase(Ease.OutQuad);
+                visual.lastSpawnId = entry.spawnId;
+            }
+
+            float progress = entry.Progress;
+            float alpha = progress < 0.12f ? progress / 0.12f
+                : progress > 0.7f ? 1f - (progress - 0.7f) / 0.3f : 1f;
+            float rise = 1f - (1f - progress) * (1f - progress);
+            Color numberColor = entry.color;
+            numberColor.a = alpha;
+            string text = "-" + Mathf.RoundToInt(entry.damage);
+            Vector3 numberPos = new Vector3(entry.spawnPos.x,
+                entry.spawnPos.y + DamageBarOffsetY + 0.27f + rise * DamageNumberRise, 0f);
+            visual.number.text = text;
+            visual.number.color = numberColor;
+            visual.number.transform.position = numberPos;
+            visual.shadow.text = text;
+            visual.shadow.color = new Color(0f, 0f, 0f, 0.55f * alpha);
+            visual.shadow.transform.position = numberPos + new Vector3(0.018f, -0.018f, 0f);
+            visual.numberRenderer.enabled = true;
+            visual.shadowRenderer.enabled = true;
         }
     }
+
     public void UpdatePortrait(int index, InspectionView view)
     {
         view.Portrait(bodyRenderers[index], coreRenderers[index], mutagenGlows[index]);
@@ -176,6 +356,80 @@ public sealed class BacteriaRenderSystem
         }
         for (int i = 0; i < coreRenderers.Count; i++)
             coreRenderers[i].enabled = i < bacteria.Count;
+
+        // Damage bar pool: shadow/bg/fill/ghost pill per bacterium; numbers live in popupVisuals.
+        if (pillSprite == null) pillSprite = MakePillSprite();
+        while (damageBarBackgrounds.Count < bacteria.Count)
+        {
+            damageBarShadows.Add(MakePillRenderer("DamageBarShadow", 19));
+            damageBarBackgrounds.Add(MakePillRenderer("DamageBarBg", 20));
+            damageBarFills.Add(MakePillRenderer("DamageBarFill", 21));
+            damageBarGhosts.Add(MakePillRenderer("DamageBarGhost", 22));
+        }
+        for (int i = bacteria.Count; i < damageBarBackgrounds.Count; i++)
+        {
+            damageBarBackgrounds[i].enabled = false;
+            damageBarShadows[i].enabled = false;
+            damageBarFills[i].enabled = false;
+            damageBarGhosts[i].enabled = false;
+        }
+    }
+
+    private SpriteRenderer MakePillRenderer(string name, int sortingOrder)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(cellsRoot, false);
+        SpriteRenderer renderer = go.AddComponent<SpriteRenderer>();
+        renderer.sprite = pillSprite;
+        renderer.sortingOrder = sortingOrder;
+        renderer.enabled = false;
+        return renderer;
+    }
+
+    private TextMesh MakeDamageNumber(string name, int sortingOrder)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(cellsRoot, false);
+        TextMesh number = go.AddComponent<TextMesh>();
+        number.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        number.fontSize = 72;
+        number.fontStyle = FontStyle.Bold;
+        number.characterSize = 0.049f;
+        number.alignment = TextAlignment.Center;
+        number.anchor = TextAnchor.MiddleCenter;
+        number.GetComponent<MeshRenderer>().sortingOrder = sortingOrder;
+        number.GetComponent<MeshRenderer>().enabled = false;
+        return number;
+    }
+
+    // White pill with a baked vertical gloss (bright top, shaded bottom); tinted per layer.
+    private static Sprite MakePillSprite()
+    {
+        const int w = 128, h = 32, radius = 16;
+        var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+        var pixels = new Color32[w * h];
+        for (int y = 0; y < h; y++)
+        {
+            float shade = Mathf.Lerp(0.78f, 1.05f, y / (h - 1f));
+            for (int x = 0; x < w; x++)
+            {
+                // Rounded-rect SDF, 1px anti-aliased edge.
+                float dx = Mathf.Abs(x + 0.5f - w * 0.5f) - (w * 0.5f - radius);
+                float dy = Mathf.Abs(y + 0.5f - h * 0.5f) - (h * 0.5f - radius);
+                float outside = Mathf.Sqrt(Mathf.Max(dx, 0f) * Mathf.Max(dx, 0f)
+                    + Mathf.Max(dy, 0f) * Mathf.Max(dy, 0f));
+                float inside = Mathf.Min(Mathf.Max(dx, dy), 0f);
+                float alpha = Mathf.Clamp01(0.5f - (outside + inside - radius) / 1.5f);
+                byte a = (byte)(alpha * 255f);
+                pixels[y * w + x] = new Color32(
+                    (byte)Mathf.Clamp(shade * 255f, 0f, 255f),
+                    (byte)Mathf.Clamp(shade * 255f, 0f, 255f),
+                    (byte)Mathf.Clamp(shade * 255f, 0f, 255f), a);
+            }
+        }
+        tex.SetPixels32(pixels);
+        tex.Apply(false, true);
+        return Sprite.Create(tex, new Rect(0, 0, w, h), Vector2.one * 0.5f, 64f, 0, SpriteMeshType.FullRect);
     }
 
     private void SyncPool<T>(List<T> source, List<SpriteRenderer> pool, Transform root, int sortingOrder = 10)

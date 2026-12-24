@@ -60,6 +60,8 @@ public class BacteriaCombat : IBacteriaCombat
         GameLogger.LogDecision(cell, cell.wantToAttack ? "ATTACK" : "FLEE", $"chance={attackChance:P0} allyE={allyEnergySum:F1} enemyE={enemyEnergySum:F1}");
     }
 
+    public const float ImpulseMagnitude = 2f * 1.25f;
+
     public float CalculateDamage(float attack, float defense)
     {
         return Mathf.Max(1f, attack - defense);
@@ -74,11 +76,11 @@ public class BacteriaCombat : IBacteriaCombat
         if (other == cell || other.teamId == cell.teamId) return;
         if (cell.battleDamageCooldown > 0f || other.battleDamageCooldown > 0f) return;
 
-        float damageToCell = CalculateDamage(cell.attack, other.defense);
-        float damageToOther = CalculateDamage(other.attack, cell.defense);
+        float damageToCell = CalculateDamage(other.attack, cell.defense);
+        float damageToOther = CalculateDamage(cell.attack, other.defense);
 
-        cell.energy -= damageToCell;
-        other.energy -= damageToOther;
+        cell.TakeDamage(damageToCell);
+        other.TakeDamage(damageToOther);
 
         cell.battleDamageCooldown = 0.25f;
         other.battleDamageCooldown = 0.25f;
@@ -96,7 +98,7 @@ public class BacteriaCombat : IBacteriaCombat
         }
 
         Vector2 impulseDir = (cell.pos - other.pos).normalized;
-        float impulseMagnitude = 0.5f;
+        float impulseMagnitude = ImpulseMagnitude;
         if (cell.rb != null) cell.rb.AddForce(impulseDir * impulseMagnitude, ForceMode2D.Impulse);
         if (other.rb != null) other.rb.AddForce(-impulseDir * impulseMagnitude, ForceMode2D.Impulse);
 
