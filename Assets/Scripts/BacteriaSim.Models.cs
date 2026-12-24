@@ -23,6 +23,7 @@ public sealed class Bacterium
     public bool wantToAttack = true; // Whether cell currently wants to attack (for compatibility)
     public bool wantsToFlee;
     public Vector2 fleeDirection;
+    public float fleeTimer; // countdown to the next flee-heading rethink
     public float attackDecisionTimer;
     public bool attackDecisionHadEnemy;
     public Bacterium targetEnemy;

@@ -41,7 +41,19 @@ public sealed class BacteriaMovement : IBacteriaMovement
             {
                 Vector2 enemyPos = enemy.rb != null ? enemy.rb.position : enemy.pos;
                 Vector2 toEnemy = enemyPos - currentPos;
-                if (toEnemy.sqrMagnitude > 0.0001f) cell.fleeDirection = -toEnemy.normalized;
+
+                // Rethink the flee heading every 1-1.5s, like wander but faster and safety-scored.
+                cell.fleeTimer -= deltaTime;
+                if (cell.fleeTimer <= 0f)
+                {
+                    int allyCount = FillNearbyAllies(cell, bacteriaByTeam);
+                    int foodCount = FillNearbyFoods(cell, allFoods, currentPos);
+                    cell.fleeDirection = WanderDirectionSelector.ChooseFlee(
+                        currentPos, cell.fleeDirection, enemyPos, cell.teamId,
+                        wanderAllyPositions, wanderAllyTeamIds, allyCount,
+                        fleeFoodPositions, foodCount, PlayableBounds(worldBounds), cell.detectionRadius);
+                    cell.fleeTimer = random.Range(1f, 1.5f);
+                }
 
                 // Cornered against a wall: fleeing leads into the wall, so turn and fight.
                 if (toEnemy.sqrMagnitude > 0.0001f && IsCorneredByWall(currentPos, cell.fleeDirection, worldBounds))
@@ -127,8 +139,9 @@ public sealed class BacteriaMovement : IBacteriaMovement
         if (cell.rb != null) cell.rb.linearVelocity = newVel;
     }
 
-    private readonly Vector2[] wanderAllyPositions = new Vector2[16];
-    private readonly int[] wanderAllyTeamIds = new int[16];
+    private Vector2[] wanderAllyPositions = new Vector2[16];
+    private int[] wanderAllyTeamIds = new int[16];
+    private Vector2[] fleeFoodPositions = new Vector2[16];
 
     // Same inset SimulationMap builds its walls from: centers stop on this rect's lines.
     private Rect PlayableBounds(Rect worldBounds)
@@ -249,6 +262,53 @@ public sealed class BacteriaMovement : IBacteriaMovement
 
             wanderAllyPositions[count] = other.pos;
             wanderAllyTeamIds[count] = other.teamId;
+            count++;
+        }
+        return count;
+    }
+
+    // Same reusable buffers as wander, but only teammates inside sight: flee rethinks are frequent.
+    private int FillNearbyAllies(Bacterium self, Dictionary<int, List<Bacterium>> bacteriaByTeam)
+    {
+        if (!bacteriaByTeam.TryGetValue(self.teamId, out List<Bacterium> allies)) return 0;
+
+        float radiusSq = self.detectionRadius * self.detectionRadius;
+        int count = 0;
+        for (int i = 0; i < allies.Count; i++)
+        {
+            Bacterium other = allies[i];
+            if (other == self || other.animState != Bacterium.AnimState.None) continue;
+            if ((other.pos - self.pos).sqrMagnitude >= radiusSq) continue;
+
+            if (count >= wanderAllyPositions.Length)
+            {
+                int newSize = wanderAllyPositions.Length * 2;
+                Array.Resize(ref wanderAllyPositions, newSize);
+                Array.Resize(ref wanderAllyTeamIds, newSize);
+            }
+
+            wanderAllyPositions[count] = other.pos;
+            wanderAllyTeamIds[count] = other.teamId;
+            count++;
+        }
+        return count;
+    }
+
+    private int FillNearbyFoods(Bacterium self, List<Food> allFoods, Vector2 currentPos)
+    {
+        if (allFoods == null) return 0;
+        float radiusSq = self.detectionRadius * self.detectionRadius;
+        int count = 0;
+        for (int i = 0; i < allFoods.Count; i++)
+        {
+            Food food = allFoods[i];
+            if (food.eaterId != 0) continue;
+            if ((food.pos - currentPos).sqrMagnitude >= radiusSq) continue;
+
+            if (count >= fleeFoodPositions.Length)
+                Array.Resize(ref fleeFoodPositions, fleeFoodPositions.Length * 2);
+
+            fleeFoodPositions[count] = food.pos;
             count++;
         }
         return count;

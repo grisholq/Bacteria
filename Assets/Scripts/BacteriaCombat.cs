@@ -54,6 +54,7 @@ public class BacteriaCombat : IBacteriaCombat
 
         cell.wantToAttack = random.Value() < attackChance;
         cell.wantsToFlee = !cell.wantToAttack;
+        if (cell.wantsToFlee) cell.fleeTimer = 0f; // first flee heading is picked immediately
         cell.attackDecisionHadEnemy = true;
         cell.attackDecisionTimer = AttackDecisionInterval;
         GameLogger.LogDecision(cell, cell.wantToAttack ? "ATTACK" : "FLEE", $"chance={attackChance:P0} allyE={allyEnergySum:F1} enemyE={enemyEnergySum:F1}");
@@ -102,6 +103,8 @@ public class BacteriaCombat : IBacteriaCombat
         // Impulse is physical only: intentions stay. Fighters steer back at each other, fleers use the updated direction.
         cell.fleeDirection = impulseDir;
         other.fleeDirection = -impulseDir;
+        cell.fleeTimer = 0f;
+        other.fleeTimer = 0f;
 
         if (cell.energy <= 0f) startDeathAnimation(cell);
         if (other.energy <= 0f) startDeathAnimation(other);

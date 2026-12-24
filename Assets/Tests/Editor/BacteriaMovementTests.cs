@@ -97,7 +97,7 @@ public sealed class BacteriaMovementTests
     }
 
     [Test]
-    public void Cornered_fleeting_cell_turns_to_attack()
+    public void Fleeting_cell_at_wall_picks_direction_away_from_wall()
     {
         Type bacteriumType = FindType("Bacterium");
         Type movementType = FindType("BacteriaMovement");
@@ -105,7 +105,7 @@ public sealed class BacteriaMovementTests
         object cell = Activator.CreateInstance(bacteriumType);
         SetField(bacteriumType, cell, "pos", new Vector2(-4.75f, 0f)); // exactly on the wall-contact line
         SetField(bacteriumType, cell, "speed", 10f);
-        SetField(bacteriumType, cell, "detectionRadius", 10f);
+        SetField(bacteriumType, cell, "detectionRadius", 5f); // enemy 4.75 away stays visible; far wall out of sight
         SetField(bacteriumType, cell, "teamId", 0);
         SetField(bacteriumType, cell, "wantsToFlee", true);
         SetField(bacteriumType, cell, "wantToAttack", false);
@@ -133,10 +133,63 @@ public sealed class BacteriaMovementTests
             cell, 0.02f, bacteriaByTeam, foods, findFood, new Rect(-6.25f, -6.25f, 12.5f, 12.5f), random
         });
 
-        Assert.IsFalse((bool)bacteriumType.GetField("wantsToFlee").GetValue(cell));
-        Assert.IsTrue((bool)bacteriumType.GetField("wantToAttack").GetValue(cell));
+        Assert.IsTrue((bool)bacteriumType.GetField("wantsToFlee").GetValue(cell),
+            "Wall-aware flee choice should keep fleeing instead of running into the wall.");
         Vector2 velocity = (Vector2)bacteriumType.GetField("vel").GetValue(cell);
-        Assert.Greater(velocity.x, 0f, "Cornered cell should head toward the enemy, not into the wall.");
+        Assert.Greater(velocity.x, 0f, "Fleeting cell at the wall should head away from it, not into it.");
+    }
+
+    [Test]
+    public void Fleeting_cell_rethinks_direction_toward_food()
+    {
+        Type bacteriumType = FindType("Bacterium");
+        Type foodType = FindType("Food");
+        Type movementType = FindType("BacteriaMovement");
+
+        object cell = Activator.CreateInstance(bacteriumType);
+        SetField(bacteriumType, cell, "pos", Vector2.zero);
+        SetField(bacteriumType, cell, "speed", 10f);
+        SetField(bacteriumType, cell, "detectionRadius", 10f);
+        SetField(bacteriumType, cell, "teamId", 0);
+        SetField(bacteriumType, cell, "wantsToFlee", true);
+        SetField(bacteriumType, cell, "wantToAttack", false);
+
+        object enemy = Activator.CreateInstance(bacteriumType);
+        SetField(bacteriumType, enemy, "pos", new Vector2(-5f, 0f));
+        SetField(bacteriumType, enemy, "teamId", 1);
+
+        IList allies = (IList)Activator.CreateInstance(typeof(System.Collections.Generic.List<>).MakeGenericType(bacteriumType));
+        allies.Add(cell);
+        IList enemies = (IList)Activator.CreateInstance(typeof(System.Collections.Generic.List<>).MakeGenericType(bacteriumType));
+        enemies.Add(enemy);
+        IDictionary bacteriaByTeam = (IDictionary)Activator.CreateInstance(typeof(System.Collections.Generic.Dictionary<,>).MakeGenericType(typeof(int), typeof(System.Collections.Generic.List<>).MakeGenericType(bacteriumType)));
+        bacteriaByTeam[0] = allies;
+        bacteriaByTeam[1] = enemies;
+        IList foods = (IList)Activator.CreateInstance(typeof(System.Collections.Generic.List<>).MakeGenericType(foodType));
+        object food = Activator.CreateInstance(foodType);
+        SetField(foodType, food, "pos", new Vector2(5f, 8.66f));
+        foods.Add(food);
+
+        ParameterExpression parameter = Expression.Parameter(bacteriumType, "cell");
+        Delegate findFood = Expression.Lambda(typeof(Func<,>).MakeGenericType(bacteriumType, typeof(int)), Expression.Constant(-1), parameter).Compile();
+
+        object movement = Activator.CreateInstance(movementType);
+        object random = Activator.CreateInstance(FindType("SimulationRandom"), new object[] { 1 });
+        movementType.GetMethod("UpdateMovement").Invoke(movement, new object[]
+        {
+            cell, 0.02f, bacteriaByTeam, foods, findFood, new Rect(-100f, -100f, 200f, 200f), random
+        });
+
+        Vector2 fleeDirection = (Vector2)bacteriumType.GetField("fleeDirection").GetValue(cell);
+        Assert.Greater(fleeDirection.y, 0.8f, "Flee rethink should pick the side where food waits, not straight away.");
+
+        // Heading is held between rethinks: a second short step must not change it.
+        Vector2 held = fleeDirection;
+        movementType.GetMethod("UpdateMovement").Invoke(movement, new object[]
+        {
+            cell, 0.02f, bacteriaByTeam, foods, findFood, new Rect(-100f, -100f, 200f, 200f), random
+        });
+        Assert.AreEqual(held, (Vector2)bacteriumType.GetField("fleeDirection").GetValue(cell));
     }
 
     private static Type FindType(string name)

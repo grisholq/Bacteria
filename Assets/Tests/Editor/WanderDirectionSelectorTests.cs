@@ -81,4 +81,61 @@ public sealed class WanderDirectionSelectorTests
         Assert.Less(towardWall / (float)picks, 0.1f, "headings into a seen wall should be rare");
         Assert.Greater(awayFromWall / (float)picks, 0.5f, "headings away from a seen wall should dominate");
     }
+
+    [Test]
+    public void Wander_probe_uses_detection_radius_not_fixed_distance()
+    {
+        // Allies sit 10 units ahead. With a 3-unit sight radius the probe (3 ahead)
+        // never reaches them, so the crowded heading is picked as often as any other.
+        // With a 12-unit radius the probe lands past them and the heading is avoided.
+        Vector2[] allies = { new Vector2(10f, 0f), new Vector2(10f, 1f), new Vector2(10f, -1f) };
+        int[] teams = { 1, 1, 1 };
+        Rect farWalls = new Rect(-100f, -100f, 200f, 200f);
+        const int picks = 1200;
+        int smallSight = 0, largeSight = 0;
+
+        for (int i = 0; i < picks; i++)
+        {
+            float pick = i / (float)picks;
+            float small = WanderDirectionSelector.Choose(Vector2.zero, 0f, 1, allies, teams, allies.Length, pick, farWalls, 3f);
+            float large = WanderDirectionSelector.Choose(Vector2.zero, 0f, 1, allies, teams, allies.Length, pick, farWalls, 12f);
+            if (Mathf.Abs(small) < 0.2f) smallSight++;
+            if (Mathf.Abs(large) < 0.2f) largeSight++;
+        }
+
+        Assert.Less(largeSight, smallSight / 2, "crowded heading should be avoided only when the probe can see the allies");
+    }
+
+    static Vector2 ChooseFlee(Vector2 enemyPos, Vector2 currentDir, Vector2[] foods, Rect playable, float detectionRadius)
+    {
+        return WanderDirectionSelector.ChooseFlee(
+            Vector2.zero, currentDir, enemyPos, 1,
+            new Vector2[0], new int[0], 0, foods, foods.Length, playable, detectionRadius);
+    }
+
+    [Test]
+    public void Flee_prefers_direction_with_food()
+    {
+        // Enemy 3 west, fleeing east. Food waits at the 60-degree probe point.
+        Rect farWalls = new Rect(-100f, -100f, 200f, 200f);
+        Vector2[] withFood = { new Vector2(5f, 8.66f) };
+
+        Vector2 fed = ChooseFlee(new Vector2(-3f, 0f), Vector2.right, withFood, farWalls, 10f);
+        Vector2 hungry = ChooseFlee(new Vector2(-3f, 0f), Vector2.right, new Vector2[0], farWalls, 10f);
+
+        Assert.Greater(fed.y, 0.8f, "food ahead-side should pull the flee heading toward it");
+        Assert.Greater(hungry.x, 0.8f, "without food the cell should run straight away from the enemy");
+    }
+
+    [Test]
+    public void Flee_avoids_wall_when_enemy_is_on_the_other_side()
+    {
+        // Cell 0.5 from the left wall, enemy east: straight away is into the wall.
+        Rect playable = new Rect(0f, -100f, 200f, 200f);
+        Vector2 dir = WanderDirectionSelector.ChooseFlee(
+            new Vector2(0.5f, 0f), Vector2.left, new Vector2(5.5f, 0f), 1,
+            new Vector2[0], new int[0], 0, new Vector2[0], 0, playable, 10f);
+
+        Assert.Greater(dir.x, -0.2f, "flee heading must not dive into the nearby wall");
+    }
 }

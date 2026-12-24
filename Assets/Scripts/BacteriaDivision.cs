@@ -112,6 +112,7 @@ public class BacteriaDivision : IBacteriaDivision
         cell.attackDecisionHadEnemy = false;
         cell.wantsToFlee = false;
         cell.fleeDirection = Vector2.zero;
+        cell.fleeTimer = 0f;
         cell.postImpulseFleeTimer = 0f;
         cell.targetEnemy = null;
         cell.targetEnemyTimer = 0f;
