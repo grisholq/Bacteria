@@ -7,7 +7,7 @@ public static class WanderDirectionSelector
     const float ProbeDistance = 6f;
     const float AllyRadiusSquared = 36f;
     const float WallTowardWeight = 0.02f;
-    const float WallAlongWeight = 0.2f;
+    const float WallAlongWeight = 0.05f;
 
     public static float Choose(Vector2 position, float currentAngle, int teamId,
         Vector2[] allyPositions, int[] allyTeamIds, int allyCount, float pick) =>

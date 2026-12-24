@@ -182,10 +182,10 @@ public sealed class BacteriaMovement : IBacteriaMovement
         // Purely tangential heading never leaves the margin (e.g. fleeing an enemy
         // directly along the wall): bias it inward so the cell exits the boundary zone.
         float absX = Mathf.Abs(reflected.x), absY = Mathf.Abs(reflected.y);
-        if (nearLeft && reflected.x < 0.5f * absY) reflected.x += 0.5f * absY;
-        if (nearRight && reflected.x > -0.5f * absY) reflected.x -= 0.5f * absY;
-        if (nearBottom && reflected.y < 0.5f * absX) reflected.y += 0.5f * absX;
-        if (nearTop && reflected.y > -0.5f * absX) reflected.y -= 0.5f * absX;
+        if (nearLeft && reflected.x < absY) reflected.x += absY;
+        if (nearRight && reflected.x > -absY) reflected.x -= absY;
+        if (nearBottom && reflected.y < absX) reflected.y += absX;
+        if (nearTop && reflected.y > -absX) reflected.y -= absX;
         return reflected.normalized;
     }
 
