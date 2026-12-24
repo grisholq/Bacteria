@@ -83,6 +83,7 @@ public sealed class BacteriaMovement : IBacteriaMovement
                             random.Value(), PlayableBounds(worldBounds), cell.detectionRadius);
                         cell.wanderTimer = random.Range(WanderTimerMin, WanderTimerMax);
                     }
+                    MirrorWanderAngleOnWallContact(cell, currentPos, worldBounds);
                     desiredDir = new Vector2(Mathf.Cos(cell.wanderAngle), Mathf.Sin(cell.wanderAngle));
                 }
             }
@@ -98,11 +99,10 @@ public sealed class BacteriaMovement : IBacteriaMovement
                         random.Value(), PlayableBounds(worldBounds), cell.detectionRadius);
                     cell.wanderTimer = random.Range(WanderTimerMin, WanderTimerMax);
                 }
+                MirrorWanderAngleOnWallContact(cell, currentPos, worldBounds);
                 desiredDir = new Vector2(Mathf.Cos(cell.wanderAngle), Mathf.Sin(cell.wanderAngle));
             }
         }
-
-        desiredDir = ApplyWorldBoundaryAvoidance(cell, desiredDir, worldBounds);
 
         float speedStep = cell.speed / AccelerationTime * deltaTime;
         Vector2 newVel;
@@ -160,33 +160,23 @@ public sealed class BacteriaMovement : IBacteriaMovement
         return outwardSq > alongWall.sqrMagnitude;
     }
 
-    public Vector2 ApplyWorldBoundaryAvoidance(Bacterium cell, Vector2 desiredDir, Rect worldBounds)
+    // On wall contact, permanently mirror wanderAngle across the wall normal(s) it heads
+    // into; the tangential component is preserved. No temporary deflection is applied.
+    private void MirrorWanderAngleOnWallContact(Bacterium cell, Vector2 pos, Rect worldBounds)
     {
-        float margin = BoundaryTriggerMargin(worldBounds);
-        bool nearLeft = cell.pos.x < worldBounds.xMin + margin;
-        bool nearRight = cell.pos.x > worldBounds.xMax - margin;
-        bool nearBottom = cell.pos.y < worldBounds.yMin + margin;
-        bool nearTop = cell.pos.y > worldBounds.yMax - margin;
+        Rect playable = PlayableBounds(worldBounds);
+        const float contactTolerance = 0.01f;
+        bool atLeft = pos.x <= playable.xMin + contactTolerance;
+        bool atRight = pos.x >= playable.xMax - contactTolerance;
+        bool atBottom = pos.y <= playable.yMin + contactTolerance;
+        bool atTop = pos.y >= playable.yMax - contactTolerance;
+        if (!atLeft && !atRight && !atBottom && !atTop) return;
 
-        if (!nearLeft && !nearRight && !nearBottom && !nearTop) return desiredDir;
-
-        Vector2 inward = new Vector2((nearLeft ? 1f : 0f) + (nearRight ? -1f : 0f),
-            (nearBottom ? 1f : 0f) + (nearTop ? -1f : 0f));
-        if (desiredDir.sqrMagnitude < 0.0001f) return inward.normalized;
-
-        // Reflect only the outward normal component; tangential motion slides along the wall.
-        Vector2 reflected = desiredDir;
-        if ((nearLeft && reflected.x < 0f) || (nearRight && reflected.x > 0f)) reflected.x = -reflected.x;
-        if ((nearBottom && reflected.y < 0f) || (nearTop && reflected.y > 0f)) reflected.y = -reflected.y;
-
-        // Purely tangential heading never leaves the margin (e.g. fleeing an enemy
-        // directly along the wall): bias it inward so the cell exits the boundary zone.
-        float absX = Mathf.Abs(reflected.x), absY = Mathf.Abs(reflected.y);
-        if (nearLeft && reflected.x < absY) reflected.x += absY;
-        if (nearRight && reflected.x > -absY) reflected.x -= absY;
-        if (nearBottom && reflected.y < absX) reflected.y += absX;
-        if (nearTop && reflected.y > -absX) reflected.y -= absX;
-        return reflected.normalized;
+        Vector2 dir = new Vector2(Mathf.Cos(cell.wanderAngle), Mathf.Sin(cell.wanderAngle));
+        Vector2 mirrored = dir;
+        if ((atLeft && mirrored.x < 0f) || (atRight && mirrored.x > 0f)) mirrored.x = -mirrored.x;
+        if ((atBottom && mirrored.y < 0f) || (atTop && mirrored.y > 0f)) mirrored.y = -mirrored.y;
+        if (mirrored != dir) cell.wanderAngle = Mathf.Atan2(mirrored.y, mirrored.x);
     }
 
     public Bacterium GetTargetEnemy(Bacterium cell, Dictionary<int, List<Bacterium>> bacteriaByTeam, SimulationRandom random)

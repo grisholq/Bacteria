@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>Movement abstraction for bacteria: steering, wandering, fleeing, boundary avoidance.</summary>
+/// <summary>Movement abstraction for bacteria: steering, wandering, fleeing.</summary>
 public interface IBacteriaMovement
 {
     void UpdateMovement(Bacterium cell, float deltaTime,
@@ -11,7 +11,6 @@ public interface IBacteriaMovement
         Rect worldBounds,
         SimulationRandom random);
 
-    Vector2 ApplyWorldBoundaryAvoidance(Bacterium cell, Vector2 desiredDir, Rect worldBounds);
     Bacterium GetTargetEnemy(Bacterium cell, Dictionary<int, List<Bacterium>> bacteriaByTeam, SimulationRandom random);
     int FillWanderAllies(Bacterium self, Dictionary<int, List<Bacterium>> bacteriaByTeam,
         Vector2[] wanderAllyPositions, int[] wanderAllyTeamIds);
