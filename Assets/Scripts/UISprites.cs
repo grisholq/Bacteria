@@ -39,6 +39,16 @@ public static class UISprites
                     Line(-20, 16, -4, 0); Line(-4, 0, -20, -16);
                     Line(1, 16, 17, 0); Line(17, 0, 1, -16);
                     break;
+                case "Атака":
+                    Line(-18, -18, 17, 17); Line(-18, 1, -1, -18);
+                    Line(17, 17, 5, 16); Line(17, 17, 16, 5);
+                    break;
+                case "Защита":
+                    Line(0, 21, -17, 14); Line(0, 21, 17, 14);
+                    Line(-17, 14, -14, -9); Line(17, 14, 14, -9);
+                    Line(-14, -9, 0, -21); Line(14, -9, 0, -21);
+                    break;
+                case "Обзор":
                 case "Радиус поиска":
                     Ring(-4, 4, 17); Ring(-4, 4, 3); Line(8, -8, 23, -23);
                     break;

@@ -15,3 +15,10 @@
 - [x] В MovementAccelerationTests и BacteriaMovementTests воспроизведены 7 расхождений до изменения.
 - [x] В BacteriaMovement, IBacteriaMovement, BacteriaSim.Models и BacteriaDivision оставлен единый расчёт ускорения. Тесты движения прошли 11/11. Полный EditMode 51/54, три прежних сбоя CellContrastTests.
 - [x] Windows x64 собран через BuildScript.BuildWindows64. Проверены исполняемый файл, UnityPlayer.dll и Assembly-CSharp.dll.
+
+## Карточка клетки V2
+
+- [x] BacteriaDivision и FoodVariantTests. Прогноз при 74 и 8 равен 23,1 и совпадает с делением в EditMode.
+- [x] Представление, HUD, рендер и система инспекции. В EditMode проверены оба режима, еда, бонус, статусы и доступность деления.
+- [x] Камера и ввод. В EditMode проверены сброс слежения, границы, масштаб и сохранение слежения в состоянии деления.
+- [x] EditMode 71/74, три прежних сбоя CellContrastTests. Windows 0.1.5 собран. В Unity проверены рендеры обоих режимов при 1920×1080, 1280×720, 1440×1080 и 1024×768. Ввод в запущенной игре вручную не проверялся.

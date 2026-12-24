@@ -137,6 +137,11 @@ public sealed class BacteriaRenderSystem
             coreRenderer.sortingOrder = 11;
         }
     }
+    public void UpdatePortrait(int index, InspectionView view)
+    {
+        view.Portrait(bodyRenderers[index], coreRenderers[index], mutagenGlows[index]);
+    }
+
     private void SyncBodyAndCorePools(List<Bacterium> bacteria)
     {
         // Body pool

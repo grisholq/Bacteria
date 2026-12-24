@@ -24,6 +24,9 @@ public class BacteriaDivision : IBacteriaDivision
         this.random = random;
     }
 
+    public static float DaughterEnergy(float energy, float cost) =>
+        Mathf.Max(0f, energy - cost) * DivisionEnergyToDaughtersFraction * 0.5f;
+
     public void StartDivisionAnimation(Bacterium parent, List<Bacterium> allBacteria, Transform cellsRoot)
     {
         if (parent == null || parent.animState != Bacterium.AnimState.None) return;
@@ -34,6 +37,7 @@ public class BacteriaDivision : IBacteriaDivision
             parent.energy = 0f;
             return; // Caller handles death
         }
+        float daughterEnergy = DaughterEnergy(parent.energy, cost);
         parent.energy -= cost;
         parent.ClearMutagen();
 
@@ -42,7 +46,6 @@ public class BacteriaDivision : IBacteriaDivision
 
         float totalEnergy = parent.energy;
         float divisionMemoryEnergy = totalEnergy * DivisionEnergyToFoodFraction * 0.5f;
-        float daughterEnergy = (totalEnergy * DivisionEnergyToDaughtersFraction) * 0.5f;
 
         // Small physical offset so bodies don't overlap; physics impulse does the visible separation.
         float sep = 0.16f;

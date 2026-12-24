@@ -9,6 +9,40 @@ using Object = UnityEngine.Object;
 
 public class FoodVariantTests
 {
+
+    [Test]
+    public void FollowPreservesZoomAndClampsAtMapEdges()
+    {
+        var host = new GameObject("Camera test");
+        try
+        {
+            var camera = host.AddComponent<Camera>();
+            camera.orthographic = true;
+            camera.aspect = 1;
+            camera.orthographicSize = 5;
+            camera.transform.position = new Vector3(0, 0, -10);
+            var map = New("SimulationMap", 100f);
+            var bounds = (Rect)map.GetType().GetProperty("Bounds").GetValue(map);
+            var controller = New("BacteriaCameraController", camera, map, 1f);
+            Call(controller, "Focus", bounds.center);
+            Assert.AreEqual(bounds.center, (Vector2)camera.transform.position);
+            Call(controller, "Focus", bounds.max);
+            Assert.AreEqual(bounds.max - Vector2.one * 5, (Vector2)camera.transform.position);
+            Assert.AreEqual(-10, camera.transform.position.z);
+            Assert.AreEqual(5, camera.orthographicSize);
+        }
+        finally { Object.DestroyImmediate(host); }
+    }
+    [Test]
+    public void PreviewMatchesBothDaughtersAfterPayingCost()
+    {
+        var preview = GameType("BacteriaDivision").GetMethod("DaughterEnergy");
+        Assert.NotNull(preview);
+        var expected = (float)preview.Invoke(null, new object[] { 74f, 8f });
+        Assert.AreEqual(23.1f, expected, 0.001f);
+        Assert.AreEqual(0f, preview.Invoke(null, new object[] { 7f, 8f }));
+    }
+
     [Test]
     public void InspectionDistinguishesFoodAndShowsOnlyActiveBonus()
     {
@@ -26,28 +60,79 @@ public class FoodVariantTests
             cells.Add(cell);
             var food = New("Food");
             foods.Add(food);
-            var panel = (GameObject)Field("inspectPanelGo");
-            var inspection = New("BacteriaInspectionSystem", panel, Field("inspectTitleText"), Field("inspectBodyText"),
-                Field("inspectActionsRow"), Field("inspectDivideButton"), Field("inspectKillButton"), null, cells, foods, config, null, null);
-            string Text(string name) => (string)Field(name).GetType().GetProperty("text").GetValue(Field(name));
-            string Body()
+            var view = Field("inspectionView");
+            var panel = (GameObject)Get(view, "Panel");
+            var inspection = New("BacteriaInspectionSystem", view, null, cells, foods, config, null, null);
+            string Label(string path)
             {
-                Call(inspection, "Refresh");
-                return Text("inspectBodyText");
+                var label = panel.transform.Find(path).GetComponent("Text");
+                return (string)label.GetType().GetProperty("text").GetValue(label);
+            }
+            void Click(string name)
+            {
+                var button = Get(view, name);
+                var click = button.GetType().GetProperty("onClick").GetValue(button);
+                click.GetType().GetMethod("Invoke", Type.EmptyTypes).Invoke(click, null);
             }
             Call(inspection, "SelectFood", food);
-            Body();
-            Assert.AreEqual("Еда", Text("inspectTitleText"));
+            Call(inspection, "Refresh");
+            Assert.AreEqual("Еда", Label("Food/Title"));
             Set(food, "isMutagen", true);
-            Assert.That(Body(), Does.Contain("+5%").And.Contain("10 с"));
-            Assert.AreEqual("Мутаген", Text("inspectTitleText"));
+            Call(inspection, "Refresh");
+            Assert.That(Label("Food/Body"), Does.Contain("+5%").And.Contain("10 с"));
+            Assert.AreEqual("Мутаген", Label("Food/Title"));
+            Set(cell, "energy", 74f);
+            Set(cell, "divisionChanceMax", 0.1f);
             Call(inspection, "SelectBacterium", cell);
-            Assert.That(Body(), Does.Not.Contain("Мутаген"));
+            Call(inspection, "Refresh");
+            float full = ((RectTransform)panel.transform).sizeDelta.y;
+            Assert.IsFalse(panel.transform.Find("Cell/Details/Bonus").gameObject.activeSelf);
+            Assert.AreEqual($"{23.1f:F1}", Label("Cell/Details/Daughter"));
+            Assert.AreEqual($"{5f:F2}", Label("Cell/Details/Скорость"));
             Consume(cell, true);
             Call(cell, "TickMutagen", 3f);
-            Assert.That(Body(), Does.Contain("Мутаген").And.Contain($"{7f:F1} с").And.Contain($"{5.25f:F2}"));
+            Call(inspection, "Refresh");
+            Assert.That(Label("Cell/Details/Bonus"), Does.Contain("Мутаген").And.Contain($"{7f:F1} с"));
+            Assert.AreEqual($"{5.25f:F2}", Label("Cell/Details/Скорость"));
+            Assert.AreEqual(full, ((RectTransform)panel.transform).sizeDelta.y);
             Call(cell, "TickMutagen", 7f);
-            Assert.That(Body(), Does.Not.Contain("Мутаген"));
+            Set(cell, "energy", 8f);
+            Call(inspection, "Refresh");
+            Assert.IsFalse(panel.transform.Find("Cell/Details/Bonus").gameObject.activeSelf);
+            Assert.That(Label("Cell/Details/Divide/Label"), Does.Contain("энергии"));
+            Assert.IsFalse((bool)Get(view, "Divide").GetType().GetProperty("interactable").GetValue(Get(view, "Divide")));
+            Click("Follow");
+            Click("Fold");
+            Assert.Less(((RectTransform)panel.transform).sizeDelta.y, full);
+            Assert.IsFalse(panel.transform.Find("Cell/Details").gameObject.activeSelf);
+            Assert.IsTrue((bool)inspection.GetType().GetProperty("Following").GetValue(inspection));
+            Click("Fold");
+            Assert.AreEqual(full, ((RectTransform)panel.transform).sizeDelta.y);
+            Set(cell, "wantsToFlee", true);
+            Call(inspection, "Refresh");
+            Assert.AreEqual("Убегает", Label("Cell/Status"));
+            Set(cell, "wantsToFlee", false);
+            var enemy = TestCell();
+            Set(enemy, "teamId", 1);
+            Set(cell, "targetEnemy", enemy);
+            Set(cell, "wantToAttack", true);
+            Set(cell, "detectionRadius", 3f);
+            Call(inspection, "Refresh");
+            Assert.AreEqual("Атакует", Label("Cell/Status"));
+            Set(cell, "divisionSeparationTimer", .2f);
+            Call(inspection, "Refresh");
+            Assert.AreEqual("Делится", Label("Cell/Status"));
+            Assert.IsTrue((bool)inspection.GetType().GetProperty("Following").GetValue(inspection));
+            Call(inspection, "HandleInput", false, true);
+            Assert.IsFalse((bool)inspection.GetType().GetProperty("Following").GetValue(inspection));
+            Click("Follow");
+            Call(inspection, "SelectFood", food);
+            Assert.IsFalse((bool)inspection.GetType().GetProperty("Following").GetValue(inspection));
+            Call(inspection, "SelectBacterium", cell);
+            Click("Follow");
+            cells.Clear();
+            Call(inspection, "Refresh");
+            Assert.IsFalse((bool)inspection.GetType().GetProperty("Following").GetValue(inspection));
         }
         finally
         {
@@ -143,11 +228,13 @@ public class FoodVariantTests
             Set(parent, "energy", 1f);
             Call(division, "StartDivisionAnimation", parent, cells, root.transform);
             Assert.AreEqual(10f, Get(parent, "mutagenRemaining"));
-            Set(parent, "energy", 80f);
+            Set(parent, "energy", 74f);
+            Set(parent, "divisionChanceMax", 0.1f);
             Call(division, "StartDivisionAnimation", parent, cells, root.transform);
             Assert.AreEqual(2, cells.Count);
             foreach (var cell in cells)
             {
+                Assert.AreEqual(23.1f, (float)Get(cell, "energy"), 0.001f);
                 Assert.AreEqual(0f, Get(cell, "mutagenRemaining"));
                 Assert.AreEqual(5f, Get(cell, "speed"));
                 Assert.AreEqual(100f, Get(cell, "energyCapacity"));

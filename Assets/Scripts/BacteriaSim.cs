@@ -55,15 +55,10 @@ public class BacteriaSim : MonoBehaviour
 
     // HUD (Unity UI)
     private GameObject hudCanvasGo;
-    private GameObject inspectPanelGo;
+    private InspectionView inspectionView;
     private Text population;
     private int lastAllies = -1;
     private int lastEnemies = -1;
-    private Text inspectTitleText;
-    private Text inspectBodyText;
-    private Button inspectDivideButton;
-    private Button inspectKillButton;
-    private GameObject inspectActionsRow;
     private Button restartButton;
     private BacteriaInspectionSystem inspectionSystem;
 
@@ -154,8 +149,7 @@ public class BacteriaSim : MonoBehaviour
         UIKeyboardNavigation.EnsureEventSystem();
         CreateGameHUD();
         speedSystem = new BacteriaSimulationSpeedSystem(hudCanvasGo.transform);
-        inspectionSystem = new BacteriaInspectionSystem(inspectPanelGo, inspectTitleText, inspectBodyText,
-            inspectActionsRow, inspectDivideButton, inspectKillButton, cam, bacteria, foods, balanceConfig,
+        inspectionSystem = new BacteriaInspectionSystem(inspectionView, cam, bacteria, foods, balanceConfig,
             Divide, lifecycleSystem.StartDeath);
         UpdateHUDVisibility();
 
@@ -325,15 +319,21 @@ public class BacteriaSim : MonoBehaviour
             UpdateHUDVisibility();
         }
 
-        cameraController.UpdateNavigation(false);
+        bool overUI = inspectionView.ContainsPointer();
+        cameraController.UpdateNavigation(overUI);
         physics.SyncPhysicsState(bacteria, foods);
 
         // Handle inspect panel clicks
-        inspectionSystem.HandleInput();
+        inspectionSystem.HandleInput(overUI, cameraController.Panned);
         UIKeyboardNavigation.Cycle(hudCanvasGo.transform);
 
         renderSystem.Sync(bacteria, foods, totalTime);
-        inspectionSystem.Refresh();
+        int inspectedIndex = inspectionSystem.Refresh();
+        if (inspectedIndex >= 0)
+        {
+            if (inspectionSystem.Following) cameraController.Focus(bacteria[inspectedIndex].pos);
+            renderSystem.UpdatePortrait(inspectedIndex, inspectionView);
+        }
         int enemies = TeamCount(1);
         int allies = TeamCount(0);
         if (allies != lastAllies || enemies != lastEnemies)
@@ -480,80 +480,10 @@ public class BacteriaSim : MonoBehaviour
         UiFactory.StretchFull(UiFactory.CreateLabel(restartGo.transform, "Заново", 18, FontStyle.Bold,
             new Color(0.98f, 0.95f, 0.95f, 1f), TextAnchor.MiddleCenter).rectTransform);
 
-        // Inspect panel (bottom-left)
-        inspectPanelGo = new GameObject("InspectPanel");
-        inspectPanelGo.transform.SetParent(hudCanvasGo.transform, false);
-        RectTransform panelRect = inspectPanelGo.AddComponent<RectTransform>();
-        panelRect.anchorMin = new Vector2(0f, 0f);
-        panelRect.anchorMax = new Vector2(0f, 0f);
-        panelRect.pivot = new Vector2(0f, 0f);
-        panelRect.anchoredPosition = new Vector2(24f, 24f);
-        panelRect.sizeDelta = new Vector2(430f, 380f);
-
-        Image panelBg = inspectPanelGo.AddComponent<Image>();
-        panelBg.sprite = UISprites.Rounded(12f);
-        panelBg.type = Image.Type.Sliced;
-        panelBg.color = VisualTokens.Panel;
-        panelBg.raycastTarget = true;
-
-        GameObject borderGo = new GameObject("Border");
-        borderGo.transform.SetParent(inspectPanelGo.transform, false);
-        RectTransform borderRect = borderGo.AddComponent<RectTransform>();
-        borderRect.anchorMin = Vector2.zero;
-        borderRect.anchorMax = Vector2.one;
-        borderRect.offsetMin = new Vector2(-1f, -1f);
-        borderRect.offsetMax = new Vector2(1f, 1f);
-        Image borderImage = borderGo.AddComponent<Image>();
-        borderImage.sprite = UISprites.RoundedBorder(14f, 2f);
-        borderImage.type = Image.Type.Sliced;
-        borderImage.color = new Color(0.55f, 0.78f, 0.95f, 0.8f);
-        borderImage.raycastTarget = false;
-        LayoutElement borderLayout = borderGo.AddComponent<LayoutElement>();
-        borderLayout.ignoreLayout = true;
-        borderGo.transform.SetAsFirstSibling();
-
-        VerticalLayoutGroup layout = inspectPanelGo.AddComponent<VerticalLayoutGroup>();
-        layout.padding = new RectOffset(18, 18, 16, 16);
-        layout.spacing = 8;
-        layout.childAlignment = TextAnchor.UpperLeft;
-        layout.childControlWidth = true;
-        layout.childControlHeight = true;
-        layout.childForceExpandWidth = true;
-        layout.childForceExpandHeight = false;
-
-        inspectTitleText = UiFactory.CreateLabel(inspectPanelGo.transform, "", 20, FontStyle.Bold, new Color(0.98f, 0.99f, 1f, 1f), TextAnchor.MiddleLeft);
-        inspectBodyText = UiFactory.CreateLabel(inspectPanelGo.transform, "", 18, FontStyle.Normal, new Color(0.88f, 0.93f, 0.97f, 1f), TextAnchor.UpperLeft);
-        inspectBodyText.horizontalOverflow = HorizontalWrapMode.Wrap;
-        inspectBodyText.verticalOverflow = VerticalWrapMode.Overflow;
-        LayoutElement bodyLayout = inspectBodyText.GetComponent<LayoutElement>();
-        bodyLayout.flexibleHeight = 1;
-        bodyLayout.minHeight = 48f;
-
-        inspectActionsRow = new GameObject("Actions");
-        inspectActionsRow.transform.SetParent(inspectPanelGo.transform, false);
-        HorizontalLayoutGroup actionsLayout = inspectActionsRow.AddComponent<HorizontalLayoutGroup>();
-        actionsLayout.spacing = 10;
-        actionsLayout.childAlignment = TextAnchor.MiddleLeft;
-        actionsLayout.childControlWidth = true;
-        actionsLayout.childControlHeight = true;
-        actionsLayout.childForceExpandWidth = true;
-        actionsLayout.childForceExpandHeight = false;
-        LayoutElement actionsLE = inspectActionsRow.AddComponent<LayoutElement>();
-        actionsLE.minHeight = 40f;
-        actionsLE.preferredHeight = 40f;
-
-        inspectDivideButton = UiFactory.CreateButton(inspectActionsRow.transform, "ДелитьButton", "Делить",
-            new Color(0.20f, 0.50f, 0.76f, 1f), new Color(0.28f, 0.62f, 0.88f, 1f), new Color(0.15f, 0.40f, 0.64f, 1f),
-            new Color(0.3f, 0.3f, 0.3f, 0.6f));
-
-        inspectKillButton = UiFactory.CreateButton(inspectActionsRow.transform, "УбитьButton", "Убить",
-            new Color(0.66f, 0.26f, 0.26f, 1f), new Color(0.78f, 0.34f, 0.34f, 1f), new Color(0.52f, 0.18f, 0.18f, 1f),
-            new Color(0.3f, 0.3f, 0.3f, 0.6f));
-
+        inspectionView = new InspectionView(hudCanvasGo.transform);
         UiFactory.CreateVersionLabel(hudCanvasGo.transform);
 
         UIKeyboardNavigation.Prepare(hudCanvasGo.transform, null);
-        inspectPanelGo.SetActive(false);
         UpdateHUDVisibility();
     }
 

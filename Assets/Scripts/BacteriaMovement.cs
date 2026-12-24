@@ -202,7 +202,7 @@ public sealed class BacteriaMovement : IBacteriaMovement
         return targetValid ? cell.targetEnemy : null;
     }
 
-    private bool IsValidEnemyTarget(Bacterium cell, Bacterium target)
+    internal static bool IsValidEnemyTarget(Bacterium cell, Bacterium target)
     {
         if (target == null || target == cell) return false;
         if (target.teamId == cell.teamId) return false;
