@@ -37,7 +37,7 @@ public sealed class Bacterium
     public int visualGeneration;
     public Vector2 impactNormal;
     public float damageFlashTimer;
-    public float damagePopupTimer; // remaining time to show the hit bar/number
+    public float damagePopupTimer; // remaining time to show the hit bar
 
     // Render-side copies ticked in Update (Time.deltaTime) so visuals stay smooth
     // between FixedUpdate steps at low simulation speeds. Gameplay uses the originals.
@@ -49,8 +49,6 @@ public sealed class Bacterium
     public float visualDivisionSpeedRampTimer;
     public float lastDamageTaken;
     public float energyBeforeHit;
-    public Vector2 damagePopupSpawnPos; // world point of the hit, fixed for the popup lifetime
-    public int damagePopupSeq; // increments on every hit so pooled popups restart their tween
 
     // Energy memorized at division (30% of parent split between 2 daughters = 15% each)
     // Drops as food on death
@@ -101,8 +99,6 @@ public sealed class Bacterium
         lastDamageTaken = damage;
         damagePopupTimer = DamagePopupDuration;
         visualDamagePopupTimer = DamagePopupDuration;
-        damagePopupSpawnPos = go != null ? (Vector2)go.transform.position : pos;
-        damagePopupSeq++;
         energy -= damage;
     }
 
@@ -182,67 +178,4 @@ public enum UpgradeType
     FoodSearch
 }
 
-/// <summary>Independent damage numbers that live until their own animation expires.</summary>
-public sealed class DamagePopupState
-{
-    public const float Duration = 0.7f / 1.5f;
 
-    public sealed class Entry
-    {
-        public Vector2 spawnPos;
-        public float damage;
-        public Color color;
-        public float remaining;
-        public bool active;
-        public int spawnId;
-        public float Progress => 1f - Mathf.Clamp01(remaining / Duration);
-    }
-
-    private readonly List<Entry> entries = new List<Entry>();
-    private int nextSpawnId;
-
-    public List<Entry> Entries => entries;
-
-    public Entry Spawn(Vector2 pos, float damage, Color color)
-    {
-        Entry entry = null;
-        for (int i = 0; i < entries.Count; i++)
-        {
-            if (!entries[i].active) { entry = entries[i]; break; }
-        }
-        if (entry == null)
-        {
-            entry = new Entry();
-            entries.Add(entry);
-        }
-        nextSpawnId++;
-        entry.spawnPos = pos;
-        entry.damage = damage;
-        entry.color = color;
-        entry.remaining = Duration;
-        entry.active = true;
-        entry.spawnId = nextSpawnId;
-        return entry;
-    }
-
-    public void Tick(float deltaTime)
-    {
-        for (int i = 0; i < entries.Count; i++)
-        {
-            Entry entry = entries[i];
-            if (!entry.active) continue;
-            entry.remaining -= deltaTime;
-            if (entry.remaining <= 0f)
-            {
-                entry.remaining = 0f;
-                entry.active = false;
-            }
-        }
-    }
-
-    public void Clear()
-    {
-        for (int i = 0; i < entries.Count; i++)
-            entries[i].active = false;
-    }
-}

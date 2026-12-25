@@ -1,6 +1,4 @@
 using System.Collections.Generic;
-using System.Globalization;
-using DG.Tweening;
 using UnityEngine;
 
 /// <summary>Maps simulation state to reusable Unity sprite renderers.</summary>
@@ -24,23 +22,10 @@ public sealed class BacteriaRenderSystem
     private readonly List<SpriteRenderer> damageBarShadows = new List<SpriteRenderer>();
     private readonly List<SpriteRenderer> damageBarFills = new List<SpriteRenderer>();
     private readonly List<SpriteRenderer> damageBarGhosts = new List<SpriteRenderer>();
-    private readonly DamagePopupState popupState = new DamagePopupState();
-    private readonly List<PopupVisual> popupVisuals = new List<PopupVisual>();
-    private sealed class PopupVisual
-    {
-        public TextMesh number;
-        public TextMesh shadow;
-        public MeshRenderer numberRenderer;
-        public MeshRenderer shadowRenderer;
-        public int lastSpawnId = -1;
-    }
     private const float DamageBarWidth = 1.428f * 0.8f * 0.85f;
     private const float DamageBarHeight = 0.17f * 0.85f;
     private const float DamageBarOffsetY = 0.56f;
     private const float DamageBarPadding = 0.03f * 0.85f;
-    private const float DamageNumberStartScale = 0f;
-    private const float DamageNumberMaxScale = 0.85f;
-    private const float DamageNumberFadeOutStartProgress = 0.7f;
     // Rounded-rect sprite (128x32 @64ppu) is 2 x 0.5 world units at scale 1.
     private const float PillSpriteWidth = 2f;
     private const float PillSpriteHeight = 0.5f;
@@ -62,23 +47,6 @@ public sealed class BacteriaRenderSystem
         this.foodsRoot = foodsRoot;
     }
 
-    public void EnqueueDamagePopup(Bacterium bacterium)
-    {
-        if (FormatDamage(bacterium.lastDamageTaken) == null) return;
-        Color accent = bacterium.isEnemy ? new Color(1f, 0.55f, 0.18f) : new Color(0.28f, 1f, 0.85f);
-        popupState.Spawn(bacterium.damagePopupSpawnPos, bacterium.lastDamageTaken, accent);
-    }
-
-    // One decimal digit when fractional ("-3.5"), bare integer otherwise ("-3"); null when rounds to zero.
-    private static string FormatDamage(float damage)
-    {
-        float rounded = Mathf.Round(damage * 10f) / 10f;
-        if (rounded <= 0f) return null;
-        string s = rounded.ToString("0.0", CultureInfo.InvariantCulture);
-        if (s.EndsWith(".0")) s = s.Substring(0, s.Length - 2);
-        return "-" + s;
-    }
-
     public void ClearPools()
     {
         bodyRenderers.Clear();
@@ -88,14 +56,6 @@ public sealed class BacteriaRenderSystem
         damageBarShadows.Clear();
         damageBarFills.Clear();
         damageBarGhosts.Clear();
-        popupState.Clear();
-        for (int i = 0; i < popupVisuals.Count; i++)
-        {
-            DOTween.Kill(popupVisuals[i].number.transform);
-            DOTween.Kill(popupVisuals[i].shadow.transform);
-            popupVisuals[i].lastSpawnId = -1;
-        }
-        popupVisuals.Clear();
         foodRenderers.Clear();
     }
 
@@ -196,7 +156,6 @@ public sealed class BacteriaRenderSystem
             coreRenderer.sortingOrder = 11;
 
             // Hit bar: colored fill shows current energy; pure-white chip shows damage just lost and drains into it.
-            // Damage numbers live independently in popupState and are synced after the cell loop.
             bool showPopup = bacterium.visualDamagePopupTimer > 0f && !dying;
             SpriteRenderer barBg = damageBarBackgrounds[i];
             SpriteRenderer barShadow = damageBarShadows[i];
@@ -253,86 +212,6 @@ public sealed class BacteriaRenderSystem
                 }
             }
         }
-        SyncDamagePopups();
-    }
-
-    private void SyncDamagePopups()
-    {
-        popupState.Tick(Time.deltaTime);
-        while (popupVisuals.Count < popupState.Entries.Count)
-        {
-            TextMesh numberShadow = MakeDamageNumber("DamageNumberShadow", 23);
-            TextMesh number = MakeDamageNumber("DamageNumber", 24);
-            popupVisuals.Add(new PopupVisual
-            {
-                number = number,
-                shadow = numberShadow,
-                numberRenderer = number.GetComponent<MeshRenderer>(),
-                shadowRenderer = numberShadow.GetComponent<MeshRenderer>()
-            });
-        }
-        for (int i = 0; i < popupVisuals.Count; i++)
-        {
-            PopupVisual visual = popupVisuals[i];
-            bool active = i < popupState.Entries.Count && popupState.Entries[i].active;
-            if (!active)
-            {
-                if (visual.lastSpawnId != -1)
-                {
-                    DOTween.Kill(visual.number.transform);
-                    DOTween.Kill(visual.shadow.transform);
-                    visual.lastSpawnId = -1;
-                }
-                visual.numberRenderer.enabled = false;
-                visual.shadowRenderer.enabled = false;
-                continue;
-            }
-
-            DamagePopupState.Entry entry = popupState.Entries[i];
-            if (visual.lastSpawnId != entry.spawnId)
-            {
-                Transform numberTf = visual.number.transform;
-                Transform shadowTf = visual.shadow.transform;
-                DOTween.Kill(numberTf);
-                DOTween.Kill(shadowTf);
-                numberTf.localScale = Vector3.one * DamageNumberStartScale;
-                shadowTf.localScale = numberTf.localScale;
-                numberTf.localRotation = Quaternion.identity;
-                shadowTf.localRotation = Quaternion.identity;
-                visual.lastSpawnId = entry.spawnId;
-            }
-
-            float progress = entry.Progress;
-            // Appear by growing 0 -> max over the visible (pre-fade) life, disappear by fading out.
-            float alpha = progress > DamageNumberFadeOutStartProgress
-                ? 1f - (progress - DamageNumberFadeOutStartProgress) / (1f - DamageNumberFadeOutStartProgress) : 1f;
-            float scale;
-            if (progress < DamageNumberFadeOutStartProgress)
-            {
-                float t = progress / DamageNumberFadeOutStartProgress;
-                float eased = 1f - (1f - t) * (1f - t);
-                scale = Mathf.Lerp(DamageNumberStartScale, DamageNumberMaxScale, eased);
-            }
-            else
-            {
-                scale = DamageNumberMaxScale;
-            }
-            visual.number.transform.localScale = Vector3.one * scale;
-            visual.shadow.transform.localScale = visual.number.transform.localScale;
-            string text = FormatDamage(entry.damage);
-            // Static: stays at cell center (spawnPos) for whole life.
-            Vector3 numberPos = new Vector3(entry.spawnPos.x, entry.spawnPos.y, 0f);
-            visual.number.text = text;
-            Color numberColor = entry.color;
-            numberColor.a = alpha;
-            visual.number.color = numberColor;
-            visual.number.transform.position = numberPos;
-            visual.shadow.text = text;
-            visual.shadow.color = new Color(0f, 0f, 0f, 0.55f * alpha);
-            visual.shadow.transform.position = numberPos + new Vector3(0.018f, -0.018f, 0f);
-            visual.numberRenderer.enabled = true;
-            visual.shadowRenderer.enabled = true;
-        }
     }
 
     public void UpdatePortrait(int index, InspectionView view)
@@ -375,7 +254,7 @@ public sealed class BacteriaRenderSystem
         for (int i = 0; i < coreRenderers.Count; i++)
             coreRenderers[i].enabled = i < bacteria.Count;
 
-        // Damage bar pool: shadow/bg/fill/ghost pill per bacterium; numbers live in popupVisuals.
+        // Damage bar pool: shadow/bg/fill/ghost pill per bacterium.
         if (pillSprite == null) pillSprite = MakePillSprite();
         while (damageBarBackgrounds.Count < bacteria.Count)
         {
@@ -402,22 +281,6 @@ public sealed class BacteriaRenderSystem
         renderer.sortingOrder = sortingOrder;
         renderer.enabled = false;
         return renderer;
-    }
-
-    private TextMesh MakeDamageNumber(string name, int sortingOrder)
-    {
-        var go = new GameObject(name);
-        go.transform.SetParent(cellsRoot, false);
-        TextMesh number = go.AddComponent<TextMesh>();
-        number.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        number.fontSize = 72;
-        number.fontStyle = FontStyle.Bold;
-        number.characterSize = 0.049f;
-        number.alignment = TextAlignment.Center;
-        number.anchor = TextAnchor.MiddleCenter;
-        number.GetComponent<MeshRenderer>().sortingOrder = sortingOrder;
-        number.GetComponent<MeshRenderer>().enabled = false;
-        return number;
     }
 
     // White pill with a baked vertical gloss (bright top, shaded bottom); tinted per layer.

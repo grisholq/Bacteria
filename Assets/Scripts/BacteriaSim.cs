@@ -628,15 +628,7 @@ public class BacteriaSim : MonoBehaviour
     /// <summary>Physics collision callback: damages both cells and separates their bodies.</summary>
     public void HandleBacteriaCollision(Bacterium cell, Collision2D collision)
     {
-        BacteriaPhysicsAgent otherAgent = collision.collider.GetComponent<BacteriaPhysicsAgent>();
-        int cellSeq = cell.damagePopupSeq;
-        int otherSeq = otherAgent != null && otherAgent.cell != null ? otherAgent.cell.damagePopupSeq : -1;
-
         combat.HandleCollision(cell, collision, lifecycleSystem.StartDeath, simulationRandom);
-
-        if (cell.damagePopupSeq != cellSeq) renderSystem.EnqueueDamagePopup(cell);
-        if (otherSeq >= 0 && otherAgent.cell.damagePopupSeq != otherSeq)
-            renderSystem.EnqueueDamagePopup(otherAgent.cell);
     }
 
     Bacterium CreateBacterium(Vector2 position, int teamId, bool isEnemy)
