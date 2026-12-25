@@ -25,6 +25,7 @@ public sealed class BacteriaLifecycleSystem
         cell.animState = Bacterium.AnimState.Dying;
         DeathStarted?.Invoke(cell);
         cell.animTimer = 0f;
+        cell.visualAnimTimer = 0f;
         cell.animScale = 1f;
         if (cell.rb != null) cell.rb.linearVelocity = Vector2.zero;
         GameLogger.LogDeath(cell, "energy_depleted");

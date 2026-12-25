@@ -12,6 +12,7 @@ public class BacteriaSim : MonoBehaviour
     private BalanceConfig balanceConfig;
     private SimulationRandom simulationRandom;
     private float totalTime;
+    private float visualTime; // accumulated in Update for smooth pulse phase between FixedUpdate steps
     private IBacteriaPhysics physics;
     private IBacteriaMovement movement;
     private IBacteriaCombat combat;
@@ -221,6 +222,7 @@ public class BacteriaSim : MonoBehaviour
         ClearBacteria();
         foods.Clear();
         totalTime = 0f;
+        visualTime = 0f;
         foodSystem.ResetSpawnTimer();
 
         // Use start screen values if available
@@ -276,6 +278,14 @@ public class BacteriaSim : MonoBehaviour
         backdrop?.Tick(Time.time, cam.transform.position, foods);
     }
 
+    private void TickVisualTimers()
+    {
+        float dt = Time.deltaTime;
+        visualTime += dt;
+        for (int i = 0; i < bacteria.Count; i++)
+            bacteria[i].TickVisualTimers(dt);
+    }
+
     private void Update()
     {
         // Handle restart request
@@ -290,7 +300,8 @@ public class BacteriaSim : MonoBehaviour
         {
             // Still show camera movement on start screen
             cameraController.UpdateNavigation(false);
-            renderSystem.Sync(bacteria, foods, totalTime);
+            TickVisualTimers();
+            renderSystem.Sync(bacteria, foods, visualTime);
             UpdateHUDVisibility();
             return;
         }
@@ -321,7 +332,8 @@ public class BacteriaSim : MonoBehaviour
         inspectionSystem.HandleInput(overUI, cameraController.Panned);
         UIKeyboardNavigation.Cycle(hudCanvasGo.transform);
 
-        renderSystem.Sync(bacteria, foods, totalTime);
+        TickVisualTimers();
+        renderSystem.Sync(bacteria, foods, visualTime);
         int inspectedIndex = inspectionSystem.Refresh();
         if (inspectedIndex >= 0)
         {
@@ -385,6 +397,7 @@ public class BacteriaSim : MonoBehaviour
         physics.ClearPhysicsBodies(bacteria, foods);
         simulationStarted = false;
         totalTime = 0f;
+        visualTime = 0f;
         ClearBacteria();
         foods.Clear();
         divisionCheckTimer = 0f;

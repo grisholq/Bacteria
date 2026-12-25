@@ -59,6 +59,7 @@ public sealed class BacteriaFeedingSystem
 
             cell.Consume(food, balanceConfig.foodEnergyGainMultiplier);
             cell.eatingPulse = 1f;
+            cell.visualEatingPulse = 1f;
             Eaten?.Invoke(cell, food);
             food.eaterId = cell.teamId + 1;
             ReleaseClaim(cell);

@@ -38,6 +38,15 @@ public sealed class Bacterium
     public Vector2 impactNormal;
     public float damageFlashTimer;
     public float damagePopupTimer; // remaining time to show the hit bar/number
+
+    // Render-side copies ticked in Update (Time.deltaTime) so visuals stay smooth
+    // between FixedUpdate steps at low simulation speeds. Gameplay uses the originals.
+    public float visualEatingPulse;
+    public float visualDamageFlashTimer;
+    public float visualDamagePopupTimer;
+    public float visualAnimTimer;
+    public float visualDivisionSeparationTimer;
+    public float visualDivisionSpeedRampTimer;
     public float lastDamageTaken;
     public float energyBeforeHit;
     public Vector2 damagePopupSpawnPos; // world point of the hit, fixed for the popup lifetime
@@ -91,9 +100,21 @@ public sealed class Bacterium
         energyBeforeHit = energy;
         lastDamageTaken = damage;
         damagePopupTimer = DamagePopupDuration;
-        damagePopupSpawnPos = pos;
+        visualDamagePopupTimer = DamagePopupDuration;
+        damagePopupSpawnPos = go != null ? (Vector2)go.transform.position : pos;
         damagePopupSeq++;
         energy -= damage;
+    }
+
+    public void TickVisualTimers(float deltaTime)
+    {
+        if (deltaTime <= 0f) return;
+        visualDamageFlashTimer = Mathf.Max(0f, visualDamageFlashTimer - deltaTime);
+        visualDamagePopupTimer = Mathf.Max(0f, visualDamagePopupTimer - deltaTime);
+        visualDivisionSeparationTimer = Mathf.Max(0f, visualDivisionSeparationTimer - deltaTime);
+        visualDivisionSpeedRampTimer = Mathf.Max(0f, visualDivisionSpeedRampTimer - deltaTime);
+        visualEatingPulse = Mathf.Max(0f, visualEatingPulse - deltaTime / 0.28f);
+        if (animState == AnimState.Dying) visualAnimTimer += deltaTime;
     }
 
     public void TickMutagen(float deltaTime)

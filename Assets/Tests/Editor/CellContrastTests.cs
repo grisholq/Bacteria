@@ -81,6 +81,7 @@ public class CellContrastTests
             Assert.Greater(body.transform.right.x, 0.9999f);
             Set("animState", Enum.Parse(bacteriumType.GetField("animState").FieldType, "Dying"));
             Set("animTimer", 0.25f);
+            Set("visualAnimTimer", 0.25f);
             Set("animScale", 0.5f);
             Sync(2f);
             Assert.AreEqual(body.color.a, core.color.a, 0.001f);

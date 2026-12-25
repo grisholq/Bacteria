@@ -102,6 +102,7 @@ public class BacteriaCombat : IBacteriaCombat
         if (cell.damageFlashTimer <= 0f && other.damageFlashTimer <= 0f)
         {
             cell.damageFlashTimer = other.damageFlashTimer = 0.18f;
+            cell.visualDamageFlashTimer = other.visualDamageFlashTimer = 0.18f;
             if (collision.contactCount > 0)
             {
                 var contact = collision.GetContact(0);

@@ -70,8 +70,11 @@ public class BacteriaDivision : IBacteriaDivision
             divisionMemoryEnergy = divisionMemoryEnergy,
             divisionSpeedRampTimer = DivisionSpeedRampDuration,
             divisionSeparationTimer = DivisionSeparationDuration,
+            visualDivisionSpeedRampTimer = DivisionSpeedRampDuration,
+            visualDivisionSeparationTimer = DivisionSeparationDuration,
             animState = Bacterium.AnimState.None,
             animTimer = 0f,
+            visualAnimTimer = 0f,
             animScale = 1f,
             divisionChanceMax = parent.divisionChanceMax
         };
@@ -102,10 +105,13 @@ public class BacteriaDivision : IBacteriaDivision
         cell.age = 0f;
         cell.animState = Bacterium.AnimState.None;
         cell.animTimer = 0f;
+        cell.visualAnimTimer = 0f;
         cell.animScale = 1f;
         cell.animDirection = Vector2.zero;
         cell.divisionSpeedRampTimer = DivisionSpeedRampDuration;
         cell.divisionSeparationTimer = DivisionSeparationDuration;
+        cell.visualDivisionSpeedRampTimer = DivisionSpeedRampDuration;
+        cell.visualDivisionSeparationTimer = DivisionSeparationDuration;
         cell.attackDecisionTimer = 0f;
         cell.attackDecisionHadEnemy = false;
         cell.wantsToFlee = false;

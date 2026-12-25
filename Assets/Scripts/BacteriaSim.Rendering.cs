@@ -129,19 +129,19 @@ public sealed class BacteriaRenderSystem
             coreRenderer.sprite = coreSprite;
 
             bool dying = bacterium.animState == Bacterium.AnimState.Dying;
-            float fade = dying ? 1f - Mathf.Clamp01(bacterium.animTimer / BacteriaLifecycleSystem.DeathAnimDuration) : 1f;
+            float fade = dying ? 1f - Mathf.Clamp01(bacterium.visualAnimTimer / BacteriaLifecycleSystem.DeathAnimDuration) : 1f;
             float animScale = dying ? Mathf.Clamp01(bacterium.animScale) : 1f;
             float energy = bacterium.energyCapacity > 0f
                 ? Mathf.Clamp01(bacterium.energy / bacterium.energyCapacity) : 0f;
             float phase = totalTime * 2.5f + bacterium.age * 0.5f + (bacterium.isEnemy ? 2f : 0f);
-            float pulse = 1f + bacterium.eatingPulse * 0.18f + Mathf.Sin(phase) * 0.045f;
-            float split = Mathf.Clamp01(bacterium.divisionSeparationTimer / BacteriaDivision.DivisionSeparationDuration);
+            float pulse = 1f + bacterium.visualEatingPulse * 0.18f + Mathf.Sin(phase) * 0.045f;
+            float split = Mathf.Clamp01(bacterium.visualDivisionSeparationTimer / BacteriaDivision.DivisionSeparationDuration);
             float maturation = Mathf.Clamp01(bacterium.age / 2f);
             float stretch = 1f + split * 0.15f;
             float motion = Mathf.SmoothStep(0f, 0.06f, Mathf.InverseLerp(1f, 2f, bacterium.vel.magnitude));
             float bodySize = 0.6f * pulse * animScale * Mathf.Lerp(0.86f, 1f, maturation);
             float angle = Mathf.Atan2(bacterium.vel.y, bacterium.vel.x) * Mathf.Rad2Deg;
-            float impact = Mathf.Clamp01(bacterium.damageFlashTimer / 0.18f);
+            float impact = Mathf.Clamp01(bacterium.visualDamageFlashTimer / 0.18f);
             if (impact > 0f)
             {
                 Vector2 normal = bacterium.impactNormal;
@@ -168,7 +168,7 @@ public sealed class BacteriaRenderSystem
             coreRenderer.transform.localScale = new Vector3(coreSize, coreSize, 1f);
             float damageFlash = impact * impact;
             Color bodyColor = Color.Lerp(Color.white, bacterium.baseColor, 0.23f);
-            bodyColor = Color.Lerp(bodyColor, Color.white, bacterium.eatingPulse * 0.10f);
+            bodyColor = Color.Lerp(bodyColor, Color.white, bacterium.visualEatingPulse * 0.10f);
             bodyColor = Color.Lerp(bodyColor, VisualTokens.DamageFlash, damageFlash);
             bodyColor.a = fade;
             bodyRenderer.color = bodyColor;
@@ -185,11 +185,11 @@ public sealed class BacteriaRenderSystem
             Color dim = Color.Lerp(new Color(0.12f, 0.16f, 0.2f), bacterium.baseColor, 0.24f);
             Color bright = Color.Lerp(bacterium.baseColor, Color.white, 0.68f);
             Color coreColor = Color.Lerp(dim, bright, energy);
-            float growthRemaining = bacterium.divisionSpeedRampTimer / BacteriaDivision.DivisionSpeedRampDuration;
+            float growthRemaining = bacterium.visualDivisionSpeedRampTimer / BacteriaDivision.DivisionSpeedRampDuration;
             float evolution = Mathf.Clamp01((bacterium.visualGeneration - growthRemaining) / 4f);
             Color accent = bacterium.isEnemy ? new Color(1f, 0.55f, 0.18f) : new Color(0.28f, 1f, 0.85f);
             coreColor = Color.Lerp(coreColor, accent, evolution * 0.46f);
-            coreColor = Color.Lerp(coreColor, Color.white, bacterium.eatingPulse * 0.25f);
+            coreColor = Color.Lerp(coreColor, Color.white, bacterium.visualEatingPulse * 0.25f);
             coreColor = Color.Lerp(coreColor, VisualTokens.DamageFlash, damageFlash);
             coreColor.a = fade;
             coreRenderer.color = coreColor;
@@ -197,7 +197,7 @@ public sealed class BacteriaRenderSystem
 
             // Hit bar: colored fill shows current energy; pure-white chip shows damage just lost and drains into it.
             // Damage numbers live independently in popupState and are synced after the cell loop.
-            bool showPopup = bacterium.damagePopupTimer > 0f && !dying;
+            bool showPopup = bacterium.visualDamagePopupTimer > 0f && !dying;
             SpriteRenderer barBg = damageBarBackgrounds[i];
             SpriteRenderer barShadow = damageBarShadows[i];
             SpriteRenderer barFill = damageBarFills[i];
@@ -208,7 +208,7 @@ public sealed class BacteriaRenderSystem
             barGhost.enabled = false;
             if (showPopup)
             {
-                float progress = 1f - Mathf.Clamp01(bacterium.damagePopupTimer / Bacterium.DamagePopupDuration);
+                float progress = 1f - Mathf.Clamp01(bacterium.visualDamagePopupTimer / Bacterium.DamagePopupDuration);
                 // Fade in fast, hold, fade out over the last third — no hard cut-off.
                 float alpha = progress < 0.12f ? progress / 0.12f
                     : progress > 0.7f ? 1f - (progress - 0.7f) / 0.3f : 1f;
@@ -216,7 +216,7 @@ public sealed class BacteriaRenderSystem
                 float capacity = bacterium.energyCapacity;
                 float fraction = capacity > 0f ? Mathf.Clamp01(bacterium.energy / capacity) : 0f;
                 float displayedFraction = capacity > 0f ? Mathf.Clamp01(displayedEnergy / capacity) : 0f;
-                Vector3 barCenter = bacterium.pos + new Vector2(0f, DamageBarOffsetY);
+                Vector3 barCenter = visualPos + new Vector2(0f, DamageBarOffsetY);
                 float innerWidth = DamageBarWidth - DamageBarPadding * 2f;
                 float innerHeight = DamageBarHeight - DamageBarPadding * 2f;
                 float innerLeft = barCenter.x - innerWidth * 0.5f;

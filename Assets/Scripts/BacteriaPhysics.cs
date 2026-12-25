@@ -173,6 +173,8 @@ public sealed class BacteriaPhysics : IBacteriaPhysics
         other.battleDamageCooldown = BattleDamageCooldown;
         cell.damageFlashTimer = DamageFlashDuration;
         other.damageFlashTimer = DamageFlashDuration;
+        cell.visualDamageFlashTimer = DamageFlashDuration;
+        other.visualDamageFlashTimer = DamageFlashDuration;
 
         Vector2 cellPos = cell.rb != null ? cell.rb.position : cell.pos;
         Vector2 otherPos = other.rb != null ? other.rb.position : other.pos;
