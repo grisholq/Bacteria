@@ -9,8 +9,6 @@ public sealed class Bacterium
     public float energyCapacity;
     public float speed;
     public float detectionRadius; // Radius within which cell notices any objects (food, enemies)
-    public float attack;
-    public float defense;
     public float age;
     public Color baseColor;
     public string speciesId;
@@ -68,7 +66,7 @@ public sealed class Bacterium
     public const int MutagenPercent = 5;
     private const float MutagenFactor = 1f + MutagenPercent / 100f;
     public float mutagenRemaining;
-    private (float speed, float capacity, float radius, float attack, float defense) beforeMutagen;
+    private (float speed, float capacity, float radius) beforeMutagen;
 
     public void Consume(Food food, float gainMultiplier)
     {
@@ -80,12 +78,10 @@ public sealed class Bacterium
 
         if (mutagenRemaining <= 0f)
         {
-            beforeMutagen = (speed, energyCapacity, detectionRadius, attack, defense);
+            beforeMutagen = (speed, energyCapacity, detectionRadius);
             speed *= MutagenFactor;
             energyCapacity *= MutagenFactor;
             detectionRadius *= MutagenFactor;
-            attack *= MutagenFactor;
-            defense *= MutagenFactor;
         }
         mutagenRemaining = MutagenDuration;
     }
@@ -115,7 +111,7 @@ public sealed class Bacterium
     public void ClearMutagen()
     {
         if (mutagenRemaining <= 0f) return;
-        (speed, energyCapacity, detectionRadius, attack, defense) = beforeMutagen;
+        (speed, energyCapacity, detectionRadius) = beforeMutagen;
         mutagenRemaining = 0f;
     }
 

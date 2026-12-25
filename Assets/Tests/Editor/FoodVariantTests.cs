@@ -170,7 +170,7 @@ public class FoodVariantTests
     private static object TestCell()
     {
         var cell = New("Bacterium");
-        foreach (var name in new[] { "speed", "attack", "defense", "detectionRadius" }) Set(cell, name, 5f);
+        foreach (var name in new[] { "speed", "detectionRadius" }) Set(cell, name, 5f);
         Set(cell, "energyCapacity", 100f);
         Set(cell, "energy", 80f);
         Set(cell, "divisionChanceMax", 0.04f);
@@ -198,7 +198,7 @@ public class FoodVariantTests
         Assert.AreEqual(10f, Get(cell, "mutagenRemaining"));
         Assert.AreEqual(90f, Get(cell, "energy"));
         Call(cell, "TickMutagen", 9f);
-        foreach (var name in new[] { "speed", "attack", "defense", "detectionRadius" })
+        foreach (var name in new[] { "speed", "detectionRadius" })
             Assert.AreEqual(5.25f, (float)Get(cell, name), 0.0001f);
         Assert.AreEqual(105f, (float)Get(cell, "energyCapacity"), 0.0001f);
         Consume(cell, false);
@@ -208,7 +208,7 @@ public class FoodVariantTests
         Assert.AreEqual(100f, Get(cell, "energy"));
         Assert.AreEqual(100f, Get(cell, "energyCapacity"));
         Assert.AreEqual(0.04f, (float)Call(cell, "DivisionChance"), 0.00001f);
-        foreach (var name in new[] { "speed", "attack", "defense", "detectionRadius" })
+        foreach (var name in new[] { "speed", "detectionRadius" })
             Assert.AreEqual(5f, Get(cell, name));
     }
 

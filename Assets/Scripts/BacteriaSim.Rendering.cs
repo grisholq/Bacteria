@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using DG.Tweening;
 using UnityEngine;
 
@@ -63,8 +64,19 @@ public sealed class BacteriaRenderSystem
 
     public void EnqueueDamagePopup(Bacterium bacterium)
     {
+        if (FormatDamage(bacterium.lastDamageTaken) == null) return;
         Color accent = bacterium.isEnemy ? new Color(1f, 0.55f, 0.18f) : new Color(0.28f, 1f, 0.85f);
         popupState.Spawn(bacterium.damagePopupSpawnPos, bacterium.lastDamageTaken, accent);
+    }
+
+    // One decimal digit when fractional ("-3.5"), bare integer otherwise ("-3"); null when rounds to zero.
+    private static string FormatDamage(float damage)
+    {
+        float rounded = Mathf.Round(damage * 10f) / 10f;
+        if (rounded <= 0f) return null;
+        string s = rounded.ToString("0.0", CultureInfo.InvariantCulture);
+        if (s.EndsWith(".0")) s = s.Substring(0, s.Length - 2);
+        return "-" + s;
     }
 
     public void ClearPools()
@@ -180,7 +192,7 @@ public sealed class BacteriaRenderSystem
             coreRenderer.color = coreColor;
             coreRenderer.sortingOrder = 11;
 
-            // Hit bar: drains from the pre-hit value, just-lost segment glows at the leading edge.
+            // Hit bar: colored fill shows current energy; pure-white chip shows damage just lost and drains into it.
             // Damage numbers live independently in popupState and are synced after the cell loop.
             bool showPopup = bacterium.damagePopupTimer > 0f && !dying;
             SpriteRenderer barBg = damageBarBackgrounds[i];
@@ -199,9 +211,8 @@ public sealed class BacteriaRenderSystem
                     : progress > 0.7f ? 1f - (progress - 0.7f) / 0.3f : 1f;
                 float displayedEnergy = Mathf.Lerp(bacterium.energyBeforeHit, bacterium.energy, progress);
                 float capacity = bacterium.energyCapacity;
-                float fraction = capacity > 0f ? Mathf.Clamp01(displayedEnergy / capacity) : 0f;
-                float lostFraction = capacity > 0f
-                    ? Mathf.Clamp01((bacterium.energyBeforeHit - bacterium.energy) / capacity) : 0f;
+                float fraction = capacity > 0f ? Mathf.Clamp01(bacterium.energy / capacity) : 0f;
+                float displayedFraction = capacity > 0f ? Mathf.Clamp01(displayedEnergy / capacity) : 0f;
                 Vector3 barCenter = bacterium.pos + new Vector2(0f, DamageBarOffsetY);
                 float innerWidth = DamageBarWidth - DamageBarPadding * 2f;
                 float innerHeight = DamageBarHeight - DamageBarPadding * 2f;
@@ -226,17 +237,16 @@ public sealed class BacteriaRenderSystem
                 barFill.color = fillColor;
                 barFill.enabled = fillWidth > 0.004f;
 
-                // Just-lost energy: bright segment riding the draining edge, cooling as it goes.
-                float ghostWidth = Mathf.Min(innerWidth * lostFraction, fillWidth);
+                // Just-lost energy: pure-white segment right of the fill (damage dealt),
+                // shrinking left toward the health edge until it reaches current energy.
+                float ghostWidth = Mathf.Max(0f, innerWidth * displayedFraction - fillWidth);
                 if (ghostWidth > 0.004f)
                 {
                     barGhost.enabled = true;
-                    barGhost.transform.position = new Vector3(fillRight - ghostWidth * 0.5f, barCenter.y, 0f);
+                    barGhost.transform.position = new Vector3(fillRight + ghostWidth * 0.5f, barCenter.y, 0f);
                     barGhost.transform.localScale = new Vector3(
                         ghostWidth / PillSpriteWidth, innerHeight / PillSpriteHeight, 1f);
-                    Color ghostColor = Color.Lerp(bacterium.baseColor, Color.white, 0.55f);
-                    ghostColor.a = 0.85f * alpha * (1f - progress * 0.75f);
-                    barGhost.color = ghostColor;
+                    barGhost.color = new Color(1f, 1f, 1f, alpha);
                 }
             }
         }
@@ -306,7 +316,7 @@ public sealed class BacteriaRenderSystem
             }
             visual.number.transform.localScale = Vector3.one * scale;
             visual.shadow.transform.localScale = visual.number.transform.localScale;
-            string text = "-" + Mathf.RoundToInt(entry.damage);
+            string text = FormatDamage(entry.damage);
             // Static: stays at cell center (spawnPos) for whole life.
             Vector3 numberPos = new Vector3(entry.spawnPos.x, entry.spawnPos.y, 0f);
             visual.number.text = text;

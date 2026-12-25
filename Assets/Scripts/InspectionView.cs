@@ -13,7 +13,7 @@ public sealed class InspectionView
     public readonly Button Divide, Kill, Follow, Fold, Close;
     readonly RectTransform root, cell, food, details, reserve, timer;
     readonly Text title, status, age, energy, drain, bonus, chance, price, daughter, drop;
-    readonly Text attack, defense, speed, radius, foodTitle, foodBody, divideLabel, foldLabel, followLabel;
+    readonly Text speed, radius, foodTitle, foodBody, divideLabel, foldLabel, followLabel;
     readonly Image body, core, glow;
     bool compact;
 
@@ -57,10 +57,8 @@ public sealed class InspectionView
         bonus.color = Purple;
         timer = Bar(details, "Timer", 28, 3, Purple);
         Section("ХАРАКТЕРИСТИКИ", 41);
-        attack = Stat("Атака", 18, 71);
-        defense = Stat("Защита", 212, 71);
-        speed = Stat("Скорость", 18, 101);
-        radius = Stat("Обзор", 212, 101);
+        speed = Stat("Скорость", 18, 71);
+        radius = Stat("Обзор", 212, 71);
         Section("ДЕЛЕНИЕ", 137);
         chance = Row("Chance", "Вероятность за секунду", 166);
         price = Row("Price", "Стоимость деления", 192);
@@ -217,9 +215,7 @@ public sealed class InspectionView
         bonus.gameObject.SetActive(boosted);
         timer.anchorMax = new Vector2(Mathf.Clamp01(b.mutagenRemaining / Bacterium.MutagenDuration), 1);
         if (boosted) bonus.text = $"Мутаген +{Bacterium.MutagenPercent}% · {b.mutagenRemaining:F1} с";
-        attack.color = defense.color = speed.color = radius.color = boosted ? Purple : Ink;
-        attack.text = $"{b.attack:F2}";
-        defense.text = $"{b.defense:F2}";
+        speed.color = radius.color = boosted ? Purple : Ink;
         speed.text = $"{b.speed:F2}";
         radius.text = $"{b.detectionRadius:F2}";
         float cost = BacteriaEnergySystem.DivisionCost(b.divisionChanceMax);

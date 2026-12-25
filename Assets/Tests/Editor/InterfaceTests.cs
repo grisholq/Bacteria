@@ -52,15 +52,11 @@ public class InterfaceTests
         if (customConfig)
         {
             configType.GetField("baseMaintenanceCost").SetValue(config, 3.7f);
-            configType.GetField("kAttack").SetValue(config, 0.3f);
-            configType.GetField("kDefense").SetValue(config, 0.2f);
             configType.GetField("globalEnergyCapacityMultiplier").SetValue(config, 1.8f);
         }
         const BindingFlags instance = BindingFlags.Instance | BindingFlags.NonPublic;
         const BindingFlags publicInstance = BindingFlags.Instance | BindingFlags.Public;
-        const BindingFlags constants = BindingFlags.Static | BindingFlags.NonPublic;
         float Config(string name) => (float)configType.GetField(name).GetValue(config);
-        float Stat(string name) => (float)simType.GetField(name, constants).GetRawConstantValue();
         var host = new GameObject("Energy preview test");
         host.SetActive(false);
         var menu = host.AddComponent(menuType);
@@ -93,11 +89,10 @@ public class InterfaceTests
                 foreach (string team in new[] { "Player", "Enemy" })
                 {
                     float Value(string suffix) => (float)menuType.GetProperty(team + suffix, publicInstance).GetValue(menu);
-                    string prefix = team == "Player" ? "player" : "enemy";
                     float expected = BacteriaEnergySystem.MaintenanceCost(Value("Speed"), Value("SearchRadius"),
-                        Stat(prefix + "Attack"), Stat(prefix + "Defense"),
                         Value("EnergyCapacity") * Config("globalEnergyCapacityMultiplier"),
-                        Config("baseMaintenanceCost"), Config("kAttack"), Config("kDefense"));
+                        Config("baseMaintenanceCost"));
+                    string prefix = team == "Player" ? "player" : "enemy";
                     var label = Get(prefix + "CostText");
                     string text = (string)label.GetType().GetProperty("text").GetValue(label);
                     Assert.That(text, Does.StartWith($"{expected:F2} / сек"), team);

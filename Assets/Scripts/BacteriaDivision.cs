@@ -60,8 +60,6 @@ public class BacteriaDivision : IBacteriaDivision
             energyCapacity = parent.energyCapacity,
             speed = parent.speed,
             detectionRadius = parent.detectionRadius,
-            attack = parent.attack,
-            defense = parent.defense,
             age = 0f,
             baseColor = parent.baseColor,
             speciesId = parent.speciesId,

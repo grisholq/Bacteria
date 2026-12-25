@@ -38,16 +38,12 @@ public class BacteriaSim : MonoBehaviour
     private float playerEnergyCapacity = 100f;
     private float playerDetectionRadius = 3f;
     private float playerDivisionChancePercent = 4f;
-    private const float playerAttack = 5f;
-    private const float playerDefense = 0f;
 
     // Enemy species stats
     private float enemySpeed = 2f;
     private float enemyEnergyCapacity = 100f;
     private float enemyDetectionRadius = 3f;
     private float enemyDivisionChancePercent = 4f;
-    private const float enemyAttack = 5f;
-    private const float enemyDefense = 0f;
 
     // Division
     private float divisionCheckTimer = 0f;
@@ -181,9 +177,7 @@ public class BacteriaSim : MonoBehaviour
     private float PreviewMaintenanceCost(bool isEnemy, float speed, float searchRadius, float energyCapacity)
     {
         return BacteriaEnergySystem.MaintenanceCost(speed, searchRadius,
-            isEnemy ? enemyAttack : playerAttack, isEnemy ? enemyDefense : playerDefense,
-            EffectiveEnergyCapacity(energyCapacity), balanceConfig.baseMaintenanceCost,
-            balanceConfig.kAttack, balanceConfig.kDefense);
+            EffectiveEnergyCapacity(energyCapacity), balanceConfig.baseMaintenanceCost);
     }
 
     private void HideLegacyUIPanels()
@@ -544,8 +538,7 @@ public class BacteriaSim : MonoBehaviour
 
             // Energy maintenance cost per second
             float energyCost = BacteriaEnergySystem.MaintenanceCost(cell.speed, cell.detectionRadius,
-                cell.attack, cell.defense, cell.energyCapacity, balanceConfig.baseMaintenanceCost,
-                balanceConfig.kAttack, balanceConfig.kDefense);
+                cell.energyCapacity, balanceConfig.baseMaintenanceCost);
             cell.energy -= energyCost * deltaTime;
 
             movement.UpdateMovement(cell, deltaTime, bacteriaByTeam, foods,
@@ -642,8 +635,6 @@ public class BacteriaSim : MonoBehaviour
         float speed = isEnemy ? enemySpeed : playerSpeed;
         float detectionRadius = isEnemy ? enemyDetectionRadius : playerDetectionRadius;
         float divisionChanceMax = (isEnemy ? enemyDivisionChancePercent : playerDivisionChancePercent) * 0.01f;
-        float attack = isEnemy ? enemyAttack : playerAttack;
-        float defense = isEnemy ? enemyDefense : playerDefense;
 
         // Use team color: blue for player, red for enemy
         Color teamColor = GetTeamColor(teamId);
@@ -656,8 +647,6 @@ public class BacteriaSim : MonoBehaviour
             energyCapacity = energyCapacity,
             speed = speed,
             detectionRadius = detectionRadius,
-            attack = attack,
-            defense = defense,
             age = 0f,
             baseColor = teamColor,
             speciesId = isEnemy ? "enemy" : "player",

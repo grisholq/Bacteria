@@ -6,6 +6,21 @@ using UnityEngine;
 public sealed class BacteriaDamagePopupStateTests
 {
     [Test]
+    public void Damage_format_uses_one_decimal_and_hides_zero()
+    {
+        MethodInfo format = FindType("BacteriaRenderSystem")
+            .GetMethod("FormatDamage", BindingFlags.NonPublic | BindingFlags.Static);
+        Assert.IsNotNull(format);
+        Assert.AreEqual("-3", format.Invoke(null, new object[] { 3f }));
+        Assert.AreEqual("-3.5", format.Invoke(null, new object[] { 3.5f }));
+        Assert.AreEqual("-3.5", format.Invoke(null, new object[] { 3.54f }));
+        Assert.AreEqual("-3.6", format.Invoke(null, new object[] { 3.56f }));
+        Assert.AreEqual("-0.1", format.Invoke(null, new object[] { 0.06f }));
+        Assert.IsNull(format.Invoke(null, new object[] { 0f }));
+        Assert.IsNull(format.Invoke(null, new object[] { 0.04f }));
+    }
+
+    [Test]
     public void Two_hits_on_same_bacterium_both_stay_active_until_their_own_expiry()
     {
         Type stateType = FindType("DamagePopupState");

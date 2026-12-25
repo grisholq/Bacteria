@@ -10,8 +10,6 @@ public sealed class BalanceConfig : ScriptableObject
     [Min(0f)] public float baseMaintenanceCost = 1f;
     [Min(0f)] public float kSpeed = 0.05f;
     [Min(0f)] public float kSearch = 0.02f;
-    [Min(0f)] public float kAttack = 0.01f;
-    [Min(0f)] public float kDefense = 0.01f;
     [Range(0f, 2f)] public float foodEnergyGainMultiplier = 1f;
     [Min(0.1f)] public float globalEnergyCapacityMultiplier = 1f;
 

@@ -47,6 +47,24 @@ public sealed class BacteriaCombatDamagePopupTests
         Assert.AreEqual(2, GetField(bacteriumType, cell, "damagePopupSeq"));
     }
 
+    [Test]
+    public void CalculateDamage_splits_by_relative_energy_difference()
+    {
+        MethodInfo calculate = FindType("BacteriaCombat").GetMethod("CalculateDamage");
+        AssertDamage(calculate.Invoke(null, new object[] { 100f, 100f }), 7.5f, 7.5f);
+        AssertDamage(calculate.Invoke(null, new object[] { 100f, 60f }), 6.42f, 14.98f);
+        AssertDamage(calculate.Invoke(null, new object[] { 60f, 100f }), 14.98f, 6.42f);
+        AssertDamage(calculate.Invoke(null, new object[] { 100f, 25f }), 3.125f, 21.875f);
+        AssertDamage(calculate.Invoke(null, new object[] { 0f, 0f }), 7.5f, 7.5f);
+    }
+
+    static void AssertDamage(object result, float expectedCell, float expectedOther)
+    {
+        Type tupleType = result.GetType();
+        Assert.AreEqual(expectedCell, (float)tupleType.GetField("Item1").GetValue(result), 1e-5f);
+        Assert.AreEqual(expectedOther, (float)tupleType.GetField("Item2").GetValue(result), 1e-5f);
+    }
+
     static Type FindType(string name)
     {
         foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())

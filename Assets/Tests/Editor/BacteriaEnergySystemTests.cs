@@ -3,19 +3,19 @@ using NUnit.Framework;
 public sealed class BacteriaEnergySystemTests
 {
     [Test]
-    public void Maintenance_cost_without_base_and_combat_terms()
+    public void Maintenance_cost_without_base()
     {
-        float cost = BacteriaEnergySystem.MaintenanceCost(2f, 3f, 0f, 0f, 100f, 0f, 0f, 0f);
+        float cost = BacteriaEnergySystem.MaintenanceCost(2f, 3f, 100f, 0f);
 
         Assert.AreEqual(1.97f, cost, 0.0001f);
     }
 
     [Test]
-    public void Maintenance_cost_adds_base_and_combat_terms()
+    public void Maintenance_cost_adds_base()
     {
-        float cost = BacteriaEnergySystem.MaintenanceCost(2f, 3f, 5f, 5f, 100f, 1f, 0.01f, 0.01f);
+        float cost = BacteriaEnergySystem.MaintenanceCost(2f, 3f, 100f, 1f);
 
-        Assert.AreEqual(3.07f, cost, 0.0001f);
+        Assert.AreEqual(2.97f, cost, 0.0001f);
     }
 
     [Test]

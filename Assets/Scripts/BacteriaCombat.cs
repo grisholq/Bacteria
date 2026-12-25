@@ -62,9 +62,24 @@ public class BacteriaCombat : IBacteriaCombat
 
     public const float ImpulseMagnitude = 2f * 1.25f;
 
-    public float CalculateDamage(float attack, float defense)
+    public const float DamageBase = 12.5f;
+    public const float DamageSpread = 1f;
+    // Near-equal energies: damage strongly reduced for both, ramping back to full at EqualEnergyRamp.
+    public const float EqualEnergyDamageFactor = 0.6f;
+    public const float EqualEnergyRamp = 0.5f;
+
+    // Energy gap shifts the split (weaker takes more, stronger less); near-equal energies cut total damage.
+    public static (float damageToCell, float damageToOther) CalculateDamage(float cellEnergy, float otherEnergy)
     {
-        return Mathf.Max(1f, attack - defense);
+        float maxEnergy = Mathf.Max(cellEnergy, otherEnergy);
+        float relativeDiff = maxEnergy > 0f ? Mathf.Abs(cellEnergy - otherEnergy) / maxEnergy : 0f;
+        float rampT = Mathf.Clamp01(relativeDiff / EqualEnergyRamp);
+        float equalFactor = Mathf.Lerp(EqualEnergyDamageFactor, 1f, rampT * rampT);
+        float weakDamage = DamageBase * (1f + DamageSpread * relativeDiff) * equalFactor;
+        float strongDamage = DamageBase * (1f - DamageSpread * relativeDiff) * equalFactor;
+        return cellEnergy >= otherEnergy
+            ? (strongDamage, weakDamage)
+            : (weakDamage, strongDamage);
     }
 
     public void HandleCollision(Bacterium cell, Collision2D collision, System.Action<Bacterium> startDeathAnimation, SimulationRandom random)
@@ -76,8 +91,7 @@ public class BacteriaCombat : IBacteriaCombat
         if (other == cell || other.teamId == cell.teamId) return;
         if (cell.battleDamageCooldown > 0f || other.battleDamageCooldown > 0f) return;
 
-        float damageToCell = CalculateDamage(other.attack, cell.defense);
-        float damageToOther = CalculateDamage(cell.attack, other.defense);
+        (float damageToCell, float damageToOther) = CalculateDamage(cell.energy, other.energy);
 
         cell.TakeDamage(damageToCell);
         other.TakeDamage(damageToOther);
