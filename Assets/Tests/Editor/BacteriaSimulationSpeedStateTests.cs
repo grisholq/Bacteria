@@ -5,8 +5,8 @@ public sealed class BacteriaSimulationSpeedStateTests
     [Test]
     public void Speed_options_include_half_and_originals()
     {
-        CollectionAssert.AreEqual(new[] { 0.5f, 1f, 2f, 3f }, BacteriaSimulationSpeedState.Multipliers);
-        CollectionAssert.AreEqual(new[] { "0.5×", "1×", "2×", "3×" }, BacteriaSimulationSpeedState.Labels);
+        CollectionAssert.AreEqual(new[] { 0.25f, 0.5f, 1f, 2f, 3f }, BacteriaSimulationSpeedState.Multipliers);
+        CollectionAssert.AreEqual(new[] { "0.25×", "0.5×", "1×", "2×", "3×" }, BacteriaSimulationSpeedState.Labels);
     }
 
     [Test]

@@ -43,6 +43,7 @@ public sealed class BacteriaPhysics : IBacteriaPhysics
         rb.freezeRotation = true;
         rb.linearDamping = 0f;
         rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+        rb.interpolation = RigidbodyInterpolation2D.Interpolate;
         rb.position = position;
         rb.linearVelocity = cell.vel;
 
@@ -100,6 +101,7 @@ public sealed class BacteriaPhysics : IBacteriaPhysics
         rb.freezeRotation = true;
         rb.linearDamping = 3f;
         rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+        rb.interpolation = RigidbodyInterpolation2D.Interpolate;
         rb.position = food.pos;
         rb.linearVelocity = food.vel;
 

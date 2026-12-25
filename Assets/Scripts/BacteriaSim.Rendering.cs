@@ -106,7 +106,9 @@ public sealed class BacteriaRenderSystem
         {
             SpriteRenderer renderer = foodRenderers[i];
             int variant = foods[i].SpriteIndex;
-            Vector3 position = new Vector3(foods[i].pos.x, foods[i].pos.y, 0f);
+            Vector3 position = foods[i].go != null
+                ? foods[i].go.transform.position
+                : new Vector3(foods[i].pos.x, foods[i].pos.y, 0f);
             renderer.transform.position = position;
             renderer.sprite = foodSprites[variant];
             float pulse = 1f + Mathf.Sin(totalTime * FoodPulseFrequency + i * FoodPulseOffsetPerItem) * FoodPulseAmplitude;
@@ -149,7 +151,8 @@ public sealed class BacteriaRenderSystem
                 stretch = Mathf.Lerp(stretch, 0.76f, impact);
             }
             var rotation = Quaternion.Euler(0f, 0f, angle);
-            Vector3 position = bacterium.pos + bacterium.impactNormal * (impact * bodySize * 0.08f);
+            Vector2 visualPos = bacterium.go != null ? (Vector2)bacterium.go.transform.position : bacterium.pos;
+            Vector3 position = visualPos + bacterium.impactNormal * (impact * bodySize * 0.08f);
             // R * scale * inverse(R) stretches along velocity without spinning the texture.
             Transform shape = bodyRenderer.transform.parent;
             shape.SetPositionAndRotation(position, rotation);

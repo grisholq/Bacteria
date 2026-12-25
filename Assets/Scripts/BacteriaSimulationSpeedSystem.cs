@@ -75,11 +75,11 @@ public sealed class BacteriaSimulationSpeedSystem
         GameObject row = new GameObject("SimulationSpeedButtons");
         row.transform.SetParent(parent, false);
         RectTransform rect = row.AddComponent<RectTransform>();
-        rect.anchorMin = new Vector2(0f, 1f);
-        rect.anchorMax = new Vector2(0f, 1f);
-        rect.pivot = new Vector2(0f, 1f);
-        rect.anchoredPosition = new Vector2(24f, -24f);
-        rect.sizeDelta = new Vector2(360f, 44f);
+        rect.anchorMin = new Vector2(1f, 0f);
+        rect.anchorMax = new Vector2(1f, 0f);
+        rect.pivot = new Vector2(1f, 0f);
+        rect.anchoredPosition = new Vector2(-24f, 62f); // above version label at bottom-right
+        rect.sizeDelta = new Vector2(360f, 35f);
 
         HorizontalLayoutGroup layout = row.AddComponent<HorizontalLayoutGroup>();
         layout.spacing = 6f;
@@ -93,7 +93,7 @@ public sealed class BacteriaSimulationSpeedSystem
             string label = BacteriaSimulationSpeedState.Labels[i];
             Button button = UiFactory.CreateButton(row.transform, label + "SpeedButton", label,
                 new Color(0.16f, 0.25f, 0.34f, 1f), new Color(0.24f, 0.40f, 0.55f, 1f),
-                new Color(0.12f, 0.20f, 0.28f, 1f), new Color(0.3f, 0.3f, 0.3f, 0.6f), tintBackground: false);
+                new Color(0.12f, 0.20f, 0.28f, 1f), new Color(0.3f, 0.3f, 0.3f, 0.6f), tintBackground: false, fontSize: 15);
             float speed = BacteriaSimulationSpeedState.Multipliers[i];
             button.onClick.AddListener(() => SetSpeed(speed));
             buttons[i] = button;
@@ -101,7 +101,7 @@ public sealed class BacteriaSimulationSpeedSystem
 
         pauseButton = UiFactory.CreateButton(row.transform, "PauseButton", "Пауза",
             new Color(0.16f, 0.25f, 0.34f, 1f), new Color(0.24f, 0.40f, 0.55f, 1f),
-            new Color(0.12f, 0.20f, 0.28f, 1f), new Color(0.3f, 0.3f, 0.3f, 0.6f), tintBackground: false);
+            new Color(0.12f, 0.20f, 0.28f, 1f), new Color(0.3f, 0.3f, 0.3f, 0.6f), tintBackground: false, fontSize: 15);
         pauseButton.onClick.AddListener(TogglePause);
         buttons[buttons.Length - 1] = pauseButton;
     }
