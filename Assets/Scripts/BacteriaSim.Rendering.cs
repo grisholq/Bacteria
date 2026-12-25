@@ -37,12 +37,9 @@ public sealed class BacteriaRenderSystem
     private const float DamageBarHeight = 0.17f * 0.85f;
     private const float DamageBarOffsetY = 0.56f;
     private const float DamageBarPadding = 0.03f * 0.85f;
-    private const float DamageNumberStartScale = 0.2f;
-    private const float DamageNumberAnimDuration = 0.35f;
-    private const float DamageNumberRotateDuration = 0.5f;
-    private const float DamageNumberRise = 0.26f * 1.4f;
-    private const float DamageNumberTiltMinDeg = -180f;
-    private const float DamageNumberTiltMaxDeg = 180f;
+    private const float DamageNumberStartScale = 0f;
+    private const float DamageNumberMaxScale = 0.85f;
+    private const float DamageNumberFadeOutStartProgress = 0.7f;
     // Rounded-rect sprite (128x32 @64ppu) is 2 x 0.5 world units at scale 1.
     private const float PillSpriteWidth = 2f;
     private const float PillSpriteHeight = 0.5f;
@@ -285,28 +282,36 @@ public sealed class BacteriaRenderSystem
                 Transform shadowTf = visual.shadow.transform;
                 DOTween.Kill(numberTf);
                 DOTween.Kill(shadowTf);
-                float tilt = Random.Range(DamageNumberTiltMinDeg, DamageNumberTiltMaxDeg);
                 numberTf.localScale = Vector3.one * DamageNumberStartScale;
                 shadowTf.localScale = numberTf.localScale;
-                numberTf.localRotation = Quaternion.Euler(0f, 0f, tilt);
-                shadowTf.localRotation = numberTf.localRotation;
-                numberTf.DOScale(Vector3.one, DamageNumberAnimDuration).SetEase(Ease.OutBack);
-                numberTf.DOLocalRotate(Vector3.zero, DamageNumberRotateDuration).SetEase(Ease.OutQuad);
-                shadowTf.DOScale(Vector3.one, DamageNumberAnimDuration).SetEase(Ease.OutBack);
-                shadowTf.DOLocalRotate(Vector3.zero, DamageNumberRotateDuration).SetEase(Ease.OutQuad);
+                numberTf.localRotation = Quaternion.identity;
+                shadowTf.localRotation = Quaternion.identity;
                 visual.lastSpawnId = entry.spawnId;
             }
 
             float progress = entry.Progress;
-            float alpha = progress < 0.12f ? progress / 0.12f
-                : progress > 0.7f ? 1f - (progress - 0.7f) / 0.3f : 1f;
-            float rise = 1f - (1f - progress) * (1f - progress);
+            // Appear by growing 0 -> max over the visible (pre-fade) life, disappear by fading out.
+            float alpha = progress > DamageNumberFadeOutStartProgress
+                ? 1f - (progress - DamageNumberFadeOutStartProgress) / (1f - DamageNumberFadeOutStartProgress) : 1f;
+            float scale;
+            if (progress < DamageNumberFadeOutStartProgress)
+            {
+                float t = progress / DamageNumberFadeOutStartProgress;
+                float eased = 1f - (1f - t) * (1f - t);
+                scale = Mathf.Lerp(DamageNumberStartScale, DamageNumberMaxScale, eased);
+            }
+            else
+            {
+                scale = DamageNumberMaxScale;
+            }
+            visual.number.transform.localScale = Vector3.one * scale;
+            visual.shadow.transform.localScale = visual.number.transform.localScale;
+            string text = "-" + Mathf.RoundToInt(entry.damage);
+            // Static: stays at cell center (spawnPos) for whole life.
+            Vector3 numberPos = new Vector3(entry.spawnPos.x, entry.spawnPos.y, 0f);
+            visual.number.text = text;
             Color numberColor = entry.color;
             numberColor.a = alpha;
-            string text = "-" + Mathf.RoundToInt(entry.damage);
-            Vector3 numberPos = new Vector3(entry.spawnPos.x,
-                entry.spawnPos.y + DamageBarOffsetY + 0.27f + rise * DamageNumberRise, 0f);
-            visual.number.text = text;
             visual.number.color = numberColor;
             visual.number.transform.position = numberPos;
             visual.shadow.text = text;

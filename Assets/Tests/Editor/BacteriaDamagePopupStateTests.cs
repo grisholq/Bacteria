@@ -31,10 +31,10 @@ public sealed class BacteriaDamagePopupStateTests
         MethodInfo spawn = stateType.GetMethod("Spawn");
         MethodInfo tick = stateType.GetMethod("Tick");
         object early = spawn.Invoke(state, new object[] { new Vector2(1f, 2f), 5f, new Color() });
-        tick.Invoke(state, new object[] { 0.5f });
+        tick.Invoke(state, new object[] { 0.3f });
         object late = spawn.Invoke(state, new object[] { new Vector2(3f, 4f), 9f, new Color() });
 
-        tick.Invoke(state, new object[] { 0.25f });
+        tick.Invoke(state, new object[] { 0.2f });
 
         Assert.IsFalse((bool)GetField(early, "active"));
         Assert.IsTrue((bool)GetField(late, "active"));
@@ -79,13 +79,13 @@ public sealed class BacteriaDamagePopupStateTests
     [Test]
     public void Popup_and_combat_parameters_match_v2_values()
     {
-        Assert.AreEqual(0.7f, Const("DamagePopupState", "Duration"));
+        Assert.AreEqual(0.7f / 1.5f, Const("DamagePopupState", "Duration"));
         Assert.AreEqual(1.428f * 0.8f * 0.85f, (float)Const("BacteriaRenderSystem", "DamageBarWidth"), 1e-5f);
         Assert.AreEqual(0.17f * 0.85f, (float)Const("BacteriaRenderSystem", "DamageBarHeight"), 1e-5f);
         Assert.AreEqual(0.03f * 0.85f, (float)Const("BacteriaRenderSystem", "DamageBarPadding"), 1e-5f);
-        Assert.AreEqual(0.26f * 1.4f, (float)Const("BacteriaRenderSystem", "DamageNumberRise"), 1e-5f);
-        Assert.AreEqual(-180f, Const("BacteriaRenderSystem", "DamageNumberTiltMinDeg"));
-        Assert.AreEqual(180f, Const("BacteriaRenderSystem", "DamageNumberTiltMaxDeg"));
+        Assert.AreEqual(0.85f, (float)Const("BacteriaRenderSystem", "DamageNumberMaxScale"), 1e-5f);
+        Assert.AreEqual(0f, (float)Const("BacteriaRenderSystem", "DamageNumberStartScale"), 1e-5f);
+        Assert.AreEqual(0.7f, (float)Const("BacteriaRenderSystem", "DamageNumberFadeOutStartProgress"), 1e-5f);
         Assert.AreEqual(2.5f, Const("BacteriaCombat", "ImpulseMagnitude"));
     }
 

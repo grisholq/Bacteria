@@ -168,7 +168,7 @@ public enum UpgradeType
 /// <summary>Independent damage numbers that live until their own animation expires.</summary>
 public sealed class DamagePopupState
 {
-    public const float Duration = 0.7f;
+    public const float Duration = 0.7f / 1.5f;
 
     public sealed class Entry
     {

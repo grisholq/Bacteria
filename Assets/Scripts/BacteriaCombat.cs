@@ -99,6 +99,8 @@ public class BacteriaCombat : IBacteriaCombat
 
         Vector2 impulseDir = (cell.pos - other.pos).normalized;
         float impulseMagnitude = ImpulseMagnitude;
+        if (cell.rb != null) cell.rb.linearVelocity = Vector2.zero;
+        if (other.rb != null) other.rb.linearVelocity = Vector2.zero;
         if (cell.rb != null) cell.rb.AddForce(impulseDir * impulseMagnitude, ForceMode2D.Impulse);
         if (other.rb != null) other.rb.AddForce(-impulseDir * impulseMagnitude, ForceMode2D.Impulse);
 
