@@ -60,6 +60,8 @@ public class BacteriaSim : MonoBehaviour
 
     // FPS
     private Text fpsText;
+    private int displayedFps = -1;
+    private readonly string[] fpsLabels = new string[8192];
     private float fpsAccumulator;
     private int fpsFrameCount;
     private int fixedSteps;
@@ -67,6 +69,11 @@ public class BacteriaSim : MonoBehaviour
 
     // Restart
     private bool restartRequested = false;
+    private BenchmarkRun benchmark;
+    private int automatedRuns;
+    private int automatedSpeed = 1;
+    private Text benchmarkProgress;
+    private Text restartLabel;
 
     private void Awake()
     {
@@ -129,7 +136,11 @@ public class BacteriaSim : MonoBehaviour
         foodSystem = new BacteriaFoodSystem(foods, worldFactory.FoodSprites, map, balanceConfig, simulationRandom);
         if (foodSystem.UsePhysicsBodies)
         {
-            foodSystem.OnFoodCreated = f => physics.AttachFoodBody(f, worldFactory.FoodsRoot, bacteria, foods);
+            foodSystem.OnFoodCreated = f =>
+            {
+                benchmark?.PrepareFood(f);
+                physics.AttachFoodBody(f, benchmark?.Bodies ?? worldFactory.FoodsRoot, bacteria, foods);
+            };
             foodSystem.OnFoodDestroyed = f => physics.DestroyFoodBody(f);
         }
         feedingSystem = new BacteriaFeedingSystem(bacteria, foods, physics, foodSystem, balanceConfig);
@@ -168,6 +179,16 @@ public class BacteriaSim : MonoBehaviour
         {
             startScreen.BindPreview(worldFactory);
             startScreen.BindEnergyPreview(PreviewMaintenanceCost);
+            string[] args = System.Environment.GetCommandLineArgs();
+            int option = System.Array.IndexOf(args, "-benchmarkRuns");
+            if (!Application.isEditor && option >= 0 && option + 1 < args.Length &&
+                int.TryParse(args[option + 1], out int count) && count > 0)
+            {
+                automatedRuns = count;
+                int playback = System.Array.IndexOf(args, "-benchmarkSpeed");
+                if (playback >= 0 && playback + 1 < args.Length && int.TryParse(args[playback + 1], out int speed)
+                    && speed >= 1 && speed <= 3) automatedSpeed = speed;
+            }
         }
     }
 
@@ -217,6 +238,12 @@ public class BacteriaSim : MonoBehaviour
         enemyDivisionChancePercent = startScreen.EnemyDivisionChance;
     }
 
+    private Vector2 BenchmarkPosition(int side)
+    {
+        Rect area = map.InsetBounds(BacteriaFoodSystem.FoodEdgeMargin);
+        return new Vector2(side * simulationRandom.Range(0.5f, area.xMax), simulationRandom.Range(area.yMin, area.yMax));
+    }
+
     private void StartSimulation()
     {
         physics.ClearPhysicsBodies(bacteria, foods);
@@ -238,24 +265,24 @@ public class BacteriaSim : MonoBehaviour
         // Spawn initial player cells (blue)
         for (int i = 0; i < playerStartCount; i++)
         {
-            Vector2 spawnPos = new Vector2(
+            Vector2 spawnPos = benchmark != null ? BenchmarkPosition(-1) : new Vector2(
                 map.SpawnArea.xMin + 5f + simulationRandom.Range(-2f, 2f),
                 map.SpawnArea.center.y + simulationRandom.Range(-5f, 5f)
             );
             Bacterium playerCell = CreateBacterium(spawnPos, 0, false); // teamId 0 = player (blue)
-            playerCell.energy = playerEnergyCapacity * balanceConfig.initialPlayerEnergyFraction;
+            playerCell.energy = playerEnergyCapacity * (benchmark != null ? BenchmarkProfile.InitialEnergy : balanceConfig.initialPlayerEnergyFraction);
             AddBacterium(playerCell);
         }
 
         // Spawn initial enemies (red)
         for (int i = 0; i < enemyStartCount; i++)
         {
-            Vector2 enemyPos = new Vector2(
+            Vector2 enemyPos = benchmark != null ? BenchmarkPosition(1) : new Vector2(
                 map.SpawnArea.xMax - 5f + simulationRandom.Range(-3f, 3f),
                 map.SpawnArea.center.y + simulationRandom.Range(-8f, 8f)
             );
             Bacterium enemy = CreateBacterium(enemyPos, 1, true); // teamId 1 = enemy (red)
-            enemy.energy = enemyEnergyCapacity * balanceConfig.initialEnemyEnergyFraction;
+            enemy.energy = enemyEnergyCapacity * (benchmark != null ? BenchmarkProfile.InitialEnergy : balanceConfig.initialEnemyEnergyFraction);
             AddBacterium(enemy);
         }
 
@@ -276,7 +303,7 @@ public class BacteriaSim : MonoBehaviour
 
     private void LateUpdate()
     {
-        backdrop?.Tick(Time.time, cam.transform.position, foods);
+        backdrop?.Tick(benchmark != null ? visualTime : Time.time, cam.transform.position, foods);
     }
 
     private void TickVisualTimers()
@@ -290,6 +317,11 @@ public class BacteriaSim : MonoBehaviour
 
     private void Update()
     {
+        if (benchmark != null && (restartRequested || benchmark.Invalid != null || benchmark.Done || speedSystem.Multiplier != benchmark.Speed))
+        {
+            EndBenchmark();
+            return;
+        }
         // Handle restart request
         if (restartRequested)
         {
@@ -300,6 +332,7 @@ public class BacteriaSim : MonoBehaviour
         // Wait for start screen to complete
         if (startScreen != null && !startScreen.IsDone)
         {
+            if (automatedRuns > 0 && Time.frameCount > 15) startScreen.StartBenchmark(automatedSpeed);
             // Still show camera movement on start screen
             cameraController.UpdateNavigation(false);
             TickVisualTimers();
@@ -312,7 +345,21 @@ public class BacteriaSim : MonoBehaviour
         {
             // Start screen just completed - apply settings and start
             ApplyStartScreenSettings();
+            if (startScreen.IsBenchmark)
+            {
+                benchmark = new BenchmarkRun(simulationRandom, startScreen.BenchmarkSpeed);
+                map.ConfigurePhysics(movement.WorldBoundaryMargin, physics.CellRadius, benchmark.Bodies);
+                feedingSystem.BenchmarkPhysics = benchmark.Physics;
+                playerEnergyCapacity = enemyEnergyCapacity = startScreen.PlayerEnergyCapacity;
+                speedSystem.SetBenchmarkSpeed(benchmark.Speed);
+                cameraController.ResetToCenter();
+                cam.orthographicSize = 26f / Mathf.Min(1f, cam.aspect);
+                restartLabel.text = "Прервать";
+                benchmarkProgress.gameObject.SetActive(true);
+                benchmarkProgress.text = benchmark.Progress;
+            }
             StartSimulation();
+            benchmark?.Begin(bacteria, foods);
             simulationStarted = true;
             speedSystem.ApplyToTimeScale();
             UpdateHUDVisibility();
@@ -326,16 +373,19 @@ public class BacteriaSim : MonoBehaviour
             UpdateHUDVisibility();
         }
 
-        bool overUI = inspectionView.ContainsPointer();
-        cameraController.UpdateNavigation(overUI);
-        physics.SyncPhysicsState(bacteria, foods);
-
-        // Handle inspect panel clicks
-        inspectionSystem.HandleInput(overUI, cameraController.Panned);
+        if (benchmark == null)
+        {
+            bool overUI = inspectionView.ContainsPointer();
+            cameraController.UpdateNavigation(overUI);
+            physics.SyncPhysicsState(bacteria, foods);
+            inspectionSystem.HandleInput(overUI, cameraController.Panned);
+        }
         UIKeyboardNavigation.Cycle(hudCanvasGo.transform);
 
+        double visualStart = benchmark == null ? 0 : Time.realtimeSinceStartupAsDouble;
         TickVisualTimers();
         renderSystem.Sync(bacteria, foods, visualTime);
+        benchmark?.Frame(Time.realtimeSinceStartupAsDouble - visualStart);
         int inspectedIndex = inspectionSystem.Refresh();
         if (inspectedIndex >= 0)
         {
@@ -353,6 +403,13 @@ public class BacteriaSim : MonoBehaviour
         UpdateHUDVisibility();
 
         // FPS counter update
+        int current = FrameStatistics.CurrentFps(Time.unscaledDeltaTime);
+        if (current != displayedFps)
+        {
+            displayedFps = current;
+            fpsText.text = current < fpsLabels.Length
+                ? (fpsLabels[current] ??= $"FPS: {current}") : $"FPS: {current}";
+        }
         fpsAccumulator += Time.unscaledDeltaTime;
         fpsFrameCount++;
         if (fpsAccumulator >= 1f)
@@ -361,15 +418,16 @@ public class BacteriaSim : MonoBehaviour
             fpsAccumulator = 0f;
             fpsFrameCount = 0;
             GameLogger.Log($"FPS: {fps} steps={fixedSteps} foodMs={foodSeconds * 1000:F2} bacteriaMs={bacteriaSeconds * 1000:F2} cells={bacteria.Count}");
+            if (benchmark != null) benchmarkProgress.text = benchmark.Progress;
             fixedSteps = 0;
             foodSeconds = bacteriaSeconds = 0;
-            fpsText.text = $"FPS: {fps}";
         }
     }
 
     private void FixedUpdate()
     {
         if (!simulationStarted || (startScreen != null && !startScreen.IsDone)) return;
+        if (benchmark != null && (benchmark.Done || benchmark.Invalid != null || restartRequested || speedSystem.Multiplier != benchmark.Speed)) return;
 
         // Unity scales the number of fixed steps, not their simulated duration.
         float dt = Time.fixedDeltaTime;
@@ -379,8 +437,50 @@ public class BacteriaSim : MonoBehaviour
         double afterFood = Time.realtimeSinceStartupAsDouble;
         UpdateBacteria(dt);
         foodSeconds += afterFood - start;
-        bacteriaSeconds += Time.realtimeSinceStartupAsDouble - afterFood;
+        double elapsed = Time.realtimeSinceStartupAsDouble - afterFood;
+        bacteriaSeconds += elapsed;
+        benchmark?.EndStep(physics, bacteria, foods, afterFood - start, elapsed);
         fixedSteps++;
+    }
+
+    private void OnApplicationFocus(bool focused)
+    {
+        if (!focused) benchmark?.LoseFocus();
+    }
+
+    private void EndBenchmark()
+    {
+        var run = benchmark;
+        run.Frame(0);
+        bool changeSpeed = !restartRequested && run.Invalid == null && speedSystem.Multiplier != run.Speed;
+        bool success = run.Done && run.Invalid == null && !restartRequested && !changeSpeed;
+        int nextSpeed = (int)speedSystem.Multiplier;
+        if (success) run.Finish(bacteria.Count, foods.Count, automatedRuns > 0);
+        else GameLogger.Log($"BENCHMARK ABORTED step={run.Step} reason={run.Invalid ?? (changeSpeed ? "speed-change" : "cancelled")}");
+        benchmark = null;
+        feedingSystem.BenchmarkPhysics = null;
+        restartRequested = false;
+        restartLabel.text = "Заново";
+        benchmarkProgress.gameObject.SetActive(false);
+        PerformRestart();
+        map.ConfigurePhysics(movement.WorldBoundaryMargin, physics.CellRadius, transform);
+        run.Restore();
+        if (!changeSpeed) map.Apply(startScreen.MapSize);
+        renderSystem.Sync(bacteria, foods, visualTime);
+        UpdateHUDVisibility();
+        if (changeSpeed)
+        {
+            startScreen.StartBenchmark(nextSpeed);
+            return;
+        }
+        if (automatedRuns > 0)
+        {
+            if (--automatedRuns == 0 || !success) Application.Quit(success ? 0 : 1);
+        }
+        else
+        {
+            if (success) BenchmarkResultsView.Show(startScreen, run.Result, run.Baseline, run.Warning, run.Speed);
+        }
     }
 
     private void RequestRestart()
@@ -490,6 +590,18 @@ public class BacteriaSim : MonoBehaviour
         UiFactory.StretchFull(UiFactory.CreateLabel(restartGo.transform, "Заново", 18, FontStyle.Bold,
             new Color(0.98f, 0.95f, 0.95f, 1f), TextAnchor.MiddleCenter).rectTransform);
 
+        restartLabel = restartButton.GetComponentInChildren<Text>();
+        benchmarkProgress = UiFactory.CreateLabel(hudCanvasGo.transform, "", 20, FontStyle.Bold,
+            VisualTokens.Mint, TextAnchor.MiddleLeft, "BenchmarkProgress", false);
+        var progressRect = benchmarkProgress.rectTransform;
+        progressRect.anchorMin = progressRect.anchorMax = new Vector2(0, 1);
+        progressRect.sizeDelta = new Vector2(320, 44);
+        progressRect.anchoredPosition = new Vector2(186, -46);
+        var hint = UiFactory.CreateLabel(progressRect, "Смена скорости начнёт тест заново", 16, FontStyle.Normal,
+            Color.white, TextAnchor.MiddleLeft, "SpeedHint", false);
+        hint.rectTransform.sizeDelta = new Vector2(320, 30);
+        hint.rectTransform.anchoredPosition = new Vector2(0, -28);
+        benchmarkProgress.gameObject.SetActive(false);
         inspectionView = new InspectionView(hudCanvasGo.transform);
         UiFactory.CreateVersionLabel(hudCanvasGo.transform);
 
@@ -621,8 +733,9 @@ public class BacteriaSim : MonoBehaviour
     private void Divide(Bacterium cell)
     {
         int previousCount = bacteria.Count;
-        division.StartDivisionAnimation(cell, bacteria, worldFactory.CellsRoot);
+        division.StartDivisionAnimation(cell, bacteria, benchmark?.Bodies ?? worldFactory.CellsRoot);
         if (bacteria.Count == previousCount) return;
+        benchmark?.RecordBirth();
         var child = bacteria[previousCount];
         TeamList(child.teamId).Add(child);
         child.visualGeneration = ++cell.visualGeneration;
@@ -667,7 +780,7 @@ public class BacteriaSim : MonoBehaviour
             divisionChanceMax = divisionChanceMax
         };
 
-        physics.AttachBacteriumBody(b, position, worldFactory.CellsRoot, bacteria, foods);
+        physics.AttachBacteriumBody(b, position, benchmark?.Bodies ?? worldFactory.CellsRoot, bacteria, foods);
         physics.SetCollisionHandler(b, this);
         return b;
     }
@@ -684,6 +797,7 @@ public class BacteriaSim : MonoBehaviour
 
     private void OnDestroy()
     {
+        benchmark?.Restore();
         physics.ClearPhysicsBodies(bacteria, foods);
         backdrop?.Dispose();
         effects?.Dispose();

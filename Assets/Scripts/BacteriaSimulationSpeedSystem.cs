@@ -9,6 +9,7 @@ public sealed class BacteriaSimulationSpeedSystem
     private readonly GameObject[] outlines;
     private readonly RectTransform row;
     private readonly RectTransform canvas;
+    private bool benchmark;
 
     public float Multiplier => state.Multiplier;
     public bool Paused => state.Paused;
@@ -64,8 +65,20 @@ public sealed class BacteriaSimulationSpeedSystem
 
     public void ApplyToTimeScale() => Time.timeScale = state.TimeScale;
 
+    public void SetBenchmarkSpeed(int speed)
+    {
+        benchmark = true;
+        state.SetSpeed(speed);
+        for (int i = 0; i < 3; i++) buttons[i].gameObject.SetActive(false);
+        row.sizeDelta = new Vector2(177, 46);
+        RefreshButtons();
+    }
+
     public void Reset()
     {
+        benchmark = false;
+        for (int i = 0; i < 3; i++) buttons[i].gameObject.SetActive(true);
+        row.sizeDelta = new Vector2(360, 46);
         state.Reset();
         ApplyToTimeScale();
         RefreshButtons();
@@ -82,7 +95,7 @@ public sealed class BacteriaSimulationSpeedSystem
     {
         if (index == 0) state.TogglePause();
         else state.SetSpeed(BacteriaSimulationSpeedState.Multipliers[index - 1]);
-        ApplyToTimeScale();
+        if (!benchmark) ApplyToTimeScale();
         RefreshButtons();
     }
 

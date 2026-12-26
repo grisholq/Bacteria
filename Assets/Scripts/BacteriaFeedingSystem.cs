@@ -10,6 +10,8 @@ public sealed class BacteriaFeedingSystem
     private readonly IBacteriaPhysics physics;
     private readonly BacteriaFoodSystem foodSystem;
     private readonly BalanceConfig balanceConfig;
+    public PhysicsScene2D? BenchmarkPhysics { get; set; }
+    private readonly List<Collider2D> benchmarkHits = new List<Collider2D>();
 
     public BacteriaFeedingSystem(IList<Bacterium> bacteria, IList<Food> foods,
         IBacteriaPhysics physics, BacteriaFoodSystem foodSystem, BalanceConfig balanceConfig)
@@ -47,8 +49,18 @@ public sealed class BacteriaFeedingSystem
     public void EatOnContact(Bacterium cell)
     {
         Vector2 center = cell.pos;
-        Collider2D[] hits = Physics2D.OverlapCircleAll(center, physics.CellRadius + balanceConfig.foodRadius, 1 << physics.FoodLayer);
-        for (int h = 0; h < hits.Length; h++)
+        float radius = physics.CellRadius + balanceConfig.foodRadius;
+        int mask = 1 << physics.FoodLayer;
+        IReadOnlyList<Collider2D> hits;
+        if (BenchmarkPhysics is PhysicsScene2D scene)
+        {
+            var filter = new ContactFilter2D();
+            filter.SetLayerMask(mask);
+            scene.OverlapCircle(center, radius, filter, benchmarkHits);
+            hits = benchmarkHits;
+        }
+        else hits = Physics2D.OverlapCircleAll(center, radius, mask);
+        for (int h = 0; h < hits.Count; h++)
         {
             Collider2D hit = hits[h];
             if (hit == null) continue;

@@ -80,6 +80,8 @@ public sealed class BacteriaPhysics : IBacteriaPhysics
     public void DestroyBacteriumBody(Bacterium cell)
     {
         if (cell == null) return;
+        // Destroy runs at frame end. Retire the collider before any further fixed steps.
+        if (cell.rb != null) cell.rb.simulated = false;
         if (cell.go != null) UnityEngine.Object.Destroy(cell.go);
         cell.go = null;
         cell.rb = null;
@@ -129,6 +131,7 @@ public sealed class BacteriaPhysics : IBacteriaPhysics
     public void DestroyFoodBody(Food food)
     {
         if (food == null) return;
+        if (food.rb != null) food.rb.simulated = false;
         if (food.go != null) UnityEngine.Object.Destroy(food.go);
         food.go = null;
         food.rb = null;

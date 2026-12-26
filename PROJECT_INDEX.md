@@ -18,6 +18,7 @@
 Current [task list](tasks/todo.md) and [plan](tasks/plan.md).
 
 ### Specs & Plans
+| [Benchmark history](spec/SPEC-benchmark-history.md) | Per-speed history and main menu access (proposed) |
 | File | Purpose |
 |------|---------|
 | [spec/SPEC-physics-movement.md](spec/SPEC-physics-movement.md) | Physics migration requirements |
@@ -106,12 +107,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "C:\Game\build_windows.ps1"
 | Food spawning | `BacteriaSim.Food.cs` | `BacteriaFoodSystem.Update()` |
 | Inspect panel | `BacteriaInspectionSystem.cs` | `Refresh()` |
 | Logging | `GameLogger.cs` / `LOGGING.md` | `LogBattle()`, `LogDecision()`, `LogDivision()`, `LogDeath()` |
+| Performance benchmark | `BenchmarkSpeedPicker.cs`, `BenchmarkRun.cs`, `BenchmarkResultsView.cs`, `Settings/Benchmark*.cs`, `Settings/FrameStatistics.cs` | [Scenario](spec/SPEC-performance-benchmark.md), [reports](LOGGING.md) |
 
 ---
 
 ## 🎯 Current Status (Dec 26 2026)
 
-- Unity EditMode passed 95/95 with no skips, including all three CellContrastTests.
+- Unity EditMode passed 110/110 with no skips, including the 20-second benchmark, statistics, history and menu tests.
 - [Playback tests](Assets/Tests/Editor/SimulationPlaybackTests.cs) cover the toolbar, fixed step, pause, reset and frame-based effects.
 - Combat feedback uses a hit flash and an energy bar. Floating damage numbers were removed in `d10d9c9`.
 - [Combat tests](Assets/Tests/Editor/BacteriaCombatTests.cs) cover damage distribution, repeated hits, bar dimensions and impulse.

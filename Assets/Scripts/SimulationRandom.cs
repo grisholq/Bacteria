@@ -20,6 +20,14 @@ public sealed class SimulationRandom
         spareGaussian = 0d;
     }
 
+    // Keep the stream object shared by physics, food and division, then resume the original sequence.
+    public Action UseTemporarySeed(int seed)
+    {
+        var saved = (random, hasSpareGaussian, spareGaussian);
+        Reset(seed);
+        return () => (random, hasSpareGaussian, spareGaussian) = saved;
+    }
+
     public float Value()
     {
         return (float)random.NextDouble();

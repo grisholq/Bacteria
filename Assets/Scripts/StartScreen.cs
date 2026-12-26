@@ -90,6 +90,8 @@ public sealed class StartScreen : MonoBehaviour
     [SerializeField] private float defaultMapSize = 12.5f;
 
     private SimulationSettings settings;
+    private SimulationSettings savedSettings;
+    public bool IsBenchmark => savedSettings != null;
 
     public float FoodSpawnRate { get => settings.FoodSpawnRate; set => settings.FoodSpawnRate = value; }
     public float FoodEnergy { get => settings.FoodEnergy; set => settings.FoodEnergy = value; }
@@ -762,6 +764,29 @@ public sealed class StartScreen : MonoBehaviour
         buttonLayout.preferredWidth = 380;
 
         startButton.onClick.AddListener(OnStartClicked);
+
+        rowLayout.spacing = 12;
+        var benchmark = UiFactory.CreateButton(buttonRow.transform, "BenchmarkButton",
+            "Запустить тест производительности", VisualTokens.Surface, VisualTokens.Accent,
+            VisualTokens.Mint, tintBackground: false, radius: 10f, fontSize: 18);
+        var size = benchmark.GetComponent<LayoutElement>();
+        size.minHeight = size.preferredHeight = 62;
+        size.minWidth = 360;
+        size.preferredWidth = 392;
+        benchmark.gameObject.AddComponent<BenchmarkSpeedPicker>().Initialize(benchmark, StartBenchmark);
+    }
+
+    public int BenchmarkSpeed { get; private set; } = 1;
+
+    public void StartBenchmark(int speed)
+    {
+        if (IsDone) return;
+        BenchmarkSpeed = speed;
+        savedSettings = settings;
+        settings = BenchmarkProfile.Create();
+        Hide();
+        Time.timeScale = 1f;
+        IsDone = true;
     }
 
     private Text CreateLabel(Transform parent, string text, int fontSize, FontStyle style, Color color, TextAnchor alignment = TextAnchor.MiddleCenter)
@@ -877,6 +902,13 @@ public sealed class StartScreen : MonoBehaviour
     public void ResetForRestart()
     {
         IsDone = false;
+        if (IsBenchmark)
+        {
+            settings = savedSettings;
+            savedSettings = null;
+            Show();
+            return;
+        }
         settings = SettingsStore.Load(CreateDefaultSettings()); // Reload in case they were changed externally
         ApplySettingsToUI();
         ShowTab(worldPanel);

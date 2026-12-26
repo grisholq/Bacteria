@@ -26,6 +26,24 @@ public class SimulationPlaybackTests
 
     static Type Runtime(string name) => Type.GetType(name + ", Assembly-CSharp", true);
 
+    [Test]
+    public void BenchmarkOnlyOffersWholeSpeedsAndDefersChangesUntilRestart()
+    {
+        var type = Runtime("BacteriaSimulationSpeedSystem");
+        var system = Activator.CreateInstance(type, new object[] { root.transform });
+        type.GetMethod("SetBenchmarkSpeed").Invoke(system, new object[] { 2 });
+        type.GetMethod("ApplyToTimeScale").Invoke(system, null);
+        var buttons = root.GetComponentsInChildren<Button>();
+        Assert.AreEqual(3, buttons.Length);
+        Assert.AreEqual(2, Time.timeScale);
+        buttons[2].onClick.Invoke();
+        Assert.AreEqual(3f, type.GetProperty("Multiplier").GetValue(system));
+        Assert.AreEqual(2, Time.timeScale);
+        type.GetMethod("Reset").Invoke(system, null);
+        Assert.AreEqual(6, root.GetComponentsInChildren<Button>().Length);
+        Assert.AreEqual(1, Time.timeScale);
+    }
+
     [TestCase(608)]
     [TestCase(1920)]
     public void ToolbarFitsAndSelectsOneIcon(int width)

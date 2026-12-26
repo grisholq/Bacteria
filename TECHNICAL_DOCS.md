@@ -129,8 +129,9 @@ Opposing cells lose energy according to their relative energy difference. Both r
 - Auto-clamp to world bounds.
 
 ### 10. Determinism & Telemetry
-- `SimulationRandom` — xorshift64*, seed from `BalanceConfig.randomSeed`. Reset on new game.
-- `SimulationTelemetry` — CSV every `csvLogInterval` (2s): time, populations, mean stats, food count, max generation.
+- `SimulationRandom` wraps System.Random seeded from `BalanceConfig.randomSeed`. Benchmark_v3 temporarily replaces its stream with seed 67321 and restores the ordinary stream after completion or cancellation. Food spin uses a separate stream seeded once per test and sampled at spawn.
+- The benchmark uses 1000 measured steps (20 simulation seconds) without warmup at 1×, 2× or 3×. Changing speed restarts the measurement. History is separate for each speed. See [LOGGING.md](LOGGING.md) for timing definitions and cross-build comparisons. The HUD shows the last frame's FPS independently of the one-second log.
+- Each run creates a local Unity 2D physics scene for its walls, cells and food. This resets the contact history between runs. Feeding queries target that scene. The benchmark advances physics once per fixed step and synchronizes positions and velocities before taking a checkpoint. Normal gameplay uses Unity's default scene. The report records the physics mode as part of the comparison conditions.
 
 ### 11. Debug Logging (`GameLogger.cs`)
 Centralized session logging to `Application.persistentDataPath/Logs/game_<timestamp>.log` with auto-flush. Also mirrors to Unity Console.
