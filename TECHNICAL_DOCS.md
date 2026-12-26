@@ -1,10 +1,11 @@
 # Technical Documentation — Bacteria Simulation
 
 ## Overview
-Unity 2D simulation of competing bacterial populations in a petri dish. Player controls one species with upgrade progression; enemy species spawns via logistic growth and hunts via density-dependent predation.
+Unity 2D simulation of competing bacterial populations in a petri dish. Cells move, feed, divide and lose energy on contact with opponents.
 
 **Target platform:** Windows / Android  
-**Unity version:** 2022.x (URP)  
+**Unity version:** 6000.5.4f1
+
 **Language:** C# (.NET Standard 2.1)
 
 ---
@@ -12,49 +13,13 @@ Unity 2D simulation of competing bacterial populations in a petri dish. Player c
 ## Architecture
 
 ### Entry Point
-`BacteriaSim : MonoBehaviour` — partial class split across 10+ files by domain.
+`BacteriaSim : MonoBehaviour` coordinates the systems listed in the [project index](PROJECT_INDEX.md).
 
-```
-BacteriaSim.cs           — lifecycle, init, Update loop, UI wiring
-BacteriaSim.Models.cs    — data structures (Bacterium, Food, enums)
-BacteriaSim.World.cs     — procedural world generation (sprites, background, borders, food sources)
-BacteriaSim.Population.cs — spawning, division, mutation, inheritance, telemetry
-BacteriaSim.Food.cs      — BacteriaFoodSystem: food spawning, patches, sources, corpse drops, physics
-BacteriaSim.Combat.cs    — movement, feeding, combat, spores, density hunt, overlap resolution
-BacteriaSim.Species.cs   — SpeciesConfig ScriptableObject definition
-BacteriaSim.UpgradeUI.cs — upgrade purchase UI, food bank, card layout
-BacteriaSim.UpgradeCardView.cs — individual upgrade card rendering
-BacteriaSim.EconomyUI.cs — food bank display, colony/enemy counters
-BacteriaSim.SelectionUI.cs — species selection screen
-BacteriaSim.InspectPanel.cs — runtime cell inspection panel
-BacteriaSim.FloatingText.cs — damage/energy floating numbers
-BacteriaSim.Rendering.cs — sprite pooling, batch rendering sync
-BacteriaSim.Camera.cs    — BacteriaCameraController (pan/zoom, world clamp)
-BacteriaSim.Teams.cs     — team IDs, colors, relationships
-BacteriaSim.UIHelpers.cs — UI factory methods
-BalanceConfig.cs         — all balance constants (ScriptableObject)
-UpgradeDefinition.cs     — upgrade metadata + log-step curve
-SimulationRandom.cs      — deterministic xorshift RNG
-SimulationTelemetry.cs   — CSV logging (time, population, stats)
-BuildScript.cs           — CI build automation (Windows/Android)
-```
+### Simulation and rendering
 
-### Data Flow (per frame)
-```
-Update(dt)
-  ├─ FoodSystem.SpawnOverTime(dt, rate)
-  ├─ SpawnEnemyPopulationLogistic(dt)
-  └─ UpdateBacteria(dt)  ← main simulation loop
-        ├─ Starvation / age / spore death
-        ├─ Movement (wander + food + enemy + colony)
-        ├─ ConsumeFoodByBodyContact
-        ├─ Energy maintenance
-        ├─ DensityHunt (enemies only)
-        ├─ ResolveContactCombat
-        ├─ Division (energy-threshold + probability)
-        └─ ResolveCellOverlaps
-  └─ RenderSystem.Sync(bacteria, foods, totalTime)
-```
+- `FixedUpdate` advances effects, food and bacteria using `Time.fixedDeltaTime * simulationTimeScale`.
+- Physics callbacks send collisions through `BacteriaPhysicsAgent` to `BacteriaCombat.HandleCollision`.
+- `Update` handles input, advances visual timers with `Time.deltaTime`, synchronizes sprites and refreshes inspection.
 
 ---
 
@@ -125,20 +90,8 @@ public sealed class Bacterium {
 | Spore mode | `spore` trait + energy < 18% | near-zero velocity, reduced maintenance |
 
 ### 5. Combat
-**Contact combat** (distance < `size_a + size_b + contactRangePadding`):
-- Always: separation push + small recoil + hit flash.
-- Attack if `attackCooldown` ready + `ShouldFight()`:
-  - Damage = `attack × contactDamageScale / (1 + defense × defenseResistanceScale)`
-  - Attacker gains `damage × combatEnergyGainFraction` energy.
-  - Cooldown = `contactAttackInterval`.
 
-**Policy (player only):**
-- `Flee` — never initiate.
-- `Fight` — always initiate.
-- `Situational` — score comparison (energy fraction × 0.75 + attack × 0.025 + defense × 0.015) ≥ opponent × 0.94.
-
-**Density Hunt (enemies only):**
-- Count prey in `enemyPreySearchRadius` → density → Holling Type II functional response → continuous damage to nearest prey.
+Opposing cells lose energy according to their relative energy difference. Both receive a 0.25 s cooldown and opposite impulses of magnitude 2.5. A hit refreshes the 0.7 s energy bar from the latest pre-hit energy. See [combat rules and examples](README_BATTLE_MECHANICS.md).
 
 ### 6. Upgrades (7 types)
 | Type | Target | Mode | Base Cost | First Step |
@@ -242,8 +195,6 @@ enemyCarryingCapacity = 12, enemyImmigrationRate = 0.035
 enemyPerCapitaGrowthRate = 0.005, enemySpawnInset = 0.35
 enemyPreySearchRadius = 7, enemyHuntAttackScale = 0.10
 preyDensityAreaScale = 20, defenseResistanceScale = 0.04
-contactDamageScale = 0.30, combatEnergyGainFraction = 0.35
-contactRangePadding = 0.12, contactAttackInterval = 0.9
 
 // Evolution
 statMutationSigma = 0.05, traitInheritanceRate = 0.08
@@ -323,31 +274,8 @@ Unity -batchmode -executeMethod BuildScript.BuildAndroid -quit
 ---
 
 ## File Map (Assets/Scripts/)
-```
-BacteriaSim.cs                 ← main entry
-BacteriaSim.Models.cs
-BacteriaSim.World.cs
-BacteriaSim.Population.cs
-BacteriaSim.Food.cs
-BacteriaSim.Combat.cs
-BacteriaSim.Species.cs
-BacteriaSim.UpgradeUI.cs
-BacteriaSim.UpgradeCardView.cs
-BacteriaSim.EconomyUI.cs
-BacteriaSim.SelectionUI.cs
-BacteriaSim.InspectPanel.cs
-BacteriaSim.FloatingText.cs
-BacteriaSim.Rendering.cs
-BacteriaSim.Camera.cs
-BacteriaSim.Teams.cs
-BacteriaSim.UIHelpers.cs
-UpgradeDefinition.cs
-SpeciesConfig.cs
-BalanceConfig.cs
-SimulationRandom.cs
-SimulationTelemetry.cs
-BuildScript.cs
-```
+
+See [Project Index](PROJECT_INDEX.md) for source files and test commands.
 
 ---
 

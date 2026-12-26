@@ -1,5 +1,7 @@
 # Spec: Damage Number Animation — V1
 
+> Archived. Floating damage numbers were removed in `d10d9c9`. See [current hit bar and combat rules](../README_BATTLE_MECHANICS.md).
+
 ## Objective
 Переделать анимацию цифры урона (`-N`) при попадании по бактерии:
 - Цифра появляется маленькой, затем увеличивается до обычного размера.

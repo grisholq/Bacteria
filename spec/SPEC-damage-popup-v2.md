@@ -1,6 +1,8 @@
 # Spec Delta: Damage Popup V2 & Battle Bar Color
 
-Status: implemented
+> Archived. Floating damage numbers were removed in `d10d9c9`. See [current hit bar and combat rules](../README_BATTLE_MECHANICS.md).
+
+Status: archived
 Base: `spec/SPEC-damage-number-animation.md` (implemented in 0.1.1.16 / 0.1.1.17)
 
 ## Objective

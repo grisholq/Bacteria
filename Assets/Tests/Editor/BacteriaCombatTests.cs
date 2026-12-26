@@ -1,12 +1,11 @@
 using System;
 using System.Reflection;
 using NUnit.Framework;
-using UnityEngine;
 
-public sealed class BacteriaCombatDamagePopupTests
+public sealed class BacteriaCombatTests
 {
     [Test]
-    public void TakeDamage_records_popup_data_and_subtracts_energy()
+    public void TakeDamage_records_hit_and_subtracts_energy()
     {
         Type bacteriumType = FindType("Bacterium");
         object cell = Activator.CreateInstance(bacteriumType);
@@ -22,29 +21,35 @@ public sealed class BacteriaCombatDamagePopupTests
     }
 
     [Test]
-    public void TakeDamage_freezes_popup_position_at_hit_point()
+    public void Second_hit_restarts_bar_from_energy_after_first_hit()
     {
-        Type bacteriumType = FindType("Bacterium");
-        object cell = Activator.CreateInstance(bacteriumType);
-        SetField(bacteriumType, cell, "pos", new Vector2(3.5f, -1.25f));
+        Type type = FindType("Bacterium");
+        object cell = Activator.CreateInstance(type);
+        SetField(type, cell, "energy", 100f);
+        MethodInfo hit = type.GetMethod("TakeDamage");
 
-        bacteriumType.GetMethod("TakeDamage").Invoke(cell, new object[] { 20f });
-        SetField(bacteriumType, cell, "pos", new Vector2(9f, 9f));
+        hit.Invoke(cell, new object[] { 20f });
+        type.GetMethod("TickVisualTimers").Invoke(cell, new object[] { 0.3f });
+        hit.Invoke(cell, new object[] { 5f });
 
-        Assert.AreEqual(new Vector2(3.5f, -1.25f), GetField(bacteriumType, cell, "damagePopupSpawnPos"));
+        Assert.AreEqual(80f, GetField(type, cell, "energyBeforeHit"));
+        Assert.AreEqual(75f, GetField(type, cell, "energy"));
+        Assert.AreEqual(5f, GetField(type, cell, "lastDamageTaken"));
+        Assert.AreEqual(0.7f, GetField(type, cell, "visualDamagePopupTimer"));
     }
 
     [Test]
-    public void TakeDamage_increments_popup_sequence_on_each_hit()
+    public void Collision_impulse_has_magnitude_2_5()
     {
-        Type bacteriumType = FindType("Bacterium");
-        object cell = Activator.CreateInstance(bacteriumType);
-        MethodInfo takeDamage = bacteriumType.GetMethod("TakeDamage");
+        Assert.AreEqual(2.5f, Const("BacteriaCombat", "ImpulseMagnitude"));
+    }
 
-        takeDamage.Invoke(cell, new object[] { 10f });
-        Assert.AreEqual(1, GetField(bacteriumType, cell, "damagePopupSeq"));
-        takeDamage.Invoke(cell, new object[] { 10f });
-        Assert.AreEqual(2, GetField(bacteriumType, cell, "damagePopupSeq"));
+    [Test]
+    public void Hit_bar_preserves_dimensions_and_padding()
+    {
+        Assert.AreEqual(1.428f * 0.8f * 0.85f, (float)Const("BacteriaRenderSystem", "DamageBarWidth"), 1e-5f);
+        Assert.AreEqual(0.17f * 0.85f, (float)Const("BacteriaRenderSystem", "DamageBarHeight"), 1e-5f);
+        Assert.AreEqual(0.03f * 0.85f, (float)Const("BacteriaRenderSystem", "DamageBarPadding"), 1e-5f);
     }
 
     [Test]
@@ -81,4 +86,12 @@ public sealed class BacteriaCombatDamagePopupTests
 
     static object GetField(Type type, object target, string name) =>
         type.GetField(name, BindingFlags.Public | BindingFlags.Instance).GetValue(target);
+
+    static object Const(string typeName, string fieldName)
+    {
+        Type type = FindType(typeName);
+        FieldInfo field = type.GetField(fieldName, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+        Assert.IsNotNull(field, "Constant not found: " + typeName + "." + fieldName);
+        return field.GetValue(null);
+    }
 }
