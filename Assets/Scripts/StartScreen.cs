@@ -196,7 +196,7 @@ public sealed class StartScreen : MonoBehaviour
         panelRect.anchorMin = new Vector2(0.5f, 0.5f);
         panelRect.anchorMax = new Vector2(0.5f, 0.5f);
         panelRect.pivot = new Vector2(0.5f, 0.5f);
-        panelRect.sizeDelta = new Vector2(856, 840);
+        panelRect.sizeDelta = new Vector2(856, 950);
         panelRect.anchoredPosition = new Vector2(262, 0);
 
         Image panelImage = startPanel.AddComponent<Image>();

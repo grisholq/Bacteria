@@ -236,6 +236,18 @@ public class InterfaceTests
                 Assert.GreaterOrEqual(start.rect.width, 340f);
                 Assert.GreaterOrEqual(benchmark.GetComponent<RectTransform>().rect.width, 350f);
                 Assert.IsTrue(panel.GetComponent<RectTransform>().rect.Contains(panel.transform.InverseTransformPoint(start.position)));
+                var lastRow = selected.transform.GetChild(selected.transform.childCount - 1).GetComponent<RectTransform>();
+                var rowCorners = new Vector3[4];
+                lastRow.GetWorldCorners(rowCorners);
+                var startCorners = new Vector3[4];
+                start.GetWorldCorners(startCorners);
+                Assert.GreaterOrEqual(rowCorners[0].y, startCorners[1].y - 0.5f, tab + ": last settings row overlaps the start button row");
+                var historyRect = panel.transform.Find("HistoryButtonRow").GetComponent<RectTransform>();
+                var panelRect = panel.GetComponent<RectTransform>();
+                var historyCorners = new Vector3[4];
+                historyRect.GetWorldCorners(historyCorners);
+                foreach (var corner in historyCorners)
+                    Assert.IsTrue(panelRect.rect.Contains(panelRect.InverseTransformPoint(corner)), "history button row fits inside the panel");
             }
             Assert.IsNotNull(canvas.transform.Find("CulturePreview"));
             var original = (SimulationSettings)Get("settings");
@@ -252,6 +264,9 @@ public class InterfaceTests
                 picker.GetComponent<RectTransform>().GetWorldCorners(corners);
                 var root = (RectTransform)canvas.transform;
                 foreach (var corner in corners) Assert.IsTrue(root.rect.Contains(root.InverseTransformPoint(corner)));
+                var benchmarkCorners = new Vector3[4];
+                benchmark.GetComponent<RectTransform>().GetWorldCorners(benchmarkCorners);
+                Assert.GreaterOrEqual(corners[0].y, benchmarkCorners[1].y - 4f, "speed picker opens above the benchmark button, clear of the history row below");
                 hover.GetType().GetMethod("OnPointerExit").Invoke(hover, new object[] { null });
                 Assert.IsFalse(picker.gameObject.activeSelf);
                 for (int speed = 1; speed <= 3; speed++)
