@@ -41,7 +41,7 @@ public class CellContrastTests
             Sync(5.4f);
             Assert.That(visual.localScale.x, Is.InRange(2.31f, 2.49f));
             float turn = Mathf.DeltaAngle(angle, visual.localEulerAngles.z);
-            Assert.That(Mathf.Abs(turn), Is.InRange(1.19f, 3.61f));
+            Assert.That(Mathf.Abs(turn), Is.InRange(1.319f, 3.961f));
             Sync(5.6f);
             Assert.AreEqual(2 * turn, Mathf.DeltaAngle(angle, visual.localEulerAngles.z), 0.001f);
             foods.Clear();

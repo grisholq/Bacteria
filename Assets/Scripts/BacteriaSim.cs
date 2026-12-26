@@ -499,6 +499,7 @@ public class BacteriaSim : MonoBehaviour
 
     private void UpdateHUDVisibility()
     {
+        worldFactory?.SetBordersVisible(simulationStarted);
         if (hudCanvasGo != null && hudCanvasGo.activeSelf != simulationStarted) hudCanvasGo.SetActive(simulationStarted);
         if (restartButton != null)
             restartButton.gameObject.SetActive(simulationStarted);
@@ -692,6 +693,7 @@ public class BacteriaSim : MonoBehaviour
 
     private void OnDrawGizmos()
     {
+        if (Application.isPlaying && !simulationStarted) return;
         Bacterium inspected = inspectionSystem == null ? null : inspectionSystem.InspectedBacterium;
         BacteriaDebugGizmos.Draw(
             startScreen == null || startScreen.showWorldBounds,

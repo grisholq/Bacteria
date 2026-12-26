@@ -12,6 +12,7 @@ public sealed class SimulationWorldFactory
     private Rect borderRect;
     private readonly Transform parent;
     private GameObject backgroundGo;
+    private GameObject borders;
     private Sprite backgroundSprite;
     private Texture2D dotTex;
     private Texture2D backgroundTexture;
@@ -308,7 +309,14 @@ public sealed class SimulationWorldFactory
         bgRenderer.sprite = backgroundSprite;
         bgRenderer.sortingOrder = -100;
 
-        CreateBorderLines(bgGo.transform);
+        borders = new GameObject("Borders");
+        borders.transform.SetParent(bgGo.transform, false);
+        CreateBorderLines(borders.transform);
+    }
+
+    public void SetBordersVisible(bool visible)
+    {
+        if (borders.activeSelf != visible) borders.SetActive(visible);
     }
 
     private void CreateBorderLines(Transform parent)

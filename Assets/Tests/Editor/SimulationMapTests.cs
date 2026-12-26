@@ -58,6 +58,36 @@ public sealed class SimulationMapTests
     }
 
     [Test]
+    public void BordersOnlyShowDuringSimulationIncludingRestart()
+    {
+        var root = new GameObject("World");
+        var host = new GameObject("Simulation");
+        host.SetActive(false);
+        try
+        {
+            var type = Type.GetType("BacteriaSim, Assembly-CSharp", true);
+            var sim = host.AddComponent(type);
+            const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            var factory = type.GetField("worldFactory", flags);
+            factory.SetValue(sim, Activator.CreateInstance(factory.FieldType, root.transform, new Rect(-10, -10, 20, 20)));
+            foreach (bool started in new[] { false, true, false, true })
+            {
+                type.GetField("simulationStarted", flags).SetValue(sim, started);
+                type.GetMethod("UpdateHUDVisibility", flags).Invoke(sim, null);
+                var background = root.transform.Find("Background");
+                Assert.IsTrue(background.gameObject.activeInHierarchy);
+                Assert.AreEqual(started ? 8 : 0, Array.FindAll(background.GetComponentsInChildren<SpriteRenderer>(),
+                    sprite => sprite.name == "Border" && sprite.enabled).Length);
+            }
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(host);
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+    }
+
+    [Test]
     public void BorderLines_follow_playable_rect_not_full_bounds()
     {
         var root = new GameObject("BorderTest");

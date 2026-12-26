@@ -73,7 +73,7 @@ public sealed class BacteriaRenderSystem
             if (food.visualSpawnTime < 0f)
             {
                 food.visualSpawnTime = totalTime;
-                food.visualSpin = visualRandom.Next(6, 19) * (visualRandom.Next(2) == 0 ? -1f : 1f);
+                food.visualSpin = visualRandom.Next(6, 19) * (visualRandom.Next(2) == 0 ? -1.1f : 1.1f);
             }
             float age = totalTime - food.visualSpawnTime;
             int variant = food.SpriteIndex;
