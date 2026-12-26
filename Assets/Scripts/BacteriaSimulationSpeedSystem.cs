@@ -1,108 +1,101 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>HUD buttons and time-scale control for simulation speed and pause.</summary>
+/// <summary>Pause followed by the five speeds in ascending order.</summary>
 public sealed class BacteriaSimulationSpeedSystem
 {
     private readonly BacteriaSimulationSpeedState state = new BacteriaSimulationSpeedState();
     private readonly Button[] buttons = new Button[BacteriaSimulationSpeedState.Multipliers.Length + 1];
-    private Button pauseButton;
+    private readonly GameObject[] outlines;
+    private readonly RectTransform row;
+    private readonly RectTransform canvas;
 
     public float Multiplier => state.Multiplier;
     public bool Paused => state.Paused;
 
     public BacteriaSimulationSpeedSystem(Transform parent)
     {
-        CreateUi(parent);
+        canvas = (RectTransform)parent;
+        row = new GameObject("SimulationSpeedButtons", typeof(RectTransform)).GetComponent<RectTransform>();
+        row.SetParent(parent, false);
+        row.anchorMin = row.anchorMax = row.pivot = Vector2.right;
+        row.sizeDelta = new Vector2(360, 46);
+        var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+        layout.spacing = 6;
+        layout.childControlWidth = layout.childControlHeight = true;
+        layout.childForceExpandWidth = layout.childForceExpandHeight = true;
+
+        outlines = new GameObject[buttons.Length];
+        var border = UISprites.RoundedBorder(8, 3);
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            int index = i;
+            string label = i == 0 ? "Пауза" : BacteriaSimulationSpeedState.Labels[i - 1];
+            var button = UiFactory.CreateButton(row, i == 0 ? "PauseButton" : label + "SpeedButton",
+                label, VisualTokens.Panel, VisualTokens.Surface, VisualTokens.Panel, tintBackground: false);
+            buttons[i] = button;
+            button.onClick.AddListener(() => Choose(index));
+
+            var icon = new GameObject("Icon", typeof(Image)).GetComponent<Image>();
+            icon.transform.SetParent(button.transform, false);
+            icon.raycastTarget = false;
+            icon.sprite = UISprites.Playback(i);
+            icon.rectTransform.sizeDelta = new Vector2(36, 24);
+
+            var outline = new GameObject("Active", typeof(Image)).GetComponent<Image>();
+            outline.transform.SetParent(button.transform, false);
+            outline.sprite = border;
+            outline.type = Image.Type.Sliced;
+            outline.color = VisualTokens.Mint;
+            outline.raycastTarget = false;
+            UiFactory.StretchFull(outline.rectTransform);
+            outlines[i] = outline.gameObject;
+
+            var hint = button.GetComponentInChildren<Text>(true);
+            hint.rectTransform.anchorMin = hint.rectTransform.anchorMax = new Vector2(0.5f, 1);
+            hint.rectTransform.sizeDelta = new Vector2(78, 28);
+            hint.rectTransform.anchoredPosition = new Vector2(0, 20);
+            hint.gameObject.AddComponent<Outline>().effectColor = VisualTokens.Panel;
+            button.gameObject.AddComponent<PlaybackHint>().Initialize(hint.gameObject);
+        }
+        SetVisible(true);
         RefreshButtons();
     }
 
-    public void ApplyToTimeScale()
-    {
-        Time.timeScale = state.TimeScale;
-    }
+    public void ApplyToTimeScale() => Time.timeScale = state.TimeScale;
 
     public void Reset()
     {
         state.Reset();
-        RefreshButtons();
-        Time.timeScale = state.TimeScale;
-    }
-
-    public void SetVisible(bool visible)
-    {
-        for (int i = 0; i < buttons.Length; i++)
-            buttons[i].gameObject.SetActive(visible);
-    }
-
-    private void SetSpeed(float value)
-    {
-        state.SetSpeed(value);
         ApplyToTimeScale();
         RefreshButtons();
     }
 
-    private void TogglePause()
+    public void SetVisible(bool visible)
     {
-        state.TogglePause();
+        if (row.gameObject.activeSelf != visible) row.gameObject.SetActive(visible);
+        // Leave room for the 404 x 440 inspection panel on portrait screens.
+        if (visible) row.anchoredPosition = new Vector2(-24, canvas.rect.width < 836 ? 480 : 62);
+    }
+
+    private void Choose(int index)
+    {
+        if (index == 0) state.TogglePause();
+        else state.SetSpeed(BacteriaSimulationSpeedState.Multipliers[index - 1]);
         ApplyToTimeScale();
         RefreshButtons();
     }
 
     private void RefreshButtons()
     {
-        Color normal = VisualTokens.Panel;
         Color active = new Color(0.04f, 0.42f, 0.36f);
-        Color highlighted = new Color(0.24f, 0.40f, 0.55f, 1f);
-        Color pressed = new Color(0.12f, 0.20f, 0.28f, 1f);
-
-        for (int i = 0; i < buttons.Length - 1; i++)
+        Color highlighted = new Color(0.24f, 0.40f, 0.55f);
+        for (int i = 0; i < buttons.Length; i++)
         {
-            bool current = state.IsActiveSpeed(i);
-            buttons[i].GetComponentInChildren<Text>(true).text = current
-                ? "• " + BacteriaSimulationSpeedState.Labels[i] : BacteriaSimulationSpeedState.Labels[i];
-            UiFactory.SetColors(buttons[i], current ? active : normal,
-                highlighted, pressed, current ? active : highlighted, new Color(0.3f, 0.3f, 0.3f, 0.6f));
+            bool current = i == 0 ? state.Paused : state.IsActiveSpeed(i - 1);
+            outlines[i].SetActive(current);
+            UiFactory.SetColors(buttons[i], current ? active : VisualTokens.Panel,
+                highlighted, VisualTokens.Surface, current ? active : highlighted);
         }
-
-        pauseButton.GetComponentInChildren<Text>(true).text = state.Paused ? "• Пауза" : "Пауза";
-        UiFactory.SetColors(pauseButton, state.Paused ? active : normal,
-            highlighted, pressed, state.Paused ? active : highlighted, new Color(0.3f, 0.3f, 0.3f, 0.6f));
-    }
-
-    private void CreateUi(Transform parent)
-    {
-        GameObject row = new GameObject("SimulationSpeedButtons");
-        row.transform.SetParent(parent, false);
-        RectTransform rect = row.AddComponent<RectTransform>();
-        rect.anchorMin = new Vector2(1f, 0f);
-        rect.anchorMax = new Vector2(1f, 0f);
-        rect.pivot = new Vector2(1f, 0f);
-        rect.anchoredPosition = new Vector2(-24f, 62f); // above version label at bottom-right
-        rect.sizeDelta = new Vector2(360f, 35f);
-
-        HorizontalLayoutGroup layout = row.AddComponent<HorizontalLayoutGroup>();
-        layout.spacing = 6f;
-        layout.childControlWidth = true;
-        layout.childControlHeight = true;
-        layout.childForceExpandWidth = true;
-        layout.childForceExpandHeight = true;
-
-        for (int i = 0; i < buttons.Length - 1; i++)
-        {
-            string label = BacteriaSimulationSpeedState.Labels[i];
-            Button button = UiFactory.CreateButton(row.transform, label + "SpeedButton", label,
-                new Color(0.16f, 0.25f, 0.34f, 1f), new Color(0.24f, 0.40f, 0.55f, 1f),
-                new Color(0.12f, 0.20f, 0.28f, 1f), new Color(0.3f, 0.3f, 0.3f, 0.6f), tintBackground: false, fontSize: 15);
-            float speed = BacteriaSimulationSpeedState.Multipliers[i];
-            button.onClick.AddListener(() => SetSpeed(speed));
-            buttons[i] = button;
-        }
-
-        pauseButton = UiFactory.CreateButton(row.transform, "PauseButton", "Пауза",
-            new Color(0.16f, 0.25f, 0.34f, 1f), new Color(0.24f, 0.40f, 0.55f, 1f),
-            new Color(0.12f, 0.20f, 0.28f, 1f), new Color(0.3f, 0.3f, 0.3f, 0.6f), tintBackground: false, fontSize: 15);
-        pauseButton.onClick.AddListener(TogglePause);
-        buttons[buttons.Length - 1] = pauseButton;
     }
 }

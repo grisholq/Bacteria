@@ -12,6 +12,38 @@ public static class UISprites
 
     private static readonly System.Collections.Generic.Dictionary<string, Sprite> icons = new System.Collections.Generic.Dictionary<string, Sprite>();
 
+    // 0 = pause, 1–2 = slow motion, 3–5 = one to three play triangles.
+    public static Sprite Playback(int index)
+    {
+        string key = "Playback" + index;
+        if (icons.TryGetValue(key, out var cached) && cached != null) return cached;
+        const int width = 144, height = 96;
+        var tex = new Texture2D(width, height, TextureFormat.RGBA32, true);
+        var pixels = new Color32[width * height];
+        int bars = index == 0 ? 2 : Mathf.Max(0, 3 - index);
+        int arrows = index == 0 ? 0 : Mathf.Max(1, index - 2);
+        float pitch = arrows == 3 ? 11 : 14;
+        for (int i = 0; i < pixels.Length; i++)
+        {
+            float x = (i % width + 0.5f) / 4 - 18;
+            float y = Mathf.Abs((i / width + 0.5f) / 4 - 12);
+            bool ink = false;
+            if (index == 0) ink = Mathf.Abs(Mathf.Abs(x) - 4) < 2 && y < 8;
+            else
+            {
+                x += (bars * 5 + arrows * pitch - 2) / 2;
+                for (int b = 0; b < bars; b++)
+                    ink |= x >= b * 5 && x < b * 5 + 2.5f && y < 6;
+                x -= bars * 5;
+                ink |= x >= 0 && x < arrows * pitch && x % pitch < (pitch - 2) * (1 - y / 8);
+            }
+            pixels[i] = new Color32(255, 255, 255, ink ? (byte)255 : (byte)0);
+        }
+        tex.SetPixels32(pixels);
+        tex.Apply(true, true);
+        return icons[key] = Sprite.Create(tex, new Rect(0, 0, width, height), Vector2.one * 0.5f);
+    }
+
     public static Sprite Stat(string label)
     {
         if (icons.TryGetValue(label, out var cached) && cached != null) return cached;

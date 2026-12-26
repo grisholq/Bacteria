@@ -111,7 +111,7 @@ public sealed class BacteriaRenderSystem
                 stretch = Mathf.Lerp(stretch, 0.76f, impact);
             }
             var rotation = Quaternion.Euler(0f, 0f, angle);
-            Vector2 visualPos = bacterium.go != null ? (Vector2)bacterium.go.transform.position : bacterium.pos;
+            Vector2 visualPos = bacterium.VisualPosition;
             Vector3 position = visualPos + bacterium.impactNormal * (impact * bodySize * 0.08f);
             // R * scale * inverse(R) stretches along velocity without spinning the texture.
             Transform shape = bodyRenderer.transform.parent;

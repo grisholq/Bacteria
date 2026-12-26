@@ -30,7 +30,6 @@ public class BacteriaSim : MonoBehaviour
     private StartScreen startScreen;
 
     private const float mapViewportWidth = 1f; // Full screen
-    private const float simulationTimeScale = 1f;
     private BacteriaSimulationSpeedSystem speedSystem;
     private bool simulationStarted = false;
 
@@ -63,6 +62,8 @@ public class BacteriaSim : MonoBehaviour
     private Text fpsText;
     private float fpsAccumulator;
     private int fpsFrameCount;
+    private int fixedSteps;
+    private double foodSeconds, bacteriaSeconds;
 
     // Restart
     private bool restartRequested = false;
@@ -282,6 +283,7 @@ public class BacteriaSim : MonoBehaviour
     {
         float dt = Time.deltaTime;
         visualTime += dt;
+        effects.Tick(dt);
         for (int i = 0; i < bacteria.Count; i++)
             bacteria[i].TickVisualTimers(dt);
     }
@@ -337,7 +339,7 @@ public class BacteriaSim : MonoBehaviour
         int inspectedIndex = inspectionSystem.Refresh();
         if (inspectedIndex >= 0)
         {
-            if (inspectionSystem.Following) cameraController.Focus(bacteria[inspectedIndex].pos);
+            if (inspectionSystem.Following) cameraController.Focus(bacteria[inspectedIndex].VisualPosition);
             renderSystem.UpdatePortrait(inspectedIndex, inspectionView);
         }
         int enemies = TeamCount(1);
@@ -358,7 +360,9 @@ public class BacteriaSim : MonoBehaviour
             int fps = Mathf.RoundToInt(fpsFrameCount / fpsAccumulator);
             fpsAccumulator = 0f;
             fpsFrameCount = 0;
-            GameLogger.Log($"FPS: {fps}");
+            GameLogger.Log($"FPS: {fps} steps={fixedSteps} foodMs={foodSeconds * 1000:F2} bacteriaMs={bacteriaSeconds * 1000:F2} cells={bacteria.Count}");
+            fixedSteps = 0;
+            foodSeconds = bacteriaSeconds = 0;
             fpsText.text = $"FPS: {fps}";
         }
     }
@@ -367,20 +371,16 @@ public class BacteriaSim : MonoBehaviour
     {
         if (!simulationStarted || (startScreen != null && !startScreen.IsDone)) return;
 
-        float dt = Time.fixedDeltaTime * simulationTimeScale;
+        // Unity scales the number of fixed steps, not their simulated duration.
+        float dt = Time.fixedDeltaTime;
         totalTime += dt;
-        effects.Tick(dt);
-
-        // Log timing
-        float fixedStart = Time.time;
+        double start = Time.realtimeSinceStartupAsDouble;
         foodSystem.Update(dt);
-        float foodTime = Time.time - fixedStart;
-
-        fixedStart = Time.time;
+        double afterFood = Time.realtimeSinceStartupAsDouble;
         UpdateBacteria(dt);
-        float updateTime = Time.time - fixedStart;
-
-        GameLogger.LogFormat("FIXEDUPDATE: total={0:F3}s food={1:F3}s update={2:F3}s bacteriaCount={3}", dt, foodTime, updateTime, bacteria.Count);
+        foodSeconds += afterFood - start;
+        bacteriaSeconds += Time.realtimeSinceStartupAsDouble - afterFood;
+        fixedSteps++;
     }
 
     private void RequestRestart()
@@ -392,6 +392,9 @@ public class BacteriaSim : MonoBehaviour
     {
         // Reset simulation state
         speedSystem.Reset();
+        fpsAccumulator = 0;
+        fpsFrameCount = fixedSteps = 0;
+        foodSeconds = bacteriaSeconds = 0;
         inspectionSystem.Clear();
         effects.Clear();
         physics.ClearPhysicsBodies(bacteria, foods);

@@ -4,6 +4,7 @@ using UnityEngine;
 public sealed class Bacterium
 {
     public Vector2 pos;
+    public Vector2 VisualPosition => go != null ? (Vector2)go.transform.position : pos;
     public Vector2 vel;
     public float energy;
     public float energyCapacity;

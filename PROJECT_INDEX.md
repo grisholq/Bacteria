@@ -33,6 +33,8 @@ Current [task list](tasks/todo.md) and [plan](tasks/plan.md).
 ```
 Assets/Scripts/
 ├── BacteriaSim.cs              # Update, FixedUpdate, input and system wiring
+├── BacteriaSimulationSpeedSystem.cs # Pause, playback controls and time scale
+├── CellEffects.cs              # Frame-based interaction effects
 ├── BacteriaSim.Models.cs       # Bacterium, Food, damage and visual timers
 ├── BacteriaSim.Food.cs         # Food spawning, mutagens and physics
 ├── BacteriaSim.Rendering.cs    # Sprite pools, hit bars and portraits
@@ -109,7 +111,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "C:\Game\build_windows.ps1"
 
 ## 🎯 Current Status (Dec 26 2026)
 
-- Unity EditMode passed 92/92 with no skips, including all three CellContrastTests.
+- Unity EditMode passed 95/95 with no skips, including all three CellContrastTests.
+- [Playback tests](Assets/Tests/Editor/SimulationPlaybackTests.cs) cover the toolbar, fixed step, pause, reset and frame-based effects.
 - Combat feedback uses a hit flash and an energy bar. Floating damage numbers were removed in `d10d9c9`.
 - [Combat tests](Assets/Tests/Editor/BacteriaCombatTests.cs) cover damage distribution, repeated hits, bar dimensions and impulse.
 - Every player build increments the patch version. Report the version from `bundleVersion` or the build log per [BUILD_GUIDE.md](BUILD_GUIDE.md).

@@ -2,6 +2,7 @@
   "name": "BacteriaSim.EditorTests",
   "rootNamespace": "",
   "references": [
+    "UnityEngine.UI",
     "BacteriaSim.Wander",
     "BacteriaSim.Energy",
     "BacteriaSim.Settings"

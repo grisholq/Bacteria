@@ -13,6 +13,7 @@ public sealed class CellEffects : System.IDisposable
         public Bacterium cell, child;
         public Vector2 origin, direction;
         public float age, duration, size;
+        public bool firstFrame;
         public Color color;
     }
 
@@ -111,6 +112,7 @@ public sealed class CellEffects : System.IDisposable
         e.color = color;
         e.duration = duration;
         e.age = 0;
+        e.firstFrame = true;
         e.size = size;
         e.renderer.sprite = sprite;
         e.renderer.sortingOrder = kind == Kind.Bridge || kind == Kind.Wave ? 9 : 12;
@@ -123,7 +125,9 @@ public sealed class CellEffects : System.IDisposable
         for (int i = active - 1; i >= 0; i--)
         {
             Effect e = pool[i];
-            e.age += dt;
+            // An effect spawned during physics hasn't appeared on screen yet.
+            if (!e.firstFrame) e.age += dt;
+            e.firstFrame = false;
             if (e.age >= e.duration || e.cell?.animState == Bacterium.AnimState.Dying ||
                 e.child?.animState == Bacterium.AnimState.Dying)
             {
@@ -149,18 +153,18 @@ public sealed class CellEffects : System.IDisposable
         switch (e.kind)
         {
             case Kind.Eat:
-                position = Vector2.Lerp(e.origin, e.cell.pos, progress);
+                position = Vector2.Lerp(e.origin, e.cell.VisualPosition, progress);
                 scale *= 1 - t * 0.8f;
                 tint.a = 1 - t * t;
                 break;
             case Kind.Bridge:
-                axis = e.child.pos - e.cell.pos;
-                position = (e.cell.pos + e.child.pos) * 0.5f;
+                axis = e.child.VisualPosition - e.cell.VisualPosition;
+                position = e.cell.VisualPosition + axis * 0.5f;
                 scale = new Vector2(axis.magnitude * 1.45f, e.size * (1 - progress));
                 break;
             case Kind.Shock:
             case Kind.Wave:
-                if (e.cell != null) position = e.cell.pos;
+                if (e.cell != null) position = e.cell.VisualPosition;
                 scale *= Mathf.Lerp(0.24f, 1f, progress);
                 break;
             case Kind.Spark:
@@ -179,7 +183,15 @@ public sealed class CellEffects : System.IDisposable
         e.renderer.color = tint;
     }
 
-    public void Clear() => Tick(float.PositiveInfinity);
+    public void Clear()
+    {
+        while (active > 0)
+        {
+            Effect e = pool[--active];
+            e.renderer.enabled = false;
+            e.cell = e.child = null;
+        }
+    }
 
     public void Dispose()
     {

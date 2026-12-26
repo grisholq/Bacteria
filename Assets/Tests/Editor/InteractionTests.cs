@@ -25,6 +25,7 @@ public sealed class InteractionTests
             foodType.GetField("pos").SetValue(food, Vector2.right);
             Call("Eat", cell, food);
             var r = root.GetComponentInChildren<SpriteRenderer>();
+            Call("Tick", 0.08f); // First render after the physics event starts at the food.
             Assert.AreEqual(1f, r.transform.position.x, 0.001f);
             cellType.GetField("pos").SetValue(cell, Vector2.up);
             Call("Tick", 0.08f);
@@ -47,6 +48,9 @@ public sealed class InteractionTests
                 Assert.IsFalse(sprite.enabled);
             for (int i = 0; i < 300; i++) Call("Mature", cell);
             Assert.AreEqual(256, root.transform.childCount);
+            Call("Tick", 1f);
+            foreach (var sprite in root.GetComponentsInChildren<SpriteRenderer>())
+                Assert.IsTrue(sprite.enabled, "Even a long frame should show newly spawned effects.");
             Call("Tick", 1f);
             foreach (var sprite in root.GetComponentsInChildren<SpriteRenderer>())
                 Assert.IsFalse(sprite.enabled);

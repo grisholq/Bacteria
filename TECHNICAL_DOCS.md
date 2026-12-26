@@ -17,9 +17,11 @@ Unity 2D simulation of competing bacterial populations in a petri dish. Cells mo
 
 ### Simulation and rendering
 
-- `FixedUpdate` advances effects, food and bacteria using `Time.fixedDeltaTime * simulationTimeScale`.
+- `BacteriaSimulationSpeedSystem` sets `Time.timeScale` to 0, 0.25, 0.5, 1, 2 or 3. Pause retains the last speed. A restart resets the speed to 1 and the setup screen holds time at 0 until play starts.
+- `FixedUpdate` advances food and bacteria by `Time.fixedDeltaTime` (about 20 ms of simulation time). Unity schedules more or fewer steps per real second. Keep this step constant to preserve acceleration, energy costs and collision timing.
 - Physics callbacks send collisions through `BacteriaPhysicsAgent` to `BacteriaCombat.HandleCollision`.
-- `Update` handles input, advances visual timers with `Time.deltaTime`, synchronizes sprites and refreshes inspection.
+- `Update` advances visual timers and `CellEffects` with scaled `Time.deltaTime`. New effects render once at age zero, even on long frames. Sprites, attached effects and camera tracking share the interpolated `Bacterium.VisualPosition`. Game logic reads physics positions.
+- The background uses scaled game time. Camera controls, menu preview, HUD transitions and FPS reporting remain responsive when paused.
 
 ---
 
@@ -140,6 +142,7 @@ Centralized session logging to `Application.persistentDataPath/Logs/game_<timest
 |-------|------|------------|
 | `SIM START` | New simulation | player/enemy counts, food, foodEnergy |
 | `SIM INIT COMPLETE` | After spawns | — |
+| `FPS` | About once per real second during gameplay | FPS, fixed step count, cumulative elapsed milliseconds in food and bacteria updates, cell count |
 | `BATTLE` | Collision damage | teams, dmg dealt, energy before/after |
 | `DECISION` | AI intent change | team, ATTACK/FLEE/IDLE/post_collision, chance, ally/enemy energy sums |
 | `DIVISION` | Cell splits | parent/child IDs, energies |
