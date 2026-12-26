@@ -156,6 +156,8 @@ public sealed class Food
     public float amount; // energy value
     public float radius;
     public int variant;
+    public float visualSpawnTime = -1f;
+    public float visualSpin;
     public long eaterId; // 0 = free
     public readonly System.Collections.Generic.List<Bacterium> claimants = new System.Collections.Generic.List<Bacterium>();
 

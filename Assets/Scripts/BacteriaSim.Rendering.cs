@@ -8,6 +8,8 @@ public sealed class BacteriaRenderSystem
     private const float FoodPulseOffsetPerItem = 0.7f;
     private const float FoodPulseAmplitude = 0.035f;
     private const float FoodSizeMultiplier = 2.4f;
+    private const float FoodGrowthDuration = 0.4f;
+    private readonly System.Random visualRandom = new System.Random();
 
     private readonly Sprite dotSprite;
     private readonly Sprite coreSprite;
@@ -30,6 +32,8 @@ public sealed class BacteriaRenderSystem
     private const float PillSpriteWidth = 2f;
     private const float PillSpriteHeight = 0.5f;
     private Sprite pillSprite;
+    private const int PillPixels = 128;
+    private Sprite leftPill, middlePill, rightPill;
     private readonly List<SpriteRenderer> foodRenderers = new List<SpriteRenderer>();
     private readonly Transform cellsRoot;
     private readonly Transform foodsRoot;
@@ -65,14 +69,20 @@ public sealed class BacteriaRenderSystem
         for (int i = 0; i < foods.Count; i++)
         {
             SpriteRenderer renderer = foodRenderers[i];
-            int variant = foods[i].SpriteIndex;
-            Vector3 position = foods[i].go != null
-                ? foods[i].go.transform.position
-                : new Vector3(foods[i].pos.x, foods[i].pos.y, 0f);
-            renderer.transform.position = position;
+            Food food = foods[i];
+            if (food.visualSpawnTime < 0f)
+            {
+                food.visualSpawnTime = totalTime;
+                food.visualSpin = visualRandom.Next(6, 19) * (visualRandom.Next(2) == 0 ? -1f : 1f);
+            }
+            float age = totalTime - food.visualSpawnTime;
+            int variant = food.SpriteIndex;
+            Vector3 position = food.go != null ? food.go.transform.position : (Vector3)food.pos;
+            renderer.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, 0f, age * food.visualSpin));
             renderer.sprite = foodSprites[variant];
             float pulse = 1f + Mathf.Sin(totalTime * FoodPulseFrequency + i * FoodPulseOffsetPerItem) * FoodPulseAmplitude;
-            float size = foods[i].radius * FoodSizeMultiplier * pulse;
+            float growth = Mathf.SmoothStep(0.15f, 1f, age / FoodGrowthDuration);
+            float size = food.radius * FoodSizeMultiplier * pulse * growth;
             renderer.transform.localScale = new Vector3(size, size, 1f);
             renderer.color = foodColors[variant];
         }
@@ -190,24 +200,29 @@ public sealed class BacteriaRenderSystem
                 barBg.color = new Color(0.04f, 0.08f, 0.12f, 0.92f * alpha);
 
                 float fillWidth = innerWidth * fraction;
+                float ghostWidth = Mathf.Max(0f, innerWidth * displayedFraction - fillWidth);
+                barFill.enabled = fillWidth > 0.004f;
+                barGhost.enabled = ghostWidth > 0.004f;
+                // Round only the ends that reach the container edges.
+                barFill.sprite = fraction >= 1f ? pillSprite : leftPill;
+                barGhost.sprite = displayedFraction >= 1f
+                    ? (barFill.enabled ? rightPill : pillSprite)
+                    : (barFill.enabled ? middlePill : leftPill);
                 float fillRight = innerLeft + fillWidth;
                 barFill.transform.position = new Vector3(innerLeft + fillWidth * 0.5f, barCenter.y, 0f);
                 barFill.transform.localScale = new Vector3(
-                    Mathf.Max(fillWidth, 0.001f) / PillSpriteWidth, innerHeight / PillSpriteHeight, 1f);
+                    fillWidth / barFill.sprite.bounds.size.x, innerHeight / PillSpriteHeight, 1f);
                 Color fillColor = bacterium.baseColor;
                 fillColor.a = alpha;
                 barFill.color = fillColor;
-                barFill.enabled = fillWidth > 0.004f;
 
                 // Just-lost energy: pure-white segment right of the fill (damage dealt),
                 // shrinking left toward the health edge until it reaches current energy.
-                float ghostWidth = Mathf.Max(0f, innerWidth * displayedFraction - fillWidth);
-                if (ghostWidth > 0.004f)
+                if (barGhost.enabled)
                 {
-                    barGhost.enabled = true;
                     barGhost.transform.position = new Vector3(fillRight + ghostWidth * 0.5f, barCenter.y, 0f);
                     barGhost.transform.localScale = new Vector3(
-                        ghostWidth / PillSpriteWidth, innerHeight / PillSpriteHeight, 1f);
+                        ghostWidth / barGhost.sprite.bounds.size.x, innerHeight / PillSpriteHeight, 1f);
                     barGhost.color = new Color(1f, 1f, 1f, alpha);
                 }
             }
@@ -255,7 +270,14 @@ public sealed class BacteriaRenderSystem
             coreRenderers[i].enabled = i < bacteria.Count;
 
         // Damage bar pool: shadow/bg/fill/ghost pill per bacterium.
-        if (pillSprite == null) pillSprite = MakePillSprite();
+        if (pillSprite == null)
+        {
+            pillSprite = MakePillSprite();
+            int cap = (int)pillSprite.rect.height / 2;
+            leftPill = PillSlice(0, PillPixels - cap);
+            middlePill = PillSlice(cap, PillPixels - 2 * cap);
+            rightPill = PillSlice(cap, PillPixels - cap);
+        }
         while (damageBarBackgrounds.Count < bacteria.Count)
         {
             damageBarShadows.Add(MakePillRenderer("DamageBarShadow", 19));
@@ -283,10 +305,14 @@ public sealed class BacteriaRenderSystem
         return renderer;
     }
 
+    private Sprite PillSlice(int x, int width) =>
+        Sprite.Create(pillSprite.texture, new Rect(x, 0, width, pillSprite.rect.height),
+            Vector2.one * 0.5f, pillSprite.pixelsPerUnit, 0, SpriteMeshType.FullRect);
+
     // White pill with a baked vertical gloss (bright top, shaded bottom); tinted per layer.
     private static Sprite MakePillSprite()
     {
-        const int w = 128, h = 32, radius = 16;
+        const int w = PillPixels, h = 32, radius = 16;
         var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
         var pixels = new Color32[w * h];
         for (int y = 0; y < h; y++)
@@ -308,6 +334,7 @@ public sealed class BacteriaRenderSystem
                     (byte)Mathf.Clamp(shade * 255f, 0f, 255f), a);
             }
         }
+        tex.wrapMode = TextureWrapMode.Clamp;
         tex.SetPixels32(pixels);
         tex.Apply(false, true);
         return Sprite.Create(tex, new Rect(0, 0, w, h), Vector2.one * 0.5f, 64f, 0, SpriteMeshType.FullRect);

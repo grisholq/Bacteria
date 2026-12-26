@@ -6,6 +6,121 @@ using Object = UnityEngine.Object;
 
 public class CellContrastTests
 {
+    [Test]
+    public void FoodGrowsAndSpinsInGameTimeAndRestartsOnReuse()
+    {
+        var root = new GameObject("Foods");
+        try
+        {
+            Type Model(string name) => Type.GetType(name + ", Assembly-CSharp", true);
+            var type = Model("BacteriaRenderSystem");
+            var renderer = Activator.CreateInstance(type, null, new Sprite[1], new[] { Color.white },
+                null, null, null, root.transform, root.transform);
+            System.Collections.IList ListOf(Type t) =>
+                (System.Collections.IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(t));
+            var foods = ListOf(Model("Food"));
+            var cells = ListOf(Model("Bacterium"));
+            void Spawn()
+            {
+                var food = Activator.CreateInstance(Model("Food"));
+                food.GetType().GetField("radius").SetValue(food, 1f);
+                foods.Add(food);
+            }
+            void Sync(float time) => type.GetMethod("Sync").Invoke(renderer, new object[] { cells, foods, time });
+            Spawn();
+            Sync(5f);
+            var visual = root.transform.Find("Dot");
+            Assert.That(visual.localScale.x, Is.InRange(0.34f, 0.38f));
+            Sync(5.2f);
+            Assert.That(visual.localScale.x, Is.InRange(1.3f, 1.5f));
+            var scale = visual.localScale;
+            var angle = visual.localEulerAngles.z;
+            Sync(5.2f);
+            Assert.AreEqual(scale, visual.localScale);
+            Assert.AreEqual(angle, visual.localEulerAngles.z);
+            Sync(5.4f);
+            Assert.That(visual.localScale.x, Is.InRange(2.31f, 2.49f));
+            float turn = Mathf.DeltaAngle(angle, visual.localEulerAngles.z);
+            Assert.That(Mathf.Abs(turn), Is.InRange(1.19f, 3.61f));
+            Sync(5.6f);
+            Assert.AreEqual(2 * turn, Mathf.DeltaAngle(angle, visual.localEulerAngles.z), 0.001f);
+            foods.Clear();
+            Spawn();
+            Sync(6f);
+            Assert.That(visual.localScale.x, Is.InRange(0.34f, 0.38f));
+            Assert.AreEqual(0f, visual.localEulerAngles.z, 0.001f);
+        }
+        finally { Object.DestroyImmediate(root); }
+    }
+
+    [Test]
+    public void PartialEnergyAndDamageEndWithFlatEdges()
+    {
+        var root = new GameObject("Cells");
+        var sprites = new HashSet<Sprite>();
+        Texture2D texture = null;
+        try
+        {
+            Type Model(string name) => Type.GetType(name + ", Assembly-CSharp", true);
+            var type = Model("BacteriaRenderSystem");
+            var renderer = Activator.CreateInstance(type, null, null, null, new Dictionary<string, Sprite>(),
+                null, null, root.transform, root.transform);
+            var cell = Activator.CreateInstance(Model("Bacterium"));
+            void Set(string name, float value) => cell.GetType().GetField(name).SetValue(cell, value);
+            System.Collections.IList ListOf(Type t) =>
+                (System.Collections.IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(t));
+            var cells = ListOf(cell.GetType());
+            cells.Add(cell);
+            var foods = ListOf(Model("Food"));
+            void Sync() => type.GetMethod("Sync").Invoke(renderer, new object[] { cells, foods, 0f });
+            Set("energyCapacity", 100f);
+            Set("energyBeforeHit", 100f);
+            Set("visualDamagePopupTimer", 0.35f);
+            Sync();
+            SpriteRenderer Bar(string part) => root.transform.Find("DamageBar" + part).GetComponent<SpriteRenderer>();
+            var fill = Bar("Fill");
+            var ghost = Bar("Ghost");
+            var pill = Bar("Bg").sprite;
+            sprites.Add(pill);
+            texture = pill.texture;
+            Assert.IsFalse(fill.enabled);
+            var left = ghost.sprite;
+            sprites.Add(left);
+            float radius = pill.rect.height / 2f;
+            Assert.AreEqual(0f, left.rect.xMin);
+            Assert.LessOrEqual(left.rect.xMax, pill.rect.xMax - radius);
+            foreach (float energy in new[] { 2f, 50f, 98f })
+            {
+                Set("energy", energy);
+                Sync();
+                sprites.Add(fill.sprite);
+                sprites.Add(ghost.sprite);
+                Assert.IsTrue(fill.enabled && ghost.enabled);
+                Assert.AreEqual(fill.bounds.max.x, ghost.bounds.min.x, 0.00001f);
+                Assert.AreSame(texture, fill.sprite.texture);
+                Assert.AreSame(texture, ghost.sprite.texture);
+                Assert.AreSame(left, fill.sprite);
+                Assert.GreaterOrEqual(ghost.sprite.rect.xMin, radius);
+                Assert.LessOrEqual(ghost.sprite.rect.xMax, pill.rect.xMax - radius);
+            }
+            Set("energy", 50f);
+            Set("energyBeforeHit", 50f);
+            Sync();
+            Assert.IsFalse(ghost.enabled);
+            Assert.AreSame(left, fill.sprite);
+            Set("energy", 100f);
+            Sync();
+            Assert.IsFalse(ghost.enabled);
+            Assert.AreSame(pill, fill.sprite);
+        }
+        finally
+        {
+            Object.DestroyImmediate(root);
+            foreach (var sprite in sprites) Object.DestroyImmediate(sprite);
+            Object.DestroyImmediate(texture);
+        }
+    }
+
     [TestCase("player")]
     [TestCase("enemy")]
     public void CoreShowsEnergyAndMovesInsideCell(string species)
