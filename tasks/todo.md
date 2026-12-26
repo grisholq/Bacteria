@@ -56,5 +56,5 @@
 ## История замеров
 
 - [x] 1. BenchmarkResult и BenchmarkTests. EditMode 112/112. Проверили повторы, перенос старого JSON, лимит 10 и сопоставимость в EditMode.
-- [ ] 2. После 1 подключить BenchmarkRun к хранению. Сверить журнал и расчёт процентов, проверить повреждённый файл.
-- [ ] 3. После 2 подключить BenchmarkResultsView, StartScreen и BacteriaSim. В InterfaceTests проверить выбор скорости, строки, возврат и размеры. Запустить полный EditMode.
+- [x] 2. После 1 подключить BenchmarkRun к хранению. EditMode 116/116. BenchmarkHistoryStore: round-trip, повреждённый файл reported + .bak, last speed.
+- [x] 3. После 2 подключить BenchmarkResultsView, StartScreen и BacteriaSim. EditMode 116/116. InterfaceTests: выбор скорости, 10 строк, детали, возврат в меню.

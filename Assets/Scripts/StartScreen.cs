@@ -332,6 +332,18 @@ public sealed class StartScreen : MonoBehaviour
 
         CreateStartButton(startPanel.transform);
 
+        GameObject historyRow = new GameObject("HistoryButtonRow");
+        historyRow.transform.SetParent(startPanel.transform, false);
+        HorizontalLayoutGroup historyLayout = historyRow.AddComponent<HorizontalLayoutGroup>();
+        historyLayout.childAlignment = TextAnchor.MiddleCenter;
+        var historyButton = UiFactory.CreateButton(historyRow.transform, "HistoryButton", "История замеров",
+            VisualTokens.Surface, VisualTokens.Accent, VisualTokens.Mint, tintBackground: false, radius: 10f, fontSize: 18);
+        var historySize = historyButton.GetComponent<LayoutElement>();
+        historySize.minHeight = historySize.preferredHeight = 48;
+        historySize.minWidth = 340;
+        historySize.preferredWidth = 392;
+        historyButton.onClick.AddListener(() => BenchmarkResultsView.OpenHistory(this));
+
         if (Application.isPlaying) UIKeyboardNavigation.Prepare(canvasGo.transform, foodSpawnRateSlider);
     }
 

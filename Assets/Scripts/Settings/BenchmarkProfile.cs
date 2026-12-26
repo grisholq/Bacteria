@@ -14,4 +14,10 @@ public static class BenchmarkProfile
         string suffix = automated ? "-auto" : editor ? "-editor" : "";
         return $"{Name}-{speed}x{suffix}.json";
     }
+
+    public static string LastSpeedFile(bool automated, bool editor)
+    {
+        string suffix = automated ? "-auto" : editor ? "-editor" : "";
+        return $"{Name}-last{suffix}.json";
+    }
 }

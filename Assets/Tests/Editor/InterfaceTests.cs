@@ -6,31 +6,93 @@ using Object = UnityEngine.Object;
 
 public class InterfaceTests
 {
-    [TestCase(null, true)]
-    [TestCase("Разные условия теста", false)]
-    public void BenchmarkShowsVersionsAndOnlyComparablePercentages(string warning, bool comparable)
+    static BenchmarkResult HistorySample(string version, double fps, string conditions = "PC", long ticks = 0)
     {
-        var host = new GameObject("Result test");
+        var r = new BenchmarkResult { version = version, conditions = conditions, checkpoints = new[] { "a", "b", "c" },
+            values = new double[BenchmarkResult.Labels.Length], utcTicks = ticks };
+        r.values[0] = fps;
+        r.values[5] = 1000 / fps;
+        return r;
+    }
+
+    static void ShowHistory(object menu, int speed, Func<int, BenchmarkHistory> load)
+    {
+        Type.GetType("BenchmarkResultsView, Assembly-CSharp", true).GetMethod("ShowHistory")
+            .Invoke(null, new object[] { menu, speed, load, null, null });
+        Canvas.ForceUpdateCanvases();
+    }
+
+    static string[] HistoryTexts() =>
+        Array.ConvertAll(GameObject.Find("BenchmarkHistory").GetComponentsInChildren<UnityEngine.UI.Text>(), t => t.text);
+
+    [Test]
+    public void HistoryShowsTenRowsDetailAndSpeedSwitch()
+    {
+        var host = new GameObject("History test");
         var menu = host.AddComponent(Type.GetType("StartScreen, Assembly-CSharp", true));
-        var previous = new BenchmarkResult { version = "0.1.1.1", values = new double[BenchmarkResult.Labels.Length] };
-        var current = new BenchmarkResult { version = "0.1.1.2", values = new double[BenchmarkResult.Labels.Length] };
-        previous.values[0] = 80;
-        current.values[0] = 100;
+        var ticks = new DateTime(2026, 12, 26, 10, 30, 0, DateTimeKind.Utc).Ticks;
+        var history = new BenchmarkHistory();
+        for (int i = 1; i <= 11; i++) history.Push(HistorySample("v" + i, 100 + i * 10, ticks: ticks));
         try
         {
-            Type.GetType("BenchmarkResultsView, Assembly-CSharp", true).GetMethod("Show")
-                .Invoke(null, new object[] { menu, current, previous, warning, 3 });
+            ShowHistory(menu, 2, s => s == 2 ? history : new BenchmarkHistory());
+            var root = GameObject.Find("BenchmarkHistory");
+            Assert.IsNotNull(root);
+            var text = HistoryTexts();
+            CollectionAssert.Contains(text, "История замеров");
+            Assert.That(text, Has.Some.Contains("v11"));
+            Assert.IsTrue(Array.Exists(text, s => s.StartsWith("+5.00")), "detail percent vs previous run");
+            CollectionAssert.Contains(text, "Вернуться в меню");
+            Assert.IsNotNull(root.transform.Find("Panel/HistoryRows/Content/HistoryRow9"));
+            Assert.IsNull(root.transform.Find("Panel/HistoryRows/Content/HistoryRow10"));
+            Assert.AreEqual(10, root.transform.Find("Panel/HistoryRows/Content").childCount);
+
+            var row1 = root.transform.Find("Panel/HistoryRows/Content/HistoryRow1").GetComponent<UnityEngine.UI.Button>();
+            row1.onClick.Invoke();
             Canvas.ForceUpdateCanvases();
-            var text = Array.ConvertAll(GameObject.Find("BenchmarkResults").GetComponentsInChildren<UnityEngine.UI.Text>(), t => t.text);
-            CollectionAssert.Contains(text, "Было · 0.1.1.1");
-            Assert.IsTrue(Array.Exists(text, s => s.EndsWith("×3")));
-            CollectionAssert.Contains(text, "Сейчас · 0.1.1.2");
-            Assert.AreEqual(comparable, Array.Exists(text, s => s.StartsWith("+25")));
+            text = HistoryTexts();
+            Assert.That(text, Has.Some.Contains("v10"));
+            Assert.IsTrue(Array.Exists(text, s => s.Contains("26.12.2026")), "selected row date in detail");
+
+            root.transform.Find("Panel/HistorySpeed1").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            Canvas.ForceUpdateCanvases();
+            CollectionAssert.Contains(HistoryTexts(), "На этой скорости ещё нет замеров");
+
+            root.transform.Find("Panel/HistorySpeed2").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            Canvas.ForceUpdateCanvases();
+            Assert.IsNotNull(root.transform.Find("Panel/HistoryRows/Content/HistoryRow0"));
+
+            Assert.IsFalse((bool)Type.GetType("StartScreen, Assembly-CSharp", true).GetProperty("IsVisible").GetValue(menu));
+            root.transform.Find("Panel/Close").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            Assert.IsTrue((bool)Type.GetType("StartScreen, Assembly-CSharp", true).GetProperty("IsVisible").GetValue(menu));
+        }
+        finally
+        {
+            Object.DestroyImmediate(GameObject.Find("BenchmarkHistory"));
+            Object.DestroyImmediate(host);
+        }
+    }
+
+    [Test]
+    public void HistoryDetailShowsIncompatibleWarningAndDashes()
+    {
+        var host = new GameObject("History warning test");
+        var menu = host.AddComponent(Type.GetType("StartScreen, Assembly-CSharp", true));
+        var history = new BenchmarkHistory();
+        history.Push(HistorySample("1", 80));
+        var current = HistorySample("2", 100, "other");
+        history.Push(current);
+        try
+        {
+            ShowHistory(menu, 3, s => history);
+            var text = HistoryTexts();
+            CollectionAssert.Contains(text, "Разные условия теста");
+            Assert.IsTrue(Array.Exists(text, s => s == "—"), "percent with missing base shows dash");
             CollectionAssert.Contains(text, "Вернуться в меню");
         }
         finally
         {
-            Object.DestroyImmediate(GameObject.Find("BenchmarkResults"));
+            Object.DestroyImmediate(GameObject.Find("BenchmarkHistory"));
             Object.DestroyImmediate(host);
         }
     }
@@ -155,6 +217,16 @@ public class InterfaceTests
             var start = ((Component)Get("startButton")).GetComponent<RectTransform>();
             var benchmark = start.parent.Find("BenchmarkButton").GetComponent<UnityEngine.UI.Button>();
             Assert.AreEqual("Запустить тест производительности", benchmark.GetComponentInChildren<UnityEngine.UI.Text>().text);
+            var historyButton = panel.transform.Find("HistoryButtonRow/HistoryButton").GetComponent<UnityEngine.UI.Button>();
+            Assert.AreEqual("История замеров", historyButton.GetComponentInChildren<UnityEngine.UI.Text>().text);
+            historyButton.onClick.Invoke();
+            Canvas.ForceUpdateCanvases();
+            var historyRoot = GameObject.Find("BenchmarkHistory");
+            Assert.IsNotNull(historyRoot, "history button opens the history screen");
+            CollectionAssert.Contains(Array.ConvertAll(historyRoot.GetComponentsInChildren<UnityEngine.UI.Text>(), t => t.text), "История замеров");
+            historyRoot.transform.Find("Panel/Close").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            Assert.IsTrue((bool)type.GetProperty("IsVisible").GetValue(menu));
+            Object.DestroyImmediate(historyRoot);
             foreach (string tab in new[] { "playerPanel", "enemyPanel", "worldPanel" })
             {
                 var selected = (GameObject)Get(tab);

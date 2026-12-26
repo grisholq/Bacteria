@@ -32,6 +32,7 @@ public sealed class BenchmarkRun
     public readonly BenchmarkResult Result = new BenchmarkResult();
     public BenchmarkResult Baseline { get; private set; }
     public string Warning { get; private set; }
+    public string HistoryWarning { get; private set; }
     public string Progress => $"Замер ×{Speed}   {Step / BenchmarkProfile.StepsPerSecond} / {BenchmarkProfile.Seconds} игр. с";
 
     public BenchmarkRun(SimulationRandom random, int speed)
@@ -160,17 +161,16 @@ public sealed class BenchmarkRun
             1000 / frames.AverageFps, cellTime * 1000 / steps, foodTime * 1000 / steps, visualTime * 1000 / frames.Count,
             bytes < 0 ? -1 : bytes / 1048576.0, gc
         };
+        Result.utcTicks = DateTime.UtcNow.Ticks;
         string path = Path.Combine(Application.persistentDataPath, BenchmarkProfile.HistoryFile(Speed, automated, Application.isEditor));
-        var history = new BenchmarkHistory();
-        try
+        var history = BenchmarkHistoryStore.Load(path, out string loadError);
+        if (loadError != null)
         {
-            if (File.Exists(path))
-            {
-                var saved = JsonUtility.FromJson<BenchmarkHistory>(File.ReadAllText(path));
-                if (saved?.Latest?.Valid == true) history = saved;
-            }
+            GameLogger.Log("BENCHMARK history unavailable: " + loadError);
+            HistoryWarning = BenchmarkHistoryStore.PreserveCorrupt(path)
+                ? "Файл истории был повреждён; прежний файл сохранён рядом как .bak"
+                : "Файл истории был повреждён и не сохранён";
         }
-        catch (Exception e) { GameLogger.Log("BENCHMARK history unavailable: " + e.Message); }
 
         var last = history.Latest;
         Baseline = history.Push(Result);
@@ -182,13 +182,18 @@ public sealed class BenchmarkRun
         AppendComparison(log, Baseline, Warning);
         log.Append("BENCHMARK COMPLETED");
         GameLogger.Log(log.ToString());
-        try
+        string saveError = BenchmarkHistoryStore.Save(path, history);
+        if (saveError != null)
         {
-            File.WriteAllText(path + ".tmp", JsonUtility.ToJson(history, true));
-            if (File.Exists(path)) File.Replace(path + ".tmp", path, null);
-            else File.Move(path + ".tmp", path);
+            GameLogger.Log("BENCHMARK save failed: " + saveError);
+            HistoryWarning = (HistoryWarning == null ? "" : HistoryWarning + " ") + "Не удалось сохранить историю замеров";
         }
-        catch (Exception e) { GameLogger.Log("BENCHMARK save failed: " + e.Message); }
+        else
+        {
+            string lastError = BenchmarkHistoryStore.SaveLastSpeed(Application.persistentDataPath, Speed, automated, Application.isEditor);
+            if (lastError != null) GameLogger.Log("BENCHMARK last speed save failed: " + lastError);
+        }
+        if (HistoryWarning != null) GameLogger.Log("BENCHMARK history warning: " + HistoryWarning);
     }
 
     private void AppendComparison(StringBuilder log, BenchmarkResult baseline, string warning)

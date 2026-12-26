@@ -479,7 +479,7 @@ public class BacteriaSim : MonoBehaviour
         }
         else
         {
-            if (success) BenchmarkResultsView.Show(startScreen, run.Result, run.Baseline, run.Warning, run.Speed);
+            if (success) BenchmarkResultsView.ShowHistory(startScreen, run.Speed, notice: run.HistoryWarning);
         }
     }
 

@@ -18,7 +18,7 @@
 Current [task list](tasks/todo.md) and [plan](tasks/plan.md).
 
 ### Specs & Plans
-| [Benchmark history](spec/SPEC-benchmark-history.md) | Per-speed history and main menu access (proposed) |
+| [Benchmark history](spec/SPEC-benchmark-history.md) | Per-speed history and main menu access (implemented) |
 | File | Purpose |
 |------|---------|
 | [spec/SPEC-physics-movement.md](spec/SPEC-physics-movement.md) | Physics migration requirements |
@@ -113,7 +113,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "C:\Game\build_windows.ps1"
 
 ## 🎯 Current Status (Dec 26 2026)
 
-- Unity EditMode passed 110/110 with no skips, including the 20-second benchmark, statistics, history and menu tests.
+- Unity EditMode passed 116/116 with no skips, including the 20-second benchmark, statistics, history storage/UI and menu tests.
 - [Playback tests](Assets/Tests/Editor/SimulationPlaybackTests.cs) cover the toolbar, fixed step, pause, reset and frame-based effects.
 - Combat feedback uses a hit flash and an energy bar. Floating damage numbers were removed in `d10d9c9`.
 - [Combat tests](Assets/Tests/Editor/BacteriaCombatTests.cs) cover damage distribution, repeated hits, bar dimensions and impulse.

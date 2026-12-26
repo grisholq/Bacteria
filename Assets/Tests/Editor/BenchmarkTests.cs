@@ -1,3 +1,4 @@
+using System.IO;
 using NUnit.Framework;
 
 public class BenchmarkTests
@@ -164,6 +165,72 @@ public class BenchmarkTests
         Assert.AreEqual(25, stats.LowFps(0.001), 0.001);
         Assert.AreEqual(100, stats.MaxFps, 0.01);
         Assert.Less(stats.MinFps, 100);
+    }
+
+    static string TempPath(string name) =>
+        Path.Combine(Path.GetTempPath(), "bacteria-history-" + System.Guid.NewGuid().ToString("N"), name);
+
+    [Test]
+    public void HistoryStoreRoundTripsEntriesInOrder()
+    {
+        string path = TempPath("h.json");
+        try
+        {
+            var history = new BenchmarkHistory();
+            var ticks = new System.DateTime(2026, 12, 26, 10, 30, 0, System.DateTimeKind.Utc).Ticks;
+            var first = Sample(80); first.utcTicks = ticks;
+            history.Push(first);
+            history.Push(Sample(100));
+            Assert.IsNull(BenchmarkHistoryStore.Save(path, history));
+            var loaded = BenchmarkHistoryStore.Load(path, out string error);
+            Assert.IsNull(error);
+            Assert.AreEqual(2, loaded.entries.Count);
+            Assert.AreEqual(100, loaded.entries[0].values[0]);
+            Assert.AreEqual(ticks, loaded.entries[1].utcTicks);
+            Assert.AreEqual(25, loaded.entries[0].Change(0, false));
+        }
+        finally { if (File.Exists(path)) File.Delete(path); if (File.Exists(path + ".bak")) File.Delete(path + ".bak"); }
+    }
+
+    [Test]
+    public void MissingHistoryFileLoadsEmptyWithoutError()
+    {
+        var loaded = BenchmarkHistoryStore.Load(TempPath("missing.json"), out string error);
+        Assert.IsNull(error);
+        Assert.AreEqual(0, loaded.entries.Count);
+        Assert.AreEqual(1, BenchmarkHistoryStore.LastSpeedOrDefault(TempPath("dir"), false, false));
+    }
+
+    [Test]
+    public void CorruptHistoryIsReportedAndOriginalPreservedAsBackup()
+    {
+        string path = TempPath("corrupt.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(path));
+        try
+        {
+            File.WriteAllText(path, "{broken json");
+            var loaded = BenchmarkHistoryStore.Load(path, out string error);
+            Assert.IsNotNull(error);
+            Assert.AreEqual(0, loaded.entries.Count);
+            Assert.IsTrue(BenchmarkHistoryStore.PreserveCorrupt(path));
+            Assert.AreEqual("{broken json", File.ReadAllText(path + ".bak"));
+            Assert.IsTrue(File.Exists(path), "original must stay until replaced by a successful save");
+        }
+        finally { if (File.Exists(path)) File.Delete(path); if (File.Exists(path + ".bak")) File.Delete(path + ".bak"); }
+    }
+
+    [Test]
+    public void LastSpeedRoundTripsAndDefaultsOnInvalidValue()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "bacteria-history-" + System.Guid.NewGuid().ToString("N"));
+        try
+        {
+            Assert.IsNull(BenchmarkHistoryStore.SaveLastSpeed(dir, 3, false, false));
+            Assert.AreEqual(3, BenchmarkHistoryStore.LastSpeedOrDefault(dir, false, false));
+            File.WriteAllText(Path.Combine(dir, BenchmarkProfile.LastSpeedFile(false, false)), "{\"speed\":9}");
+            Assert.AreEqual(1, BenchmarkHistoryStore.LastSpeedOrDefault(dir, false, false));
+        }
+        finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
     }
 
     [Test]
