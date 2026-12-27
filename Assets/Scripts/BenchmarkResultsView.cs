@@ -9,6 +9,14 @@ using UnityEngine.UI;
 public static class BenchmarkResultsView
 {
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+    static readonly string[] Names = { "Кедр", "Сокол", "Атлас", "Маяк", "Ирис", "Лис", "Орион", "Риф" };
+
+    static string Code(BenchmarkResult run)
+    {
+        uint id = (uint)run.utcTicks.GetHashCode();
+        foreach (char c in run.version) id = unchecked(id * 31 + c);
+        return $"{Names[id % Names.Length]}-{id / Names.Length % 10000:D4}";
+    }
 
     public static void OpenHistory(StartScreen menu) =>
         ShowHistory(menu, BenchmarkHistoryStore.LastSpeedOrDefault(
@@ -68,10 +76,9 @@ public static class BenchmarkResultsView
         Label(panel.transform, "История замеров", 40, 32, 880, 40, 30, Color.white);
 
         string Date(BenchmarkResult r) => r.utcTicks > 0
-            ? new DateTime(r.utcTicks, DateTimeKind.Utc).ToLocalTime().ToString("dd.MM.yyyy HH:mm", Inv) : "—";
+            ? new DateTime(r.utcTicks, DateTimeKind.Utc).ToLocalTime().ToString("dd.MM.yy HH:mm", Inv) : "—";
         string Format(double v, int i) => v < 0 ? "—" : v.ToString(i == 10 ? "F0" : i >= 5 ? "F3" : "F1", Inv);
         string Pct(double? v) => v.HasValue ? v.Value.ToString("+0.00;-0.00;0", Inv) + "%" : "—";
-        string PctShort(double? v) => v.HasValue ? v.Value.ToString("+0.0;-0.0;0", Inv) + "%" : "—";
         double? Change(BenchmarkResult r, int i, bool average) =>
             r.values == null || (average ? r.mean : r.before) == null ? null : r.Change(i, average);
         Color DeltaColor(int i, double? delta) => !delta.HasValue || delta.Value == 0 ? Color.white
@@ -222,11 +229,9 @@ public static class BenchmarkResultsView
                     lr.sizeDelta = new Vector2(372, 24);
                     lr.anchoredPosition = new Vector2(x, -y);
                 }
-                string fps = entry.values != null && entry.values.Length > 0 && entry.values[0] >= 0
-                    ? entry.values[0].ToString("F1", Inv) : "—";
-                RowLabel($"{Date(entry)} · {entry.version}", 10, 5, 16, Color.white);
-                RowLabel($"FPS {fps} · пред. {PctShort(Change(entry, 0, false))} · сред. {PctShort(Change(entry, 0, true))}",
-                    10, 30, 15, VisualTokens.UiPaperEdge);
+                string version = entry.version.StartsWith("v", StringComparison.OrdinalIgnoreCase)
+                    ? entry.version : "v" + entry.version;
+                RowLabel($"{Code(entry)} · {Date(entry)} · {version}", 10, 16, 16, Color.white);
                 int index = i;
                 btn.onClick.AddListener(() =>
                 {

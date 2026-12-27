@@ -46,13 +46,21 @@ public class InterfaceTests
             Assert.IsNotNull(root.transform.Find("Panel/HistoryRows/Content/HistoryRow9"));
             Assert.IsNull(root.transform.Find("Panel/HistoryRows/Content/HistoryRow10"));
             Assert.AreEqual(10, root.transform.Find("Panel/HistoryRows/Content").childCount);
+            var rows = root.transform.Find("Panel/HistoryRows/Content");
+            string Title(int index) => rows.GetChild(index).Find("RowText").GetComponent<UnityEngine.UI.Text>().text;
+            string title = Title(0);
+            StringAssert.Contains("26.12.26 ", title);
+            StringAssert.EndsWith(" · v11", title);
+            Assert.AreNotEqual(title.Split(' ')[0], Title(1).Split(' ')[0]);
+            foreach (var label in rows.GetComponentsInChildren<UnityEngine.UI.Text>())
+                StringAssert.DoesNotContain("FPS", label.text);
 
             var row1 = root.transform.Find("Panel/HistoryRows/Content/HistoryRow1").GetComponent<UnityEngine.UI.Button>();
             row1.onClick.Invoke();
             Canvas.ForceUpdateCanvases();
             text = HistoryTexts();
             Assert.That(text, Has.Some.Contains("v10"));
-            Assert.IsTrue(Array.Exists(text, s => s.Contains("26.12.2026")), "selected row date in detail");
+            Assert.That(text, Has.Some.Contains("26.12.26 "));
 
             root.transform.Find("Panel/HistorySpeed1").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
             Canvas.ForceUpdateCanvases();
@@ -61,6 +69,7 @@ public class InterfaceTests
             root.transform.Find("Panel/HistorySpeed2").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
             Canvas.ForceUpdateCanvases();
             Assert.IsNotNull(root.transform.Find("Panel/HistoryRows/Content/HistoryRow0"));
+            Assert.AreEqual(title, Title(0));
 
             Assert.IsFalse((bool)Type.GetType("StartScreen, Assembly-CSharp", true).GetProperty("IsVisible").GetValue(menu));
             root.transform.Find("Panel/Close").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
