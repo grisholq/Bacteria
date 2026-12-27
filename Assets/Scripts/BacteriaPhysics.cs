@@ -16,6 +16,7 @@ public sealed class BacteriaPhysics : IBacteriaPhysics
     public float BattleImpulse => 2.5f;
 
     private readonly SimulationRandom simulationRandom;
+    private readonly Stack<GameObject> freeFoodBodies = new Stack<GameObject>();
 
     public BacteriaPhysics(SimulationRandom simulationRandom)
     {
@@ -92,25 +93,43 @@ public sealed class BacteriaPhysics : IBacteriaPhysics
     {
         if (food == null || food.go != null) return;
 
-        GameObject go = new GameObject("FoodBody");
-        go.layer = FoodLayer;
-        go.transform.SetParent(foodsRoot, false);
-        go.transform.position = new Vector3(food.pos.x, food.pos.y, 0f);
+        GameObject go;
+        Rigidbody2D rb;
+        CircleCollider2D col;
+        FoodPhysicsAgent agent;
+        if (freeFoodBodies.Count > 0)
+        {
+            go = freeFoodBodies.Pop();
+            rb = go.GetComponent<Rigidbody2D>();
+            col = go.GetComponent<CircleCollider2D>();
+            agent = go.GetComponent<FoodPhysicsAgent>();
+        }
+        else
+        {
+            go = new GameObject("FoodBody");
+            go.layer = FoodLayer;
 
-        Rigidbody2D rb = go.AddComponent<Rigidbody2D>();
-        rb.bodyType = RigidbodyType2D.Dynamic;
-        rb.gravityScale = 0f;
-        rb.freezeRotation = true;
-        rb.linearDamping = 3f;
-        rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
-        rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+            rb = go.AddComponent<Rigidbody2D>();
+            rb.bodyType = RigidbodyType2D.Dynamic;
+            rb.gravityScale = 0f;
+            rb.freezeRotation = true;
+            rb.linearDamping = 3f;
+            rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+            rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+
+            col = go.AddComponent<CircleCollider2D>();
+
+            agent = go.AddComponent<FoodPhysicsAgent>();
+        }
+
+        go.SetActive(true);
+        go.transform.SetParent(foodsRoot, false);
+        go.transform.SetPositionAndRotation(new Vector3(food.pos.x, food.pos.y, 0f), Quaternion.identity);
+        go.transform.localScale = Vector3.one;
+        rb.simulated = true;
         rb.position = food.pos;
         rb.linearVelocity = food.vel;
-
-        CircleCollider2D col = go.AddComponent<CircleCollider2D>();
         col.radius = Mathf.Max(0.01f, food.radius);
-
-        FoodPhysicsAgent agent = go.AddComponent<FoodPhysicsAgent>();
         agent.food = food;
 
         food.go = go;
@@ -132,7 +151,13 @@ public sealed class BacteriaPhysics : IBacteriaPhysics
     {
         if (food == null) return;
         if (food.rb != null) food.rb.simulated = false;
-        if (food.go != null) UnityEngine.Object.Destroy(food.go);
+        if (food.go != null)
+        {
+            FoodPhysicsAgent agent = food.go.GetComponent<FoodPhysicsAgent>();
+            if (agent != null) agent.food = null;
+            food.go.SetActive(false);
+            freeFoodBodies.Push(food.go);
+        }
         food.go = null;
         food.rb = null;
         food.col = null;
