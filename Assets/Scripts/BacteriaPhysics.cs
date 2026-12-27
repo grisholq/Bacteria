@@ -16,6 +16,7 @@ public sealed class BacteriaPhysics : IBacteriaPhysics
     public float BattleImpulse => 2.5f;
 
     private readonly SimulationRandom simulationRandom;
+    private readonly Stack<Bacterium> freeCells = new Stack<Bacterium>();
     private readonly Stack<GameObject> freeFoodBodies = new Stack<GameObject>();
 
     public BacteriaPhysics(SimulationRandom simulationRandom)
@@ -25,61 +26,82 @@ public sealed class BacteriaPhysics : IBacteriaPhysics
 
     public void ClearPhysicsBodies(List<Bacterium> bacteria, List<Food> foods)
     {
-        for (int i = 0; i < bacteria.Count; i++) DestroyBacteriumBody(bacteria[i]);
+        for (int i = 0; i < bacteria.Count; i++) ReleaseBacterium(bacteria[i]);
+        while (freeCells.Count > 0)
+        {
+            var cell = freeCells.Pop();
+            if (cell.go == null) continue;
+            if (Application.isPlaying) UnityEngine.Object.Destroy(cell.go);
+            else UnityEngine.Object.DestroyImmediate(cell.go);
+            cell.go = null;
+            cell.agent = null;
+            cell.rb = null;
+            cell.col = null;
+        }
         for (int i = 0; i < foods.Count; i++) DestroyFoodBody(foods[i]);
     }
 
-    public void AttachBacteriumBody(Bacterium cell, Vector2 position, Transform cellsRoot, List<Bacterium> allBacteria)
+    public Bacterium RentBacterium() =>
+        freeCells.Count == 0 ? new Bacterium() : freeCells.Pop();
+
+    public void AttachBacteriumBody(Bacterium cell, Vector2 position, Transform cellsRoot,
+        List<Bacterium> allBacteria, BacteriaSim sim)
     {
-        if (cell == null || cell.go != null) return;
-
-        GameObject go = new GameObject("BacteriumBody");
-        go.layer = BacteriaLayer;
-        go.transform.SetParent(cellsRoot, false);
-        go.transform.position = new Vector3(position.x, position.y, 0f);
-
-        Rigidbody2D rb = go.AddComponent<Rigidbody2D>();
-        rb.bodyType = RigidbodyType2D.Dynamic;
-        rb.gravityScale = 0f;
-        rb.freezeRotation = true;
-        rb.linearDamping = 0f;
-        rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
-        rb.interpolation = RigidbodyInterpolation2D.Interpolate;
-        rb.position = position;
-        rb.linearVelocity = cell.vel;
-
-        CircleCollider2D col = go.AddComponent<CircleCollider2D>();
-        col.radius = CellRadius;
-
-        BacteriaPhysicsAgent agent = go.AddComponent<BacteriaPhysicsAgent>();
-        agent.sim = null; // Set by caller via SetCollisionHandler
-        agent.cell = cell;
-
-        cell.go = go;
-        cell.rb = rb;
-        cell.col = col;
-        cell.pos = position;
-
-        if (allBacteria != null)
+        if (cell == null || (cell.go != null && cell.go.activeSelf)) return;
+        bool reused = cell.go != null;
+        if (!reused)
         {
-            for (int i = 0; i < allBacteria.Count; i++)
-            {
-                Bacterium other = allBacteria[i];
-                if (other != cell && other.teamId == cell.teamId && other.col != null)
-                    Physics2D.IgnoreCollision(col, other.col, true);
-            }
+            cell.go = new GameObject("BacteriumBody");
+            cell.go.SetActive(false);
+            cell.go.layer = BacteriaLayer;
+            cell.rb = cell.go.AddComponent<Rigidbody2D>();
+            cell.rb.bodyType = RigidbodyType2D.Dynamic;
+            cell.rb.gravityScale = 0f;
+            cell.rb.freezeRotation = true;
+            cell.rb.linearDamping = 0f;
+            cell.rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+            cell.rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+            cell.col = cell.go.AddComponent<CircleCollider2D>();
+            cell.agent = cell.go.AddComponent<BacteriaPhysicsAgent>();
+        }
+
+        cell.pos = position;
+        cell.agent.cell = cell;
+        cell.agent.sim = sim;
+        var transform = cell.go.transform;
+        transform.SetParent(cellsRoot, false);
+        transform.SetPositionAndRotation(position, Quaternion.identity);
+        transform.localScale = Vector3.one;
+        cell.col.radius = CellRadius;
+        cell.go.SetActive(true);
+        cell.rb.simulated = true;
+        cell.rb.position = position;
+        cell.rb.rotation = 0f;
+        cell.rb.angularVelocity = 0f;
+        cell.rb.linearVelocity = cell.vel;
+        cell.rb.WakeUp();
+
+        if (allBacteria == null) return;
+        for (int i = 0; i < allBacteria.Count; i++)
+        {
+            Bacterium other = allBacteria[i];
+            if (other == cell || other.col == null) continue;
+            bool ally = other.teamId == cell.teamId;
+            if (ally || reused) Physics2D.IgnoreCollision(cell.col, other.col, ally);
         }
     }
 
-    public void DestroyBacteriumBody(Bacterium cell)
+    public void ReleaseBacterium(Bacterium cell)
     {
-        if (cell == null) return;
-        // Destroy runs at frame end. Retire the collider before any further fixed steps.
-        if (cell.rb != null) cell.rb.simulated = false;
-        if (cell.go != null) UnityEngine.Object.Destroy(cell.go);
-        cell.go = null;
-        cell.rb = null;
-        cell.col = null;
+        if (cell == null || cell.go == null || !cell.go.activeSelf) return;
+        cell.rb.simulated = false;
+        cell.agent.sim = null;
+        cell.agent.cell = null;
+        cell.lifeId = 0;
+        cell.targetEnemy = null;
+        cell.targetFood = null;
+        cell.go.SetActive(false);
+        freeCells.Push(cell);
     }
 
     public void AttachFoodBody(Food food, Transform foodsRoot)
@@ -213,12 +235,5 @@ public sealed class BacteriaPhysics : IBacteriaPhysics
 
         if (cell.energy <= 0f) onDeath(cell);
         if (other.energy <= 0f) onDeath(other);
-    }
-
-    public void SetCollisionHandler(Bacterium cell, object sim)
-    {
-        if (cell == null || cell.go == null) return;
-        BacteriaPhysicsAgent agent = cell.go.GetComponent<BacteriaPhysicsAgent>();
-        if (agent != null) agent.sim = (BacteriaSim)sim;
     }
 }

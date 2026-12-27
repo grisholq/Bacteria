@@ -49,19 +49,19 @@ public static class GameLogger
     public static void LogDecision(Bacterium cell, string decision, string reason = "")
     {
         LogFormat("DECISION: Team{0} ID{1} -> {2} ({3}) | Energy: {4:F1} | Pos: {5}",
-            cell.teamId, cell.GetHashCode(), decision, reason, cell.energy, cell.pos);
+            cell.teamId, cell.lifeId, decision, reason, cell.energy, cell.pos);
     }
 
     public static void LogDivision(Bacterium parent, Bacterium child)
     {
         LogFormat("DIVISION: Team{0} ParentID{1} -> ChildID{2} | Energy: {3:F1}/{4:F1}",
-            parent.teamId, parent.GetHashCode(), child.GetHashCode(), parent.energy, child.energy);
+            parent.teamId, parent.lifeId, child.lifeId, parent.energy, child.energy);
     }
 
     public static void LogDeath(Bacterium cell, string cause)
     {
         LogFormat("DEATH: Team{0} ID{1} | Cause: {2} | Age: {3:F1}s | Pos: {4}",
-            cell.teamId, cell.GetHashCode(), cause, cell.age, cell.pos);
+            cell.teamId, cell.lifeId, cause, cell.age, cell.pos);
     }
 
     public static void LogSpawn(string type, Vector2 pos, int teamId = -1)

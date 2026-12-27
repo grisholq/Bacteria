@@ -52,40 +52,17 @@ public class BacteriaDivision : IBacteriaDivision
         Vector2 parentPos = (parent.rb != null ? parent.rb.position : parent.pos) - dir * sep;
         Vector2 childPos = parentPos + dir * (sep * 2f);
 
-        Bacterium child = new Bacterium
-        {
-            pos = childPos,
-            vel = dir * DivisionSeparationImpulse,
-            energy = daughterEnergy,
-            energyCapacity = parent.energyCapacity,
-            speed = parent.speed,
-            detectionRadius = parent.detectionRadius,
-            age = 0f,
-            baseColor = parent.baseColor,
-            speciesId = parent.speciesId,
-            isEnemy = parent.isEnemy,
-            teamId = parent.teamId,
-            wanderAngle = random.Range(0f, 360f) * Mathf.Deg2Rad,
-            wanderTimer = random.Range(3f, 8f),
-            divisionMemoryEnergy = divisionMemoryEnergy,
-            divisionSpeedRampTimer = DivisionSpeedRampDuration,
-            divisionSeparationTimer = DivisionSeparationDuration,
-            visualDivisionSpeedRampTimer = DivisionSpeedRampDuration,
-            visualDivisionSeparationTimer = DivisionSeparationDuration,
-            animState = Bacterium.AnimState.None,
-            animTimer = 0f,
-            visualAnimTimer = 0f,
-            animScale = 1f,
-            divisionChanceMax = parent.divisionChanceMax
-        };
+        var child = physics.RentBacterium();
+        child.Initialize(childPos, parent.teamId, parent.isEnemy, parent.speciesId, parent.baseColor,
+            parent.speed, parent.energyCapacity, parent.detectionRadius, parent.divisionChanceMax,
+            random.Range(0f, 360f) * Mathf.Deg2Rad, random.Range(3f, 8f));
+        ApplyPostSplitState(child, childPos, dir, daughterEnergy, divisionMemoryEnergy);
 
-        physics.AttachBacteriumBody(child, childPos, cellsRoot, allBacteria);
-        var parentAgent = parent.go != null ? parent.go.GetComponent<BacteriaPhysicsAgent>() : null;
-        if (parentAgent != null) physics.SetCollisionHandler(child, parentAgent.sim);
+        physics.AttachBacteriumBody(child, childPos, cellsRoot, allBacteria,
+            parent.agent != null ? parent.agent.sim : null);
 
         ApplyPostSplitState(parent, parentPos, -dir, daughterEnergy, divisionMemoryEnergy);
 
-        if (child.rb != null) child.rb.linearVelocity = dir * DivisionSeparationImpulse;
         if (parent.rb != null)
         {
             parent.rb.position = parentPos;

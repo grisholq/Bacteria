@@ -6,13 +6,11 @@ public sealed class BacteriaLifecycleSystem
     public event System.Action<Bacterium> DeathStarted;
     public const float DeathAnimDuration = 0.5f;
 
-    private readonly IBacteriaPhysics physics;
     private readonly BacteriaFoodSystem foodSystem;
     private readonly BacteriaFeedingSystem feedingSystem;
 
-    public BacteriaLifecycleSystem(IBacteriaPhysics physics, BacteriaFoodSystem foodSystem, BacteriaFeedingSystem feedingSystem)
+    public BacteriaLifecycleSystem(BacteriaFoodSystem foodSystem, BacteriaFeedingSystem feedingSystem)
     {
-        this.physics = physics;
         this.foodSystem = foodSystem;
         this.feedingSystem = feedingSystem;
     }
@@ -46,7 +44,6 @@ public sealed class BacteriaLifecycleSystem
         if (t < 1f) return false;
 
         foodSystem.SpawnDeathFood(cell, cell.divisionMemoryEnergy);
-        physics.DestroyBacteriumBody(cell);
         return true;
     }
 

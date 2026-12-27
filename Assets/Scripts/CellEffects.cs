@@ -10,7 +10,7 @@ public sealed class CellEffects : System.IDisposable
     {
         public SpriteRenderer renderer;
         public Kind kind;
-        public Bacterium cell, child;
+        public BacteriumRef cell, child;
         public Vector2 origin, direction;
         public float age, duration, size;
         public bool firstFrame;
@@ -105,8 +105,8 @@ public sealed class CellEffects : System.IDisposable
         }
         Effect e = pool[active++];
         e.kind = kind;
-        e.cell = cell;
-        e.child = child;
+        e.cell = new BacteriumRef(cell);
+        e.child = new BacteriumRef(child);
         e.origin = origin;
         e.direction = direction;
         e.color = color;
@@ -128,11 +128,12 @@ public sealed class CellEffects : System.IDisposable
             // An effect spawned during physics hasn't appeared on screen yet.
             if (!e.firstFrame) e.age += dt;
             e.firstFrame = false;
-            if (e.age >= e.duration || e.cell?.animState == Bacterium.AnimState.Dying ||
-                e.child?.animState == Bacterium.AnimState.Dying)
+            if (e.age >= e.duration || e.cell.Expired || e.child.Expired ||
+                e.cell.Value?.animState == Bacterium.AnimState.Dying ||
+                e.child.Value?.animState == Bacterium.AnimState.Dying)
             {
                 e.renderer.enabled = false;
-                e.cell = e.child = null;
+                e.cell = e.child = default;
                 pool[i] = pool[--active];
                 pool[active] = e;
                 continue;
@@ -153,18 +154,18 @@ public sealed class CellEffects : System.IDisposable
         switch (e.kind)
         {
             case Kind.Eat:
-                position = Vector2.Lerp(e.origin, e.cell.VisualPosition, progress);
+                position = Vector2.Lerp(e.origin, e.cell.Value.VisualPosition, progress);
                 scale *= 1 - t * 0.8f;
                 tint.a = 1 - t * t;
                 break;
             case Kind.Bridge:
-                axis = e.child.VisualPosition - e.cell.VisualPosition;
-                position = e.cell.VisualPosition + axis * 0.5f;
+                axis = e.child.Value.VisualPosition - e.cell.Value.VisualPosition;
+                position = e.cell.Value.VisualPosition + axis * 0.5f;
                 scale = new Vector2(axis.magnitude * 1.45f, e.size * (1 - progress));
                 break;
             case Kind.Shock:
             case Kind.Wave:
-                if (e.cell != null) position = e.cell.VisualPosition;
+                if (e.cell.Value != null) position = e.cell.Value.VisualPosition;
                 scale *= Mathf.Lerp(0.24f, 1f, progress);
                 break;
             case Kind.Spark:
@@ -189,7 +190,7 @@ public sealed class CellEffects : System.IDisposable
         {
             Effect e = pool[--active];
             e.renderer.enabled = false;
-            e.cell = e.child = null;
+            e.cell = e.child = default;
         }
     }
 

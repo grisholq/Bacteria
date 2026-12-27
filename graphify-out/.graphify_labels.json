@@ -1,9 +1,7 @@
 {
   "6": "PlaybackHint",
-  "9": "CellEffects",
   "11": "BenchmarkRun",
   "12": "SimulationSettings",
-  "14": "GameLogger",
   "16": "BuildScript.cs",
   "22": "BenchmarkRun.Finish",
   "24": "FrameStatistics",

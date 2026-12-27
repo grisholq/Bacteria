@@ -1,3 +1,14 @@
+# Полный пул бактерий
+
+Каждый шаг включает тесты в Assets/Tests/Editor/BacteriumPoolTests.cs по [команде EditMode](../spec/SPEC-bacterium-pool.md). Сначала воспроизвести проблему, затем проверить исправление.
+
+- [x] 1. В BacteriaSim.Models.cs, BacteriaSim.cs и BacteriaDivision.cs унифицировать рождение. Сравнить заполненную заново клетку со свежей, проверить мутаген, энергию, импульс и идентификаторы родителя и потомка.
+- [x] 2. После 1 защитить ссылки в BacteriaSim.Models.cs, BacteriaMovement.cs, BacteriaInspectionSystem.cs и CellEffects.cs. При смене жизни проверить сброс цели, выбора, отложенного клика и эффектов.
+- [x] Контроль после 2. Компиляция и тесты инициализации и ссылок проходят до включения повторной выдачи.
+- [x] 3. После 2 добавить хранение комплекта в IBacteriaPhysics.cs и BacteriaPhysics.cs. При смене команды проверить идентичность данных и компонентов, скорость, обработчик и пары столкновений.
+- [x] 4. После 3 подключить выдачу и возврат в BacteriaSim.cs, BacteriaDivision.cs и BacteriaLifecycleSystem.cs. Проверить порядок смерти, снятие заявок, однократный возврат, отсутствие роста при постоянном пике и освобождение при перезапуске.
+- [x] Контроль после 4. Проверить EditMode, diff, обновить граф и статус в FEATURE_BACKLOG.md. Бенчмарк остаётся пользователю.
+
 # Сравнение замеров
 
 Все шаги затрагивают Assets/Scripts/BenchmarkResultsView.cs и Assets/Tests/Editor/InterfaceTests.cs. Проверка каждого шага по [команде в спецификации](../spec/SPEC-benchmark-comparison.md) с фильтром InterfaceTests.History.

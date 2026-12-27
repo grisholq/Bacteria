@@ -1,6 +1,22 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+// A reference kept across simulation steps must belong to the same life.
+internal readonly struct BacteriumRef
+{
+    private readonly Bacterium cell;
+    private readonly long id;
+
+    public BacteriumRef(Bacterium cell)
+    {
+        this.cell = cell;
+        id = cell?.lifeId ?? 0;
+    }
+
+    public bool Expired => cell != null && cell.lifeId != id;
+    public Bacterium Value => Expired ? null : cell;
+}
+
 public sealed class Bacterium
 {
     public Vector2 pos;
@@ -26,7 +42,12 @@ public sealed class Bacterium
     public float fleeTimer; // countdown to the next flee-heading rethink
     public float attackDecisionTimer;
     public bool attackDecisionHadEnemy;
-    public Bacterium targetEnemy;
+    private BacteriumRef enemy;
+    public Bacterium targetEnemy
+    {
+        get => enemy.Value;
+        set => enemy = new BacteriumRef(value);
+    }
     public float targetEnemyTimer;
     public Food targetFood;
     public float postImpulseFleeTimer = 0f; // Flee decision window after collision
@@ -75,6 +96,45 @@ public sealed class Bacterium
     private const float MutagenFactor = 1f + MutagenPercent / 100f;
     public float mutagenRemaining;
     private (float speed, float capacity, float radius) beforeMutagen;
+
+    private static long nextLifeId;
+    public long lifeId;
+
+    public void Initialize(Vector2 position, int team, bool hostile, string species, Color color,
+        float moveSpeed, float capacity, float radius, float chance, float angle, float timer)
+    {
+        lifeId = ++nextLifeId;
+        pos = position;
+        teamId = team;
+        isEnemy = hostile;
+        speciesId = species;
+        baseColor = color;
+        speed = moveSpeed;
+        energy = energyCapacity = capacity;
+        detectionRadius = radius;
+        divisionChanceMax = chance;
+        wanderAngle = angle;
+        wanderTimer = timer;
+
+        vel = fleeDirection = impactNormal = animDirection = Vector2.zero;
+        age = divisionMemoryEnergy = mutagenRemaining = 0f;
+        beforeMutagen = default;
+        status = BacteriumStatus.Moving;
+        wantToAttack = true;
+        wantsToFlee = attackDecisionHadEnemy = false;
+        targetEnemy = null;
+        targetFood = null;
+        targetEnemyTimer = attackDecisionTimer = fleeTimer = postImpulseFleeTimer = battleDamageCooldown = 0f;
+        lastDamageTaken = energyBeforeHit = 0f;
+        eatingPulse = damageFlashTimer = damagePopupTimer = 0f;
+        visualEatingPulse = visualDamageFlashTimer = visualDamagePopupTimer = 0f;
+        visualGeneration = 0;
+        animState = AnimState.None;
+        animScale = 1f;
+        animTimer = visualAnimTimer = 0f;
+        divisionSeparationTimer = visualDivisionSeparationTimer = 0f;
+        divisionSpeedRampTimer = visualDivisionSpeedRampTimer = 0f;
+    }
 
     public void Consume(Food food, float gainMultiplier)
     {
@@ -141,6 +201,7 @@ public sealed class Bacterium
     }
 
     // Physics runtime
+    internal BacteriaPhysicsAgent agent;
     public GameObject go;
     public Rigidbody2D rb;
     public CircleCollider2D col;

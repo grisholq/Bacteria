@@ -24,7 +24,12 @@ public sealed class BacteriaInspectionSystem
 
     private Target target = Target.None;
     private Food inspectedFood;
-    private Bacterium inspectedBacterium;
+    private BacteriumRef selection;
+    private Bacterium inspectedBacterium
+    {
+        get => selection.Value;
+        set => selection = new BacteriumRef(value);
+    }
     private bool panelWasVisible;
 
     public Bacterium InspectedBacterium => inspectedBacterium;
@@ -58,7 +63,7 @@ public sealed class BacteriaInspectionSystem
 
     private bool pendingClick;
     private Food pressedFood;
-    private Bacterium pressedCell;
+    private BacteriumRef pressedCell;
 
     public void HandleInput(bool overUI, bool panned)
     {
@@ -72,15 +77,13 @@ public sealed class BacteriaInspectionSystem
         {
             pendingClick = false;
             if (overUI) return;
-            if (pressedFood != null) SelectFood(pressedFood);
-            else if (pressedCell != null) SelectBacterium(pressedCell);
-            else Clear();
+            CompleteClick();
             return;
         }
         if (!Input.GetMouseButtonDown(0) || overUI) return;
         pendingClick = true;
         pressedFood = null;
-        pressedCell = null;
+        pressedCell = default;
 
         Vector2 mouseWorldPos = cam.ScreenToWorldPoint(Input.mousePosition);
         for (int i = foods.Count - 1; i >= 0; i--)
@@ -98,10 +101,17 @@ public sealed class BacteriaInspectionSystem
             Bacterium cell = bacteria[i];
             if ((cell.pos - mouseWorldPos).sqrMagnitude <= ClickRadius * ClickRadius)
             {
-                pressedCell = cell;
+                pressedCell = new BacteriumRef(cell);
                 return;
             }
         }
+    }
+
+    private void CompleteClick()
+    {
+        if (pressedFood != null) SelectFood(pressedFood);
+        else if (pressedCell.Value != null) SelectBacterium(pressedCell.Value);
+        else Clear();
     }
 
     // The portrait layers use the same index as the synchronized bacteria list.
@@ -131,7 +141,7 @@ public sealed class BacteriaInspectionSystem
     public void Clear()
     {
         pendingClick = false;
-        pressedCell = null;
+        pressedCell = default;
         pressedFood = null;
         Following = false;
         target = Target.None;

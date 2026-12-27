@@ -39,6 +39,10 @@ public sealed class InteractionTests
             Call("Split", cell, child);
             Assert.IsTrue(r.enabled);
             Assert.AreEqual(0.5f, r.transform.position.y, 0.001f);
+            cellType.GetField("lifeId").SetValue(child, 1L);
+            Call("Tick", 0f);
+            Assert.IsFalse(r.enabled, "A split must not follow a reused child.");
+            Call("Split", cell, child);
             Call("Hit", Vector2.zero, Vector2.right);
             Call("Burst", cell);
             Call("Mature", cell);

@@ -114,7 +114,7 @@ public class FoodVariantTests
             Set(cell, "wantsToFlee", false);
             var enemy = TestCell();
             Set(enemy, "teamId", 1);
-            Set(cell, "targetEnemy", enemy);
+            cell.GetType().GetProperty("targetEnemy").SetValue(cell, enemy);
             Set(cell, "wantToAttack", true);
             Set(cell, "detectionRadius", 3f);
             Call(inspection, "Refresh");
@@ -127,6 +127,18 @@ public class FoodVariantTests
             Assert.IsFalse((bool)inspection.GetType().GetProperty("Following").GetValue(inspection));
             Click("Follow");
             Call(inspection, "SelectFood", food);
+            Assert.IsFalse((bool)inspection.GetType().GetProperty("Following").GetValue(inspection));
+            Call(inspection, "SelectBacterium", cell);
+            Click("Follow");
+            var pressed = inspection.GetType().GetField("pressedCell", BindingFlags.NonPublic | BindingFlags.Instance);
+            Set(cell, "lifeId", 1L);
+            Call(inspection, "Refresh");
+            var selected = inspection.GetType().GetProperty("InspectedBacterium");
+            Assert.IsNull(selected.GetValue(inspection));
+            pressed.SetValue(inspection, Activator.CreateInstance(pressed.FieldType, cell));
+            Set(cell, "lifeId", 2L);
+            Call(inspection, "CompleteClick");
+            Assert.IsNull(selected.GetValue(inspection), "A click must not select a replacement cell.");
             Assert.IsFalse((bool)inspection.GetType().GetProperty("Following").GetValue(inspection));
             Call(inspection, "SelectBacterium", cell);
             Click("Follow");

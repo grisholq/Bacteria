@@ -144,7 +144,7 @@ public class BacteriaSim : MonoBehaviour
             foodSystem.OnFoodDestroyed = f => physics.DestroyFoodBody(f);
         }
         feedingSystem = new BacteriaFeedingSystem(bacteria, foods, physics, foodSystem, balanceConfig);
-        lifecycleSystem = new BacteriaLifecycleSystem(physics, foodSystem, feedingSystem);
+        lifecycleSystem = new BacteriaLifecycleSystem(foodSystem, feedingSystem);
         effects = new CellEffects(transform, worldFactory.DotSprite, worldFactory.FoodSprites);
         var battle = new BacteriaCombat();
         battle.Impact += effects.Hit;
@@ -722,6 +722,7 @@ public class BacteriaSim : MonoBehaviour
         Bacterium cell = bacteria[index];
         bacteria.RemoveAt(index);
         TeamList(cell.teamId).Remove(cell);
+        physics.ReleaseBacterium(cell);
     }
 
     private void ClearBacteria()
@@ -761,27 +762,13 @@ public class BacteriaSim : MonoBehaviour
         // Use team color: blue for player, red for enemy
         Color teamColor = GetTeamColor(teamId);
 
-        Bacterium b = new Bacterium
-        {
-            pos = position,
-            vel = Vector2.zero,
-            energy = energyCapacity,
-            energyCapacity = energyCapacity,
-            speed = speed,
-            detectionRadius = detectionRadius,
-            age = 0f,
-            baseColor = teamColor,
-            speciesId = isEnemy ? "enemy" : "player",
-            isEnemy = isEnemy,
-            teamId = teamId,
-            wanderAngle = simulationRandom.Range(0f, 360f) * Mathf.Deg2Rad,
-            wanderTimer = simulationRandom.Range(movement.WanderTimerMin, movement.WanderTimerMax),
-            divisionMemoryEnergy = 0f,
-            divisionChanceMax = divisionChanceMax
-        };
+        var b = physics.RentBacterium();
+        b.Initialize(position, teamId, isEnemy, isEnemy ? "enemy" : "player", teamColor,
+            speed, energyCapacity, detectionRadius, divisionChanceMax,
+            simulationRandom.Range(0f, 360f) * Mathf.Deg2Rad,
+            simulationRandom.Range(movement.WanderTimerMin, movement.WanderTimerMax));
 
-        physics.AttachBacteriumBody(b, position, benchmark?.Bodies ?? worldFactory.CellsRoot, bacteria);
-        physics.SetCollisionHandler(b, this);
+        physics.AttachBacteriumBody(b, position, benchmark?.Bodies ?? worldFactory.CellsRoot, bacteria, this);
         return b;
     }
 
