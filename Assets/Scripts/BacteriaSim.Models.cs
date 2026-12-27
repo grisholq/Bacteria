@@ -225,6 +225,7 @@ public sealed class Food
     // Physics runtime
     public GameObject go;
     public Rigidbody2D rb;
+    public FoodPhysicsAgent agent;
     public CircleCollider2D col;
 }
 

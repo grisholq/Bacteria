@@ -142,7 +142,7 @@ public class BacteriaSim : MonoBehaviour
                 benchmark?.PrepareFood(f);
                 physics.AttachFoodBody(f, benchmark?.Bodies ?? worldFactory.FoodsRoot);
             };
-            foodSystem.OnFoodDestroyed = f => physics.DestroyFoodBody(f);
+            foodSystem.OnFoodReleased = physics.ReleaseFoodBody;
         }
         feedingSystem = new BacteriaFeedingSystem(bacteria, foods, physics, foodSystem, balanceConfig);
         findNearestFoodIndex = feedingSystem.FindNearestFoodIndex;
@@ -162,6 +162,7 @@ public class BacteriaSim : MonoBehaviour
         speedSystem = new BacteriaSimulationSpeedSystem(hudCanvasGo.transform);
         inspectionSystem = new BacteriaInspectionSystem(inspectionView, cam, bacteria, foods, balanceConfig,
             Divide, lifecycleSystem.StartDeath);
+        foodSystem.OnFoodReleased += inspectionSystem.ForgetFood;
         UpdateHUDVisibility();
 
         // Hide any leftover UI panels from scene
@@ -248,9 +249,9 @@ public class BacteriaSim : MonoBehaviour
 
     private void StartSimulation()
     {
-        physics.ClearPhysicsBodies(bacteria, foods);
+        foodSystem.Clear();
+        physics.ClearBacteriumBodies(bacteria);
         ClearBacteria();
-        foods.Clear();
         totalTime = 0f;
         visualTime = 0f;
         foodSystem.ResetSpawnTimer();
@@ -499,12 +500,12 @@ public class BacteriaSim : MonoBehaviour
         foodSeconds = bacteriaSeconds = 0;
         inspectionSystem.Clear();
         effects.Clear();
-        physics.ClearPhysicsBodies(bacteria, foods);
+        foodSystem.Clear();
+        physics.ClearBacteriumBodies(bacteria);
         simulationStarted = false;
         totalTime = 0f;
         visualTime = 0f;
         ClearBacteria();
-        foods.Clear();
         divisionCheckTimer = 0f;
 
         // Reset camera
@@ -786,8 +787,9 @@ public class BacteriaSim : MonoBehaviour
 
     private void OnDestroy()
     {
+        foodSystem?.Clear();
+        physics?.ClearBacteriumBodies(bacteria);
         benchmark?.Restore();
-        physics.ClearPhysicsBodies(bacteria, foods);
         backdrop?.Dispose();
         effects?.Dispose();
         if (worldFactory != null) worldFactory.Dispose();

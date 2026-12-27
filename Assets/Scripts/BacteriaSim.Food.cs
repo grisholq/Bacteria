@@ -7,6 +7,7 @@ public sealed class BacteriaFoodSystem
     public const float FoodEdgeMargin = 1.8f; // boundary margin (1.5) + a bit, so food never lies on the visual border
 
     private readonly List<Food> foods;
+    private readonly Stack<Food> freeFoods = new Stack<Food>();
     private readonly Sprite[] foodSprites;
     private readonly SimulationMap map;
     private Rect WorldBounds => map != null ? map.Bounds : default(Rect);
@@ -23,7 +24,7 @@ public sealed class BacteriaFoodSystem
 
     // Physics hooks provided by the simulation (null in pure-data tests).
     public System.Action<Food> OnFoodCreated;
-    public System.Action<Food> OnFoodDestroyed;
+    public System.Action<Food> OnFoodReleased;
     public bool UsePhysicsBodies = true;
 
     public BacteriaFoodSystem(List<Food> foods, Sprite[] foodSprites, SimulationMap map, BalanceConfig config, SimulationRandom random)
@@ -114,10 +115,7 @@ public sealed class BacteriaFoodSystem
         {
             Food food = foods[i];
             if (food.amount <= 0f && food.eaterId != 0)
-            {
-                foods.RemoveAt(i);
-                OnFoodDestroyed?.Invoke(food);
-            }
+                ReleaseAt(i);
         }
     }
 
@@ -188,16 +186,16 @@ public sealed class BacteriaFoodSystem
         // One seeded draw per spawn. Each of the 100 buckets contains all six shapes.
         int roll = random.Range(0, 100 * Food.ShapeCount);
         bool mutagen = !deathDrop && roll < 3 * Food.ShapeCount;
-        Food food = new Food
-        {
-            pos = pos,
-            vel = velocity,
-            isMutagen = mutagen,
-            amount = mutagen ? 0f : energy,
-            radius = config.foodRadius,
-            variant = roll % Food.ShapeCount,
-            eaterId = 0
-        };
+        Food food = freeFoods.Count == 0 ? new Food() : freeFoods.Pop();
+        food.pos = pos;
+        food.vel = velocity;
+        food.isMutagen = mutagen;
+        food.amount = mutagen ? 0f : energy;
+        food.radius = config.foodRadius;
+        food.variant = roll % Food.ShapeCount;
+        food.eaterId = 0;
+        food.visualSpawnTime = -1f;
+        food.visualSpin = 0f;
         foods.Add(food);
         if (UsePhysicsBodies) OnFoodCreated?.Invoke(food);
     }
@@ -205,7 +203,14 @@ public sealed class BacteriaFoodSystem
     public void RemoveFood(Food food)
     {
         if (food == null) return;
-        if (!foods.Remove(food)) return;
+        int index = foods.IndexOf(food);
+        if (index >= 0) ReleaseAt(index);
+    }
+
+    private void ReleaseAt(int index)
+    {
+        Food food = foods[index];
+        foods.RemoveAt(index);
         for (int i = 0; i < food.claimants.Count; i++)
         {
             Bacterium claimant = food.claimants[i];
@@ -213,7 +218,21 @@ public sealed class BacteriaFoodSystem
                 claimant.targetFood = null;
         }
         food.claimants.Clear();
-        OnFoodDestroyed?.Invoke(food);
+        OnFoodReleased?.Invoke(food);
+        freeFoods.Push(food);
+    }
+
+    // Bodies belong to the current physics scene, which may be unloaded on restart.
+    public void Clear()
+    {
+        while (foods.Count > 0) ReleaseAt(foods.Count - 1);
+        while (freeFoods.Count > 0)
+        {
+            Food food = freeFoods.Pop();
+            if (food.go == null) continue;
+            if (Application.isPlaying) Object.Destroy(food.go);
+            else Object.DestroyImmediate(food.go);
+        }
     }
 
     public void AddFood(Vector2 pos, float energy)

@@ -128,6 +128,12 @@ public class FoodVariantTests
             Click("Follow");
             Call(inspection, "SelectFood", food);
             Assert.IsFalse((bool)inspection.GetType().GetProperty("Following").GetValue(inspection));
+            var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            inspection.GetType().GetField("pressedFood", flags).SetValue(inspection, food);
+            Call(inspection, "ForgetFood", food);
+            Assert.IsNull(inspection.GetType().GetField("inspectedFood", flags).GetValue(inspection));
+            Call(inspection, "CompleteClick");
+            Assert.IsNull(inspection.GetType().GetField("inspectedFood", flags).GetValue(inspection));
             Call(inspection, "SelectBacterium", cell);
             Click("Follow");
             var pressed = inspection.GetType().GetField("pressedCell", BindingFlags.NonPublic | BindingFlags.Instance);
@@ -152,6 +158,100 @@ public class FoodVariantTests
             Object.DestroyImmediate(config);
             Object.DestroyImmediate(host);
         }
+    }
+
+    [Test]
+    public void FoodPoolReusesCompleteBodyAndClearsOldClaims()
+    {
+        var config = ScriptableObject.CreateInstance(GameType("BalanceConfig"));
+        var root = new GameObject("Food pool test");
+        try
+        {
+            var random = New("SimulationRandom", 41);
+            var physics = New("BacteriaPhysics", random);
+            var foods = ListOf("Food");
+            var system = New("BacteriaFoodSystem", foods, new Sprite[7], New("SimulationMap"), config, random);
+            Set(system, "OnFoodCreated", (Action<object>)(f => Call(physics, "AttachFoodBody", f, root.transform)));
+            Set(system, "OnFoodReleased", (Action<object>)(f => Call(physics, "ReleaseFoodBody", f)));
+            Call(system, "SpawnDeathFood", New("Bacterium"), 12f);
+            var food = foods[0];
+            var body = (GameObject)Get(food, "go");
+            var rb = (Rigidbody2D)Get(food, "rb");
+            var col = (CircleCollider2D)Get(food, "col");
+            var agent = Get(food, "agent");
+            int count = root.transform.childCount;
+            Assert.Greater(rb.linearVelocity.magnitude, 0f);
+            var cell = TestCell();
+            var claims = (IList)Get(food, "claimants");
+            claims.Add(cell);
+            Set(cell, "targetFood", food);
+            Set(food, "visualSpawnTime", 12f);
+            Set(food, "visualSpin", 5f);
+            Set(food, "eaterId", 1L);
+            Set(food, "isMutagen", true);
+            Call(system, "RemoveFood", food);
+            Call(system, "RemoveFood", food);
+            Assert.IsNull(Get(cell, "targetFood"));
+            Assert.IsEmpty(claims);
+            Assert.IsFalse(body.activeSelf);
+            Assert.IsFalse(rb.simulated);
+            Assert.IsNull(Get(agent, "food"));
+
+            Call(random, "Reset", 41);
+            Set(config, "foodRadius", 0.23f);
+            Call(system, "AddFood", Vector2.one, 17f);
+            var next = foods[foods.Count - 1];
+            Assert.AreSame(food, next);
+            Assert.AreSame(claims, Get(next, "claimants"));
+            Assert.AreSame(body, Get(next, "go"));
+            Assert.AreSame(rb, Get(next, "rb"));
+            Assert.AreSame(col, Get(next, "col"));
+            Assert.AreSame(agent, Get(next, "agent"));
+            Assert.AreSame(next, Get(agent, "food"));
+            Assert.AreEqual(count, root.transform.childCount);
+            Assert.IsTrue(body.activeSelf && rb.simulated);
+            Assert.AreEqual(Vector2.one, rb.position);
+            Assert.AreEqual(Vector2.zero, rb.linearVelocity);
+            Assert.AreEqual(0.23f, col.radius);
+            Assert.AreEqual(17f, Get(next, "amount"));
+            Assert.AreEqual(false, Get(next, "isMutagen"));
+            Assert.AreEqual(0L, Get(next, "eaterId"));
+            Assert.AreEqual(-1f, Get(next, "visualSpawnTime"));
+            Assert.AreEqual(0f, Get(next, "visualSpin"));
+            Call(system, "AddFood", Vector2.zero, 2f);
+            Assert.AreNotSame(next, foods[foods.Count - 1], "Duplicate removal must not return a live item.");
+            Call(system, "RemoveFood", next);
+            Call(system, "Clear");
+            Assert.IsEmpty(foods);
+            Assert.AreEqual(0, root.transform.childCount);
+        }
+        finally
+        {
+            Object.DestroyImmediate(root);
+            Object.DestroyImmediate(config);
+        }
+    }
+
+    [Test]
+    public void DepletedFoodReturnsToPoolWithoutPhysics()
+    {
+        var config = ScriptableObject.CreateInstance(GameType("BalanceConfig"));
+        try
+        {
+            var foods = ListOf("Food");
+            var system = New("BacteriaFoodSystem", foods, new Sprite[7], New("SimulationMap"), config, New("SimulationRandom", 41));
+            Set(system, "UsePhysicsBodies", false);
+            Call(system, "AddFood", Vector2.zero, 0f);
+            var food = foods[0];
+            Set(food, "eaterId", 1L);
+            Call(system, "Update", 0f);
+            Assert.IsEmpty(foods);
+            Call(system, "AddFood", Vector2.one, 13f);
+            Assert.AreSame(food, foods[0]);
+            Assert.AreEqual(0L, Get(food, "eaterId"));
+            Assert.IsNull(Get(food, "go"));
+        }
+        finally { Object.DestroyImmediate(config); }
     }
 
     [Test]

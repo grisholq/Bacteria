@@ -72,7 +72,6 @@ public sealed class BacteriaFeedingSystem
             Eaten?.Invoke(cell, food);
             food.eaterId = cell.teamId + 1;
             ReleaseClaim(cell);
-            ClearClaimants(food);
             foodSystem.RemoveFood(food);
         }
     }
@@ -91,17 +90,6 @@ public sealed class BacteriaFeedingSystem
         if (food == null) return;
         food.claimants.Add(cell);
         cell.targetFood = food;
-    }
-
-    private static void ClearClaimants(Food food)
-    {
-        for (int i = 0; i < food.claimants.Count; i++)
-        {
-            Bacterium claimant = food.claimants[i];
-            if (claimant != null && claimant.targetFood == food)
-                claimant.targetFood = null;
-        }
-        food.claimants.Clear();
     }
 
     private static bool IsClaimedByOtherAlly(Bacterium self, Food food)

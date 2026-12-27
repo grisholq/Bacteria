@@ -17,14 +17,13 @@ public sealed class BacteriaPhysics : IBacteriaPhysics
 
     private readonly SimulationRandom simulationRandom;
     private readonly Stack<Bacterium> freeCells = new Stack<Bacterium>();
-    private readonly Stack<GameObject> freeFoodBodies = new Stack<GameObject>();
 
     public BacteriaPhysics(SimulationRandom simulationRandom)
     {
         this.simulationRandom = simulationRandom;
     }
 
-    public void ClearPhysicsBodies(List<Bacterium> bacteria, List<Food> foods)
+    public void ClearBacteriumBodies(List<Bacterium> bacteria)
     {
         for (int i = 0; i < bacteria.Count; i++) ReleaseBacterium(bacteria[i]);
         while (freeCells.Count > 0)
@@ -38,7 +37,6 @@ public sealed class BacteriaPhysics : IBacteriaPhysics
             cell.rb = null;
             cell.col = null;
         }
-        for (int i = 0; i < foods.Count; i++) DestroyFoodBody(foods[i]);
     }
 
     public Bacterium RentBacterium() =>
@@ -106,66 +104,44 @@ public sealed class BacteriaPhysics : IBacteriaPhysics
 
     public void AttachFoodBody(Food food, Transform foodsRoot)
     {
-        if (food == null || food.go != null) return;
-
-        GameObject go;
-        Rigidbody2D rb;
-        CircleCollider2D col;
-        FoodPhysicsAgent agent;
-        if (freeFoodBodies.Count > 0)
+        if (food == null || (food.go != null && food.go.activeSelf)) return;
+        if (food.go == null)
         {
-            go = freeFoodBodies.Pop();
-            rb = go.GetComponent<Rigidbody2D>();
-            col = go.GetComponent<CircleCollider2D>();
-            agent = go.GetComponent<FoodPhysicsAgent>();
-        }
-        else
-        {
-            go = new GameObject("FoodBody");
-            go.layer = FoodLayer;
-
-            rb = go.AddComponent<Rigidbody2D>();
-            rb.bodyType = RigidbodyType2D.Dynamic;
-            rb.gravityScale = 0f;
-            rb.freezeRotation = true;
-            rb.linearDamping = 3f;
-            rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
-            rb.interpolation = RigidbodyInterpolation2D.Interpolate;
-
-            col = go.AddComponent<CircleCollider2D>();
-
-            agent = go.AddComponent<FoodPhysicsAgent>();
+            food.go = new GameObject("FoodBody");
+            food.go.SetActive(false);
+            food.go.layer = FoodLayer;
+            food.rb = food.go.AddComponent<Rigidbody2D>();
+            food.rb.bodyType = RigidbodyType2D.Dynamic;
+            food.rb.gravityScale = 0f;
+            food.rb.freezeRotation = true;
+            food.rb.linearDamping = 3f;
+            food.rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+            food.rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+            food.col = food.go.AddComponent<CircleCollider2D>();
+            food.agent = food.go.AddComponent<FoodPhysicsAgent>();
         }
 
-        go.SetActive(true);
-        go.transform.SetParent(foodsRoot, false);
-        go.transform.SetPositionAndRotation(new Vector3(food.pos.x, food.pos.y, 0f), Quaternion.identity);
-        go.transform.localScale = Vector3.one;
-        rb.simulated = true;
-        rb.position = food.pos;
-        rb.linearVelocity = food.vel;
-        col.radius = Mathf.Max(0.01f, food.radius);
-        agent.food = food;
-
-        food.go = go;
-        food.rb = rb;
-        food.col = col;
+        food.agent.food = food;
+        var transform = food.go.transform;
+        transform.SetParent(foodsRoot, false);
+        transform.SetPositionAndRotation(food.pos, Quaternion.identity);
+        transform.localScale = Vector3.one;
+        food.col.radius = Mathf.Max(0.01f, food.radius);
+        food.go.SetActive(true);
+        food.rb.simulated = true;
+        food.rb.position = food.pos;
+        food.rb.rotation = 0f;
+        food.rb.angularVelocity = 0f;
+        food.rb.linearVelocity = food.vel;
+        food.rb.WakeUp();
     }
 
-    public void DestroyFoodBody(Food food)
+    public void ReleaseFoodBody(Food food)
     {
-        if (food == null) return;
-        if (food.rb != null) food.rb.simulated = false;
-        if (food.go != null)
-        {
-            FoodPhysicsAgent agent = food.go.GetComponent<FoodPhysicsAgent>();
-            if (agent != null) agent.food = null;
-            food.go.SetActive(false);
-            freeFoodBodies.Push(food.go);
-        }
-        food.go = null;
-        food.rb = null;
-        food.col = null;
+        if (food.go == null) return;
+        food.rb.simulated = false;
+        food.agent.food = null;
+        food.go.SetActive(false);
     }
 
     public void SyncBacteriumFromBody(Bacterium cell)

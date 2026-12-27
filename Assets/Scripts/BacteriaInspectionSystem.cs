@@ -138,6 +138,20 @@ public sealed class BacteriaInspectionSystem
         return index;
     }
 
+    public void ForgetFood(Food food)
+    {
+        if (pressedFood == food)
+        {
+            pressedFood = null;
+            pendingClick = false;
+        }
+        if (inspectedFood == food)
+        {
+            inspectedFood = null;
+            target = Target.None;
+        }
+    }
+
     public void Clear()
     {
         pendingClick = false;

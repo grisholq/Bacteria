@@ -122,7 +122,7 @@ public sealed class BacteriumPoolTests
             Assert.AreNotSame(cell, Call(physics, "RentBacterium"), "Duplicate return");
             cells.Remove(cell);
             Call(physics, "ReleaseBacterium", cell);
-            Call(physics, "ClearPhysicsBodies", cells, ListOf("Food"));
+            Call(physics, "ClearBacteriumBodies", cells);
             Assert.AreEqual(0, root.transform.childCount);
             Assert.AreNotSame(cell, Call(physics, "RentBacterium"));
         }
