@@ -10,6 +10,16 @@ public static class BenchmarkResultsView
 {
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
     static readonly string[] Names = { "Кедр", "Сокол", "Атлас", "Маяк", "Ирис", "Лис", "Орион", "Риф" };
+    static readonly Color[] RunColors = {
+        VisualTokens.Ally, new Color32(255, 206, 104, 255), new Color32(201, 170, 255, 255),
+        VisualTokens.Mint, new Color32(255, 154, 198, 255)
+    };
+
+    static void TintRun(Button button, Color tint)
+    {
+        var focus = Color.Lerp(tint, Color.white, 0.45f);
+        UiFactory.SetColors(button, tint, focus, Color.Lerp(tint, VisualTokens.FieldDeep, 0.18f), focus);
+    }
 
     static string Code(BenchmarkResult run)
     {
@@ -158,7 +168,17 @@ public static class BenchmarkResultsView
         var rowButtons = new List<Button>();
         var codes = new Dictionary<BenchmarkResult, string>();
         var histories = new BenchmarkHistory[4];
-        var selected = new List<(int speed, BenchmarkResult run)>();
+        var selected = new List<(int speed, BenchmarkResult run, Color tint)>();
+        int Index(int speed, BenchmarkResult run) => selected.FindIndex(s => s.speed == speed && s.run == run);
+        void SelectRun(int speed, BenchmarkResult run)
+        {
+            foreach (var tint in RunColors)
+            {
+                if (selected.Exists(s => s.tint == tint)) continue;
+                selected.Add((speed, run, tint));
+                return;
+            }
+        }
         int selectedSpeed = 0;
         var countLabel = Label(panel.transform, "", 480, 80, 300, 40, 20, VisualTokens.Mint);
         var reset = UiFactory.CreateButton(panel.transform, "HistoryReset", "Сбросить",
@@ -175,7 +195,7 @@ public static class BenchmarkResultsView
                 Label(detail.transform, "Выберите замеры для сравнения", 480, 340, 550, 50, 20, Color.white);
                 return;
             }
-            Label(detail.transform, $"{codes[entry]} · ×{selected[0].speed} · {Date(entry)} · {entry.version}", 470, 158, panelWidth - 490, 30, 18, Color.white);
+            Label(detail.transform, $"{codes[entry]} · ×{selected[0].speed} · {Date(entry)} · {entry.version}", 470, 158, panelWidth - 490, 30, 18, selected[0].tint);
             if (!string.IsNullOrEmpty(entry.warning))
                 Label(detail.transform, entry.warning, 470, 192, 450, 24, 16, VisualTokens.Rival, name: "DetailWarning");
             Label(detail.transform, "Показатель", 470, 222, 175, 24, 15, VisualTokens.Ally);
@@ -204,14 +224,15 @@ public static class BenchmarkResultsView
             reset.interactable = selected.Count > 0;
             for (int i = 0; i < rowButtons.Count; i++)
             {
-                int index = selected.IndexOf((selectedSpeed, histories[selectedSpeed].entries[i]));
+                int index = Index(selectedSpeed, histories[selectedSpeed].entries[i]);
                 var button = rowButtons[i];
                 button.interactable = index >= 0 || selected.Count < 5;
                 var mark = button.transform.Find("Mark").GetComponent<Text>();
                 mark.text = index < 0 ? "–" : (index + 1).ToString();
-                mark.color = index < 0 ? VisualTokens.UiPaperEdge : VisualTokens.Mint;
-                UiFactory.SetColors(button, index < 0 ? VisualTokens.Surface : VisualTokens.FieldLit,
-                    focusColor, VisualTokens.Accent, focusColor, VisualTokens.Surface);
+                mark.color = index < 0 ? VisualTokens.UiPaperEdge : VisualTokens.FieldDeep;
+                button.transform.Find("RowText").GetComponent<Text>().color = index < 0 ? Color.white : VisualTokens.FieldDeep;
+                if (index >= 0) TintRun(button, selected[index].tint);
+                else UiFactory.SetColors(button, VisualTokens.Surface, focusColor, VisualTokens.Accent, focusColor, VisualTokens.Surface);
             }
             if (selected.Count < 2)
             {
@@ -265,8 +286,9 @@ public static class BenchmarkResultsView
                 int column = j;
                 var header = UiFactory.CreateButton(data, "RemoveRun" + j,
                     $"{codes[run]}\n{(j == 0 ? "База " : "")}×{item.speed}   ×",
-                    j == 0 ? VisualTokens.FieldLit : VisualTokens.Surface, focusColor,
-                    VisualTokens.Accent, tintBackground: false, fontSize: 15);
+                    item.tint, focusColor, VisualTokens.Accent, tintBackground: false, fontSize: 15,
+                    labelColor: VisualTokens.FieldDeep);
+                TintRun(header, item.tint);
                 var rect = (RectTransform)header.transform;
                 rect.sizeDelta = new Vector2(112, 52);
                 rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.up;
@@ -324,7 +346,7 @@ public static class BenchmarkResultsView
                 for (int n = 2; !used.Add(unique); n++) unique = code + "-" + n;
                 codes[entries[i]] = unique;
             }
-            if (first && entries.Count > 0) selected.Add((speed, entries[0]));
+            if (first && entries.Count > 0) SelectRun(speed, entries[0]);
             emptyLabel.rectTransform.gameObject.SetActive(entries.Count == 0);
             contentRect.sizeDelta = new Vector2(400, Math.Max(470, entries.Count * 62 + 8));
             scroll.verticalNormalizedPosition = 1f;
@@ -334,7 +356,7 @@ public static class BenchmarkResultsView
                 var row = new GameObject("HistoryRow" + i, typeof(Image), typeof(Button));
                 row.transform.SetParent(contentRect, false);
                 var img = row.GetComponent<Image>();
-                img.color = VisualTokens.Surface;
+                img.color = Color.white;
                 var rect = (RectTransform)row.transform;
                 rect.anchorMin = rect.anchorMax = new Vector2(0, 1);
                 rect.pivot = new Vector2(0, 1);
@@ -358,7 +380,9 @@ public static class BenchmarkResultsView
                 RowLabel($"{codes[entry]} · {Date(entry)} · {version}", "RowText", 34, 354);
                 btn.onClick.AddListener(() =>
                 {
-                    if (!selected.Remove((speed, entry)) && selected.Count < 5) selected.Add((speed, entry));
+                    int index = Index(speed, entry);
+                    if (index >= 0) selected.RemoveAt(index);
+                    else SelectRun(speed, entry);
                     Render();
                 });
                 rowButtons.Add(btn);

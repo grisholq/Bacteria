@@ -10,6 +10,7 @@ This project uses agent skills installed under `.opencode/skills/`.
 
 ## Core Rules
 
+- **Git** — Leave changes unstaged and uncommitted by default. Commit only when the user explicitly requests a commit. Push only when the user explicitly requests a push. This overrides automatic commit steps in all skills, including `incremental-implementation`. Occasionally suggest a commit at a meaningful milestone with a short lowercase English title (3–4 words).
 - **Build version rule**: every build auto-increments the patch version (see `BUILD_GUIDE.md` §5). After EVERY build, write the current version in the chat (e.g. «Версия сборки: 0.1.1»). Read it from `bundleVersion` in `ProjectSettings/ProjectSettings.asset` or the `[BuildVersion]` line in the build log — never from memory.
 - If a task matches a skill, invoke it with the `skill` tool before acting.
 - Skills are located in `.opencode/skills/<skill-name>/SKILL.md`.

@@ -1,57 +1,52 @@
 # Graph Report - Game  (2026-12-27)
 
 ## Corpus Check
-- 85 files · ~154,233 words
+- 85 files · ~154,380 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 136 file(s) not represented in the graph (top: .meta 97, .asset 31, .asmdef 4)
 - WARNING: 136 of 324 files seen (42%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 1158 nodes · 2687 edges · 76 communities (39 shown, 37 thin omitted)
-- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 192 edges (avg confidence: 0.85)
+- 1159 nodes · 2712 edges · 61 communities (37 shown, 24 thin omitted)
+- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 201 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `53ede424`
+- Built from commit: `72c2556d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- StartScreen.CreateUI
+- SimulationMap
 - unityengine
 - SimulationWorldFactory
-- BacteriaSim
-- BacteriaMovement.UpdateMovement
+- BacteriaFoodSystem
+- BacteriumStatusTests
 - SimulationRandom
 - PlaybackHint
-- BacteriaDivision
+- Bacterium
 - StartScreen
 - CellEffects
-- Transform
+- BacteriaSimulationSpeedStateTests
 - BenchmarkRun
 - SimulationSettings
 - manifest.json
 - GameLogger
-- BacteriaSim.Update
+- BacteriaSim.Awake
 - BuildScript.cs
 - Bacterium
 - BacteriaInspectionSystem
 - BacteriaPhysics
 - Test
-- BacteriaRenderSystem
 - BenchmarkRun.Finish
-- BacteriumStatus
 - FrameStatistics
-- SettingsStore.Load
 - BenchmarkResult
 - Vector2
 - BenchmarkHistory
 - Type
 - FoodVariantTests
-- BacteriaSimulationSpeedSystem
 - AnimState
 - com.unity.modules.jsonserialize@1.0.0
-- MovementAccelerationTests
 - com.unity.modules.assetbundle
 - com.unity.modules.audio@1.0.0
 - com.unity.modules.physics@1.0.0
@@ -59,28 +54,22 @@
 - com.unity.modules.imageconversion
 - dependencies
 - SimulationMapTests
-- InspectionView
 - Text
-- RectTransform
 - dependencies
 - packages-lock.json
 - com.unity.modules.unitywebrequest@1.0.0
 - WanderDirectionSelectorTests
 - com.unity.ext.nunit
 - com.unity.modules.imgui@1.0.0
-- BacteriaVisualTimerTests
 - com.unity.modules.uielements@1.0.0
 - SettingsStoreTests
 - BacteriaEnergySystemTests
-- BacteriaMovementTests
 - BacteriumAiTimingTests
 - com.unity.modules.physicscore2d@1.0.0
 - CellContrastTests
 - chisle_audit.py
-- IBacteriaMovement
 - com.unity.modules.particlesystem
-- CombatPolicy
-- UpgradeType
+- BacteriaSim
 - audit-a11y.sh
 - quality-gate.mjs
 - idea-refine.sh
@@ -104,95 +93,99 @@
   Assets/Scripts/BenchmarkRun.cs → Assets/Scripts/Settings/FrameStatistics.cs
 - `BacteriaSim` --calls--> `SimulationMap`  [INFERRED]
   Assets/Scripts/BacteriaSim.cs → Assets/Scripts/SimulationMap.cs
-- `BacteriaSim` --references--> `BacteriaSimulationSpeedSystem`  [EXTRACTED]
-  Assets/Scripts/BacteriaSim.cs → Assets/Scripts/BacteriaSimulationSpeedSystem.cs
-- `BacteriaSimulationSpeedSystem` --calls--> `BacteriaSimulationSpeedState`  [INFERRED]
-  Assets/Scripts/BacteriaSimulationSpeedSystem.cs → Assets/Scripts/Settings/BacteriaSimulationSpeedState.cs
+- `BacteriaSim` --references--> `BenchmarkRun`  [EXTRACTED]
+  Assets/Scripts/BacteriaSim.cs → Assets/Scripts/BenchmarkRun.cs
+- `StartScreen` --references--> `SimulationSettings`  [EXTRACTED]
+  Assets/Scripts/StartScreen.cs → Assets/Scripts/Settings/SimulationSettings.cs
 
 ## Import Cycles
 - None detected.
 
-## Communities (76 total, 37 thin omitted)
+## Communities (61 total, 24 thin omitted)
+
+### Community 0 - "SimulationMap"
+Cohesion: 0.18
+Nodes (5): SimulationMap, Bounds, PlayableBounds, Size, SpawnArea
+
+### Community 1 - "unityengine"
+Cohesion: 0.06
+Nodes (9): CombatPolicy, Fight, Flee, Situational, UpgradeType, EnergyCapacity, FoodSearch, Speed (+1 more)
 
 ### Community 2 - "SimulationWorldFactory"
-Cohesion: 0.07
-Nodes (13): SimulationMap, Bounds, Size, SpawnArea, SimulationWorldFactory, CellSprites, CellsRoot, CoreSprite (+5 more)
+Cohesion: 0.06
+Nodes (16): BacteriaRenderSystem, LivingBackground, Shape, Dust, Haze, Rod, Strand, SimulationWorldFactory (+8 more)
 
-### Community 3 - "BacteriaSim"
-Cohesion: 0.08
-Nodes (7): BacteriaLifecycleSystem, BacteriaSim, BacteriaFoodSystem, InsetBounds, WorldBounds, BalanceConfig, PlayableBounds
+### Community 3 - "BacteriaFoodSystem"
+Cohesion: 0.22
+Nodes (3): BacteriaFoodSystem, InsetBounds, WorldBounds
 
 ### Community 5 - "SimulationRandom"
-Cohesion: 0.27
-Nodes (3): BacteriaCombat, BacteriaPhysicsAgent, IBacteriaCombat
+Cohesion: 0.13
+Nodes (5): BacteriaCombat, BacteriaPhysicsAgent, IBacteriaCombat, SimulationRandom, BacteriumAiTiming
 
 ### Community 6 - "PlaybackHint"
-Cohesion: 0.08
-Nodes (5): BenchmarkResultsView, HistoryScrollFocus, BenchmarkSpeedPicker, FoodPhysicsAgent, PlaybackHint
+Cohesion: 0.07
+Nodes (10): HistoryScrollFocus, BacteriaSimulationSpeedSystem, Multiplier, Paused, BenchmarkSpeedPicker, PlaybackHint, BacteriaSimulationSpeedState, Multiplier (+2 more)
+
+### Community 7 - "Bacterium"
+Cohesion: 0.12
+Nodes (5): BacteriaDivision, BacteriaLifecycleSystem, Bacterium, VisualPosition, IBacteriaDivision
 
 ### Community 8 - "StartScreen"
-Cohesion: 0.08
-Nodes (20): StartScreen, BenchmarkSpeed, EnemyDivisionChance, EnemyEnergyCapacity, EnemySearchRadius, EnemySpeed, EnemyStartCount, FoodEnergy (+12 more)
+Cohesion: 0.05
+Nodes (25): BenchmarkResultsView, CulturePreview, InspectionView, StartScreen, BenchmarkSpeed, EnemyDivisionChance, EnemyEnergyCapacity, EnemySearchRadius (+17 more)
 
 ### Community 9 - "CellEffects"
-Cohesion: 0.15
+Cohesion: 0.18
 Nodes (9): CellEffects, Effect, Kind, Bridge, Eat, Shell, Shock, Spark (+1 more)
 
 ### Community 11 - "BenchmarkRun"
-Cohesion: 0.10
+Cohesion: 0.11
 Nodes (12): BenchmarkRun, Baseline, Births, Bodies, Done, HistoryWarning, Invalid, Physics (+4 more)
 
 ### Community 12 - "SimulationSettings"
-Cohesion: 0.12
-Nodes (15): SimulationSettings, EnemyDivisionChance, EnemyEnergyCapacity, EnemySearchRadius, EnemySpeed, EnemyStartCount, FoodEnergy, FoodSpawnRate (+7 more)
+Cohesion: 0.09
+Nodes (17): SettingsStore, SimulationSettings, EnemyDivisionChance, EnemyEnergyCapacity, EnemySearchRadius, EnemySpeed, EnemyStartCount, FoodEnergy (+9 more)
 
 ### Community 13 - "manifest.json"
 Cohesion: 0.05
 Nodes (57): dependencies, com.demigiant.dotween@https://github.com/nikunjkareliya/com..., com.unity.modules.accessibility@1.0.0, com.unity.modules.adaptiveperformance@1.0.0, com.unity.modules.animation@1.0.0, com.unity.modules.assetbundle@1.0.0, com.unity.modules.audio@1.0.0, com.unity.modules.imageconversion@1.0.0 (+49 more)
+
+### Community 15 - "BacteriaSim.Awake"
+Cohesion: 0.17
+Nodes (3): BacteriaCameraController, Panned, BalanceConfig
 
 ### Community 16 - "BuildScript.cs"
 Cohesion: 0.13
 Nodes (4): BuildScript, BumpVersionOnBuild, callbackOrder, BuildVersion
 
 ### Community 17 - "Bacterium"
-Cohesion: 0.11
-Nodes (6): BacteriaFeedingSystem, BenchmarkPhysics, Bacterium, VisualPosition, Food, SpriteIndex
+Cohesion: 0.16
+Nodes (5): BacteriaFeedingSystem, BenchmarkPhysics, Food, SpriteIndex, FoodPhysicsAgent
 
 ### Community 18 - "BacteriaInspectionSystem"
-Cohesion: 0.09
-Nodes (10): BacteriaDebugGizmos, BacteriaInspectionSystem, CanAct, Following, InspectedBacterium, Target, Bacterium, Food (+2 more)
+Cohesion: 0.06
+Nodes (18): BacteriaDebugGizmos, BacteriaInspectionSystem, CanAct, Following, InspectedBacterium, Target, Bacterium, Food (+10 more)
 
 ### Community 19 - "BacteriaPhysics"
-Cohesion: 0.07
+Cohesion: 0.09
 Nodes (20): BacteriaPhysics, BacteriaLayer, BattleDamageCooldown, BattleImpulse, BoundsLayer, BoundsWallThickness, CellRadius, DamageFlashDuration (+12 more)
 
-### Community 20 - "Test"
-Cohesion: 0.11
-Nodes (3): BacteriaSimulationSpeedStateTests, BacteriumStatusTests, BenchmarkTests
-
-### Community 21 - "BacteriaRenderSystem"
-Cohesion: 0.10
-Nodes (8): SimulationPlaybackTests, BacteriaRenderSystem, LivingBackground, Shape, Dust, Haze, Rod, Strand
-
 ### Community 22 - "BenchmarkRun.Finish"
-Cohesion: 0.23
+Cohesion: 0.24
 Nodes (3): BenchmarkHistoryStore, LastSpeed, BenchmarkProfile
 
-### Community 23 - "BacteriumStatus"
-Cohesion: 0.22
-Nodes (8): BacteriumStatus, Attacking, Dividing, Dying, Fleeing, Moving, BacteriumStatusLabels, BacteriumStatusResolver
-
 ### Community 24 - "FrameStatistics"
-Cohesion: 0.17
+Cohesion: 0.18
 Nodes (6): FrameStatistics, AverageFps, Count, MaxFps, MinFps, Seconds
 
 ### Community 27 - "Vector2"
-Cohesion: 0.22
-Nodes (6): BacteriaMovement, TargetEnemyCacheDuration, WanderTimerMax, WanderTimerMin, WorldBoundaryMargin, WanderDirectionSelector
+Cohesion: 0.12
+Nodes (11): BacteriaMovement, TargetEnemyCacheDuration, WanderTimerMax, WanderTimerMin, WorldBoundaryMargin, IBacteriaMovement, TargetEnemyCacheDuration, WanderTimerMax (+3 more)
 
-### Community 31 - "BacteriaSimulationSpeedSystem"
-Cohesion: 0.18
-Nodes (7): BacteriaSimulationSpeedSystem, Multiplier, Paused, BacteriaSimulationSpeedState, Multiplier, Paused, TimeScale
+### Community 29 - "Type"
+Cohesion: 0.07
+Nodes (8): BacteriaCombatTests, BacteriaFeedingSystemTests, BacteriaMovementTests, BacteriaVisualTimerTests, CellType, BuildVersionTests, MovementAccelerationTests, SimulationPlaybackTests
 
 ### Community 32 - "AnimState"
 Cohesion: 0.50
@@ -254,41 +247,29 @@ Nodes (10): depth, source, version, dependencies, depth, source, version, com.un
 Cohesion: 0.29
 Nodes (7): dependencies, dependencies, depth, source, version, com.unity.modules.physicscore2d@1.0.0, com.unity.modules.physicscore2d
 
-### Community 64 - "IBacteriaMovement"
-Cohesion: 0.40
-Nodes (5): IBacteriaMovement, TargetEnemyCacheDuration, WanderTimerMax, WanderTimerMin, WorldBoundaryMargin
-
 ### Community 65 - "com.unity.modules.particlesystem"
 Cohesion: 0.40
 Nodes (5): dependencies, depth, source, version, com.unity.modules.particlesystem
 
-### Community 67 - "CombatPolicy"
-Cohesion: 0.50
-Nodes (4): CombatPolicy, Fight, Flee, Situational
-
-### Community 68 - "UpgradeType"
-Cohesion: 0.50
-Nodes (4): UpgradeType, EnergyCapacity, FoodSearch, Speed
-
 ## Knowledge Gaps
-- **134 isolated node(s):** `Default`, `Protanopia`, `Deuteranopia`, `Tritanopia`, `HighContrast` (+129 more)
+- **134 isolated node(s):** `Baseline`, `Births`, `Bodies`, `Done`, `HistoryWarning` (+129 more)
   These have ≤1 connection - possible missing edges. (Counts symbols only; 308 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **37 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **24 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `BacteriaSim` connect `BacteriaSim` to `StartScreen.CreateUI`, `unityengine`, `SimulationWorldFactory`, `BacteriaMovement.UpdateMovement`, `SimulationRandom`, `PlaybackHint`, `BacteriaDivision`, `StartScreen`, `CellEffects`, `BenchmarkRun`, `BacteriaSim.Update`, `Bacterium`, `BacteriaInspectionSystem`, `BacteriaPhysics`, `BacteriaRenderSystem`, `BacteriaSimulationSpeedSystem`, `InspectionView`, `Text`, `IBacteriaMovement`, `BacteriaSim.OnDestroy`?**
-  _High betweenness centrality (0.109) - this node is a cross-community bridge._
+- **Why does `Bacterium` connect `Bacterium` to `unityengine`, `SimulationWorldFactory`, `BacteriaFoodSystem`, `SimulationRandom`, `PlaybackHint`, `StartScreen`, `CellEffects`, `GameLogger`, `Bacterium`, `BacteriaInspectionSystem`, `BacteriaPhysics`, `Vector2`, `AnimState`, `BacteriaSim.Update`, `BacteriaSim`?**
+  _High betweenness centrality (0.100) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `Bacterium` (e.g. with `BacteriaDivision.StartDivisionAnimation()` and `BacteriaSim.CreateBacterium()`) actually correct?**
   _`Bacterium` has 2 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `Default`, `Protanopia`, `Deuteranopia` to the rest of the system?**
+- **What connects `Baseline`, `Births`, `Bodies` to the rest of the system?**
   _134 weakly-connected nodes found - possible missing edges._
-- **Should `SimulationWorldFactory` be split into smaller, more focused modules?**
-  _Cohesion score 0.07053140096618357 - nodes in this community are weakly interconnected._
-- **Why does `Bacterium` connect `Bacterium` to `unityengine`, `BacteriaSim`, `BacteriaMovement.UpdateMovement`, `SimulationRandom`, `PlaybackHint`, `BacteriaDivision`, `CellEffects`, `GameLogger`, `BacteriaInspectionSystem`, `BacteriaPhysics`, `BacteriaRenderSystem`, `BacteriumStatus`, `Vector2`, `AnimState`, `InspectionView`?**
-  _High betweenness centrality (0.080) - this node is a cross-community bridge._
+- **Should `unityengine` be split into smaller, more focused modules?**
+  _Cohesion score 0.05765765765765766 - nodes in this community are weakly interconnected._
+- **Why does `BacteriaSim` connect `BacteriaSim` to `SimulationMap`, `unityengine`, `SimulationWorldFactory`, `BacteriaFoodSystem`, `SimulationRandom`, `PlaybackHint`, `Bacterium`, `StartScreen`, `CellEffects`, `BenchmarkRun`, `BacteriaSim.Awake`, `Bacterium`, `BacteriaInspectionSystem`, `BacteriaPhysics`, `Vector2`, `BacteriaSim.Update`?**
+  _High betweenness centrality (0.100) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `BacteriaSim` (e.g. with `SimulationMap` and `SimulationMap.SimulationMap()`) actually correct?**
   _`BacteriaSim` has 2 INFERRED edges - model-reasoned connections that need verification._
-- **Should `BacteriaSim` be split into smaller, more focused modules?**
-  _Cohesion score 0.07510204081632653 - nodes in this community are weakly interconnected._
+- **Should `SimulationWorldFactory` be split into smaller, more focused modules?**
+  _Cohesion score 0.06298701298701298 - nodes in this community are weakly interconnected._
