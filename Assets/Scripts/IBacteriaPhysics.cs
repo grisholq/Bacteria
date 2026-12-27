@@ -5,9 +5,9 @@ using UnityEngine;
 public interface IBacteriaPhysics
 {
     void ClearPhysicsBodies(System.Collections.Generic.List<Bacterium> bacteria, System.Collections.Generic.List<Food> foods);
-    void AttachBacteriumBody(Bacterium cell, Vector2 position, Transform cellsRoot, System.Collections.Generic.List<Bacterium> allBacteria, System.Collections.Generic.List<Food> allFoods);
+    void AttachBacteriumBody(Bacterium cell, Vector2 position, Transform cellsRoot, System.Collections.Generic.List<Bacterium> allBacteria);
     void DestroyBacteriumBody(Bacterium cell);
-    void AttachFoodBody(Food food, Transform foodsRoot, System.Collections.Generic.List<Bacterium> allBacteria, System.Collections.Generic.List<Food> allFoods);
+    void AttachFoodBody(Food food, Transform foodsRoot);
     void DestroyFoodBody(Food food);
     void SyncBacteriumFromBody(Bacterium cell);
     void SyncPhysicsState(System.Collections.Generic.List<Bacterium> bacteria, System.Collections.Generic.List<Food> foods);

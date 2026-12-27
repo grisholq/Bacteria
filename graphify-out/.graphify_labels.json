@@ -1,5 +1,4 @@
 {
-  "5": "SimulationRandom",
   "6": "PlaybackHint",
   "9": "CellEffects",
   "11": "BenchmarkRun",
@@ -9,6 +8,5 @@
   "22": "BenchmarkRun.Finish",
   "24": "FrameStatistics",
   "26": "BenchmarkResult",
-  "28": "BenchmarkHistory",
-  "32": "AnimState"
+  "28": "BenchmarkHistory"
 }

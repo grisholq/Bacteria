@@ -12,10 +12,10 @@
     "semantic_hash": "7843e9f6f673da2dc340e098dd7d1f6b"
   },
   "Assets/Scripts/BacteriaDivision.cs": {
-    "mtime": 1798197947.8472793,
-    "seen": 1798321585.5978506,
-    "ast_hash": "32b05c66f97e64d3f7d0fbe9e001392a",
-    "semantic_hash": "32b05c66f97e64d3f7d0fbe9e001392a"
+    "mtime": 1798375946.5293233,
+    "seen": 1798375955.8460083,
+    "ast_hash": "c50c0b2dc574ded0325f4704794913a4",
+    "semantic_hash": ""
   },
   "Assets/Scripts/BacteriaFeedingSystem.cs": {
     "mtime": 1798293544.8025036,
@@ -42,10 +42,10 @@
     "semantic_hash": "49d1842b872c723466975b2c147b0945"
   },
   "Assets/Scripts/BacteriaPhysics.cs": {
-    "mtime": 1798297094.146224,
-    "seen": 1798321585.5978506,
-    "ast_hash": "cb8196cb0fd075e3189549118fbbc954",
-    "semantic_hash": "cb8196cb0fd075e3189549118fbbc954"
+    "mtime": 1798375946.5269506,
+    "seen": 1798375955.8460083,
+    "ast_hash": "61b6702211b3b2f1950db5d8bd8196d3",
+    "semantic_hash": ""
   },
   "Assets/Scripts/BacteriaPhysicsAgent.cs": {
     "mtime": 1797677098.0996056,
@@ -78,10 +78,10 @@
     "semantic_hash": "f35661f7e73974f01c1d24a85bd22ad2"
   },
   "Assets/Scripts/BacteriaSim.cs": {
-    "mtime": 1798295739.1577647,
-    "seen": 1798321585.5978506,
-    "ast_hash": "6d039cca1fcd4d35bf7d08a15750cb89",
-    "semantic_hash": "6d039cca1fcd4d35bf7d08a15750cb89"
+    "mtime": 1798375946.5293233,
+    "seen": 1798375955.8460083,
+    "ast_hash": "f7fba037945c6791fe752df08e661b66",
+    "semantic_hash": ""
   },
   "Assets/Scripts/BacteriaSimulationSpeedSystem.cs": {
     "mtime": 1798293160.1050766,
@@ -168,10 +168,10 @@
     "semantic_hash": "db7b34bd0bd36d5c5e840e37dac6517f"
   },
   "Assets/Scripts/IBacteriaPhysics.cs": {
-    "mtime": 1797867907.1447513,
-    "seen": 1798321585.5978506,
-    "ast_hash": "01fc79eef3e3e8bc72baeae019ae3877",
-    "semantic_hash": "01fc79eef3e3e8bc72baeae019ae3877"
+    "mtime": 1798375946.5283284,
+    "seen": 1798375955.8460083,
+    "ast_hash": "d4f145760982f2fb998eccab0a5723e0",
+    "semantic_hash": ""
   },
   "Assets/Scripts/InspectionView.cs": {
     "mtime": 1798196522.272885,
@@ -882,9 +882,9 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1798322843.6577163,
-    "seen": 1798375075.043107,
-    "ast_hash": "38512aaa69f4ed750bc77dd4191ffb46",
+    "mtime": 1798375588.257834,
+    "seen": 1798375955.8460083,
+    "ast_hash": "33912e93eef11c774a6b115d084df479",
     "semantic_hash": ""
   },
   "BUILD_GUIDE.md": {

@@ -139,7 +139,7 @@ public class BacteriaSim : MonoBehaviour
             foodSystem.OnFoodCreated = f =>
             {
                 benchmark?.PrepareFood(f);
-                physics.AttachFoodBody(f, benchmark?.Bodies ?? worldFactory.FoodsRoot, bacteria, foods);
+                physics.AttachFoodBody(f, benchmark?.Bodies ?? worldFactory.FoodsRoot);
             };
             foodSystem.OnFoodDestroyed = f => physics.DestroyFoodBody(f);
         }
@@ -780,7 +780,7 @@ public class BacteriaSim : MonoBehaviour
             divisionChanceMax = divisionChanceMax
         };
 
-        physics.AttachBacteriumBody(b, position, benchmark?.Bodies ?? worldFactory.CellsRoot, bacteria, foods);
+        physics.AttachBacteriumBody(b, position, benchmark?.Bodies ?? worldFactory.CellsRoot, bacteria);
         physics.SetCollisionHandler(b, this);
         return b;
     }

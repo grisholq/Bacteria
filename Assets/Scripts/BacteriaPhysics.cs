@@ -29,7 +29,7 @@ public sealed class BacteriaPhysics : IBacteriaPhysics
         for (int i = 0; i < foods.Count; i++) DestroyFoodBody(foods[i]);
     }
 
-    public void AttachBacteriumBody(Bacterium cell, Vector2 position, Transform cellsRoot, List<Bacterium> allBacteria, List<Food> allFoods)
+    public void AttachBacteriumBody(Bacterium cell, Vector2 position, Transform cellsRoot, List<Bacterium> allBacteria)
     {
         if (cell == null || cell.go != null) return;
 
@@ -69,13 +69,6 @@ public sealed class BacteriaPhysics : IBacteriaPhysics
                     Physics2D.IgnoreCollision(col, other.col, true);
             }
         }
-        if (allFoods != null)
-        {
-            for (int i = 0; i < allFoods.Count; i++)
-            {
-                if (allFoods[i].col != null) Physics2D.IgnoreCollision(col, allFoods[i].col, true);
-            }
-        }
     }
 
     public void DestroyBacteriumBody(Bacterium cell)
@@ -89,7 +82,7 @@ public sealed class BacteriaPhysics : IBacteriaPhysics
         cell.col = null;
     }
 
-    public void AttachFoodBody(Food food, Transform foodsRoot, List<Bacterium> allBacteria, List<Food> allFoods)
+    public void AttachFoodBody(Food food, Transform foodsRoot)
     {
         if (food == null || food.go != null) return;
 
@@ -135,16 +128,6 @@ public sealed class BacteriaPhysics : IBacteriaPhysics
         food.go = go;
         food.rb = rb;
         food.col = col;
-
-        for (int i = 0; i < allBacteria.Count; i++)
-        {
-            if (allBacteria[i].col != null) Physics2D.IgnoreCollision(col, allBacteria[i].col, true);
-        }
-        for (int i = 0; i < allFoods.Count; i++)
-        {
-            Food other = allFoods[i];
-            if (other != food && other.col != null) Physics2D.IgnoreCollision(col, other.col, true);
-        }
     }
 
     public void DestroyFoodBody(Food food)

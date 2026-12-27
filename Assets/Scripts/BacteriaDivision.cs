@@ -79,7 +79,7 @@ public class BacteriaDivision : IBacteriaDivision
             divisionChanceMax = parent.divisionChanceMax
         };
 
-        physics.AttachBacteriumBody(child, childPos, cellsRoot, allBacteria, null);
+        physics.AttachBacteriumBody(child, childPos, cellsRoot, allBacteria);
         var parentAgent = parent.go != null ? parent.go.GetComponent<BacteriaPhysicsAgent>() : null;
         if (parentAgent != null) physics.SetCollisionHandler(child, parentAgent.sim);
 
