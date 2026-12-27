@@ -83,6 +83,48 @@ public class InterfaceTests
     }
 
     [Test]
+    public void HistoryComparisonSelectionAcrossSpeeds()
+    {
+        var host = new GameObject("Selection test");
+        var menu = host.AddComponent(Type.GetType("StartScreen, Assembly-CSharp", true));
+        var history = new BenchmarkHistory();
+        for (int i = 5; i >= 0; i--) history.Push(HistorySample("1", 100 + i * 10, ticks: DateTime.Today.Ticks + i));
+        var other = new BenchmarkHistory();
+        other.Push(HistorySample("2", 220));
+        try
+        {
+            ShowHistory(menu, 1, speed => speed == 1 ? history : other);
+            var panel = GameObject.Find("BenchmarkHistory").transform.Find("Panel");
+            UnityEngine.UI.Button Row(int i) => panel.Find("HistoryRows/Content/HistoryRow" + i).GetComponent<UnityEngine.UI.Button>();
+            void Click(string name) => GameObject.Find(name).GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            Row(1).onClick.Invoke();
+            CollectionAssert.Contains(HistoryTexts(), "Выбрано 2 из 5");
+            CollectionAssert.Contains(HistoryTexts(), "+10.00%");
+            foreach (var metric in BenchmarkResult.Labels) CollectionAssert.Contains(HistoryTexts(), metric);
+            Click("HistorySpeed2");
+            Row(0).onClick.Invoke();
+            CollectionAssert.Contains(HistoryTexts(), "Выбрано 3 из 5");
+            Click("HistorySpeed1");
+            Row(2).onClick.Invoke();
+            Row(3).onClick.Invoke();
+            CollectionAssert.Contains(HistoryTexts(), "Выбрано 5 из 5");
+            Assert.IsFalse(Row(4).interactable);
+            Click("RemoveRun0");
+            Assert.IsTrue(Row(4).interactable);
+            CollectionAssert.Contains(HistoryTexts(), "+100.00%");
+            Click("HistoryReset");
+            CollectionAssert.Contains(HistoryTexts(), "Выбрано 0 из 5");
+            Row(3).onClick.Invoke();
+            CollectionAssert.Contains(HistoryTexts(), "К пред.");
+        }
+        finally
+        {
+            Object.DestroyImmediate(GameObject.Find("BenchmarkHistory"));
+            Object.DestroyImmediate(host);
+        }
+    }
+
+    [Test]
     public void HistoryDetailShowsIncompatibleWarningAndDashes()
     {
         var host = new GameObject("History warning test");

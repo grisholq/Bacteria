@@ -46,7 +46,7 @@ public static class BenchmarkResultsView
         canvas.sortingOrder = 110;
         var scaler = root.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1280, 900);
+        scaler.referenceResolution = new Vector2(1320, 900);
         scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         var dim = new GameObject("Overlay", typeof(Image)).GetComponent<Image>();
         dim.transform.SetParent(root.transform, false);
@@ -57,7 +57,7 @@ public static class BenchmarkResultsView
         panel.sprite = UISprites.Rounded(18);
         panel.type = Image.Type.Sliced;
         panel.color = VisualTokens.Panel;
-        panel.rectTransform.sizeDelta = new Vector2(960, 786);
+        panel.rectTransform.sizeDelta = new Vector2(1280, 850);
 
         // Local label in panel coordinates: y grows downward from the panel top.
         Text Label(Transform parent, string text, float x, float y, float width, float height, int font, Color color,
@@ -69,7 +69,7 @@ public static class BenchmarkResultsView
             var rect = label.rectTransform;
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
             rect.sizeDelta = new Vector2(width, height);
-            rect.anchoredPosition = new Vector2(x + width / 2 - 480, 393 - y - height / 2);
+            rect.anchoredPosition = new Vector2(x + width / 2 - 640, 425 - y - height / 2);
             return label;
         }
 
@@ -89,6 +89,7 @@ public static class BenchmarkResultsView
             for (int i = parent.childCount - 1; i >= 0; i--)
             {
                 var child = parent.GetChild(i).gameObject;
+                child.SetActive(false);
                 if (Application.isPlaying) UnityEngine.Object.Destroy(child); else UnityEngine.Object.DestroyImmediate(child);
             }
         }
@@ -101,7 +102,7 @@ public static class BenchmarkResultsView
                 radius: 8f, fontSize: 19, labelColor: Color.white);
             var rect = (RectTransform)btn.transform;
             rect.sizeDelta = new Vector2(130, 40);
-            rect.anchoredPosition = new Vector2(40 + (s - 1) * 140 + 65 - 480, 393 - 100);
+            rect.anchoredPosition = new Vector2(40 + (s - 1) * 140 + 65 - 640, 425 - 100);
             speedButtons[s] = btn;
         }
         var errorLabel = Label(panel.transform, "", 40, 124, 880, 24, 16, VisualTokens.Rival, name: "HistoryError");
@@ -110,7 +111,7 @@ public static class BenchmarkResultsView
         viewportGo.transform.SetParent(panel.transform, false);
         var viewportRect = viewportGo.AddComponent<RectTransform>();
         viewportRect.sizeDelta = new Vector2(400, 470);
-        viewportRect.anchoredPosition = new Vector2(-240, 393 - 158 - 235);
+        viewportRect.anchoredPosition = new Vector2(-400, 425 - 158 - 235);
         viewportGo.AddComponent<Image>().color = new Color(1, 1, 1, 0.04f);
         viewportGo.AddComponent<RectMask2D>();
         var contentGo = new GameObject("Content");
@@ -129,7 +130,7 @@ public static class BenchmarkResultsView
         barGo.transform.SetParent(panel.transform, false);
         var barRect = barGo.AddComponent<RectTransform>();
         barRect.sizeDelta = new Vector2(14, 470);
-        barRect.anchoredPosition = new Vector2(-240 + 207, 393 - 158 - 235);
+        barRect.anchoredPosition = new Vector2(-400 + 207, 425 - 158 - 235);
         barGo.AddComponent<Image>().color = VisualTokens.Surface;
         var handleGo = new GameObject("Handle");
         handleGo.transform.SetParent(barGo.transform, false);
@@ -151,13 +152,24 @@ public static class BenchmarkResultsView
         UiFactory.StretchFull(detail.GetComponent<RectTransform>());
 
         var rowButtons = new List<Button>();
-        var rowImages = new List<Image>();
-        int selectedSpeed = initialSpeed, selectedRow = -1;
+        var histories = new BenchmarkHistory[4];
+        var selected = new List<(int speed, BenchmarkResult run)>();
+        int selectedSpeed = 0;
+        var countLabel = Label(panel.transform, "", 480, 80, 300, 40, 20, VisualTokens.Mint);
+        var reset = UiFactory.CreateButton(panel.transform, "HistoryReset", "Сбросить",
+            VisualTokens.Surface, VisualTokens.FieldLit, VisualTokens.Accent, tintBackground: false);
+        var resetRect = (RectTransform)reset.transform;
+        resetRect.sizeDelta = new Vector2(150, 40);
+        resetRect.anchoredPosition = new Vector2(525, 325);
+        reset.onClick.AddListener(() => { selected.Clear(); Render(); });
 
         void ShowDetail(BenchmarkResult entry)
         {
-            Clear(detail.transform);
-            if (entry == null) return;
+            if (entry == null)
+            {
+                Label(detail.transform, "Выберите замеры для сравнения", 480, 340, 550, 50, 20, Color.white);
+                return;
+            }
             Label(detail.transform, $"{Date(entry)} · версия {entry.version}", 470, 158, 450, 30, 20, Color.white);
             if (!string.IsNullOrEmpty(entry.warning))
                 Label(detail.transform, entry.warning, 470, 192, 450, 24, 16, VisualTokens.Rival, name: "DetailWarning");
@@ -180,10 +192,66 @@ public static class BenchmarkResultsView
             }
         }
 
+        void Render()
+        {
+            Clear(detail.transform);
+            countLabel.text = $"Выбрано {selected.Count} из 5";
+            reset.interactable = selected.Count > 0;
+            for (int i = 0; i < rowButtons.Count; i++)
+            {
+                int index = selected.IndexOf((selectedSpeed, histories[selectedSpeed].entries[i]));
+                var button = rowButtons[i];
+                button.interactable = index >= 0 || selected.Count < 5;
+                var mark = button.transform.Find("Mark").GetComponent<Text>();
+                mark.text = index < 0 ? "○" : (index + 1).ToString();
+                mark.color = index < 0 ? VisualTokens.UiPaperEdge : VisualTokens.Mint;
+                UiFactory.SetColors(button, index < 0 ? VisualTokens.Surface : VisualTokens.FieldLit,
+                    VisualTokens.Accent, VisualTokens.Accent, VisualTokens.FieldLit);
+            }
+            if (selected.Count < 2)
+            {
+                ShowDetail(selected.Count == 0 ? null : selected[0].run);
+                return;
+            }
+
+            var table = detail.transform;
+            var baseline = selected[0].run;
+            Label(table, "Показатель", 470, 158, 195, 46, 17, VisualTokens.Ally);
+            for (int i = 0; i < BenchmarkResult.Labels.Length; i++)
+                Label(table, BenchmarkResult.Labels[i], 470, 218 + i * 45, 195, 44, 16, Color.white);
+
+            for (int j = 0; j < selected.Count; j++)
+            {
+                var item = selected[j];
+                var run = item.run;
+                int x = 668 + j * 116;
+                int column = j;
+                var header = UiFactory.CreateButton(table, "RemoveRun" + j,
+                    $"{Code(run)}\n{(j == 0 ? "База " : "")}×{item.speed}   ×",
+                    j == 0 ? VisualTokens.FieldLit : VisualTokens.Surface, VisualTokens.Accent,
+                    VisualTokens.Accent, tintBackground: false, fontSize: 15);
+                var rect = (RectTransform)header.transform;
+                rect.sizeDelta = new Vector2(112, 52);
+                rect.anchoredPosition = new Vector2(x + 56 - 640, 425 - 184);
+                header.onClick.AddListener(() => { selected.RemoveAt(column); Render(); });
+                string mismatch = baseline.Mismatch(run);
+                for (int i = 0; i < BenchmarkResult.Labels.Length; i++)
+                {
+                    int y = 218 + i * 45;
+                    Label(table, Format(run.values[i], i), x, y, 105, j == 0 ? 42 : 22, 16, Color.white, true);
+                    if (j == 0) continue;
+                    double? delta = mismatch == null && baseline.CanCompare(i, run)
+                        ? BenchmarkResult.Percent(baseline.values[i], run.values[i]) : null;
+                    Label(table, Pct(delta), x, y + 21, 105, 20, 14, DeltaColor(i, delta), true);
+                }
+            }
+        }
+
         void Refresh(int speed)
         {
+            bool first = selectedSpeed == 0;
             selectedSpeed = speed;
-            selectedRow = -1;
+
             for (int s = 1; s <= 3; s++)
             {
                 bool active = s == speed;
@@ -197,10 +265,10 @@ public static class BenchmarkResultsView
             }
             Clear(contentRect);
             rowButtons.Clear();
-            rowImages.Clear();
-            var history = load(speed) ?? new BenchmarkHistory();
+            var history = histories[speed] ??= load(speed) ?? new BenchmarkHistory();
             errorLabel.text = !string.IsNullOrEmpty(notice) && speed == initialSpeed ? notice : loadError(speed) ?? "";
             var entries = history.entries;
+            if (first && entries.Count > 0) selected.Add((speed, entries[0]));
             emptyLabel.rectTransform.gameObject.SetActive(entries.Count == 0);
             contentRect.sizeDelta = new Vector2(400, Math.Max(470, entries.Count * 62 + 8));
             scroll.verticalNormalizedPosition = 1f;
@@ -219,45 +287,34 @@ public static class BenchmarkResultsView
                 var btn = row.GetComponent<Button>();
                 btn.targetGraphic = img;
                 UiFactory.SetColors(btn, VisualTokens.Surface, VisualTokens.FieldLit, VisualTokens.Accent, VisualTokens.FieldLit);
-                void RowLabel(string text, float x, float y, int font, Color color)
+                void RowLabel(string text, string name, int x, int width)
                 {
-                    var label = UiFactory.CreateLabel(row.transform, text, font, FontStyle.Bold, color,
-                        TextAnchor.MiddleLeft, "RowText", false);
+                    var label = UiFactory.CreateLabel(row.transform, text, 16, FontStyle.Bold, Color.white,
+                        TextAnchor.MiddleLeft, name, false);
                     var lr = label.rectTransform;
-                    lr.anchorMin = lr.anchorMax = new Vector2(0, 1);
-                    lr.pivot = new Vector2(0, 1);
-                    lr.sizeDelta = new Vector2(372, 24);
-                    lr.anchoredPosition = new Vector2(x, -y);
+                    lr.anchorMin = lr.anchorMax = lr.pivot = new Vector2(0, 1);
+                    lr.sizeDelta = new Vector2(width, 56);
+                    lr.anchoredPosition = new Vector2(x, 0);
                 }
+                RowLabel("", "Mark", 10, 22);
                 string version = entry.version.StartsWith("v", StringComparison.OrdinalIgnoreCase)
                     ? entry.version : "v" + entry.version;
-                RowLabel($"{Code(entry)} · {Date(entry)} · {version}", 10, 16, 16, Color.white);
-                int index = i;
+                RowLabel($"{Code(entry)} · {Date(entry)} · {version}", "RowText", 34, 354);
                 btn.onClick.AddListener(() =>
                 {
-                    selectedRow = index;
-                    for (int j = 0; j < rowImages.Count; j++)
-                        rowImages[j].color = j == index ? VisualTokens.FieldLit : VisualTokens.Surface;
-                    ShowDetail(entry);
+                    if (!selected.Remove((speed, entry)) && selected.Count < 5) selected.Add((speed, entry));
+                    Render();
                 });
                 rowButtons.Add(btn);
-                rowImages.Add(img);
             }
-            if (entries.Count > 0)
-            {
-                selectedRow = 0;
-                rowImages[0].color = VisualTokens.FieldLit;
-                ShowDetail(entries[0]);
-                EventSystem.current?.SetSelectedGameObject(rowButtons[0].gameObject);
-            }
-            else ShowDetail(null);
+            Render();
         }
 
         var close = UiFactory.CreateButton(panel.transform, "Close", "Вернуться в меню", VisualTokens.Mint,
             Color.white, VisualTokens.Accent, tintBackground: false, labelColor: VisualTokens.Panel);
         var closeRect = (RectTransform)close.transform;
         closeRect.sizeDelta = new Vector2(340, 56);
-        closeRect.anchoredPosition = new Vector2(0, -327);
+        closeRect.anchoredPosition = new Vector2(0, -375);
         close.onClick.AddListener(() => { if (Application.isPlaying) UnityEngine.Object.Destroy(root); else UnityEngine.Object.DestroyImmediate(root); menu.Show(); });
 
         Refresh(Mathf.Clamp(initialSpeed, 1, 3));
