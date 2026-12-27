@@ -125,6 +125,61 @@ public class InterfaceTests
     }
 
     [Test]
+    public void HistoryComparisonWarningsAndScrolling()
+    {
+        var host = new GameObject("Table test");
+        var menu = host.AddComponent(Type.GetType("StartScreen, Assembly-CSharp", true));
+        var history = new BenchmarkHistory();
+        for (int i = 4; i >= 0; i--)
+        {
+            var run = HistorySample("1", 100 + i * 10, i == 2 ? "other" : "PC", DateTime.Today.Ticks + i);
+            run.values[9] = 20 + i;
+            run.values[8] = i == 0 ? 0.001 : 123456789.123;
+            if (i == 1) run.allocationSource = "other";
+            if (i == 3) run.checkpoints[1] = "different";
+            if (i == 4) run.values[9] = -1;
+            history.Push(run);
+        }
+        try
+        {
+            ShowHistory(menu, 1, _ => history);
+            for (int i = 1; i <= 4; i++)
+                GameObject.Find("HistoryRow" + i).GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            var text = HistoryTexts();
+            Assert.That(text, Has.Some.Contains("Разные условия теста"));
+            Assert.That(text, Has.Some.Contains("Мир отличается на шаге 500"));
+            CollectionAssert.DoesNotContain(text, "+20.00%");
+            CollectionAssert.DoesNotContain(text, "+30.00%");
+            CollectionAssert.DoesNotContain(text, "+5.00%");
+            CollectionAssert.Contains(text, "+40.00%");
+            var scroll = GameObject.Find("ComparisonColumns").GetComponent<UnityEngine.UI.ScrollRect>();
+            scroll.viewport.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 320);
+            Canvas.ForceUpdateCanvases();
+            scroll.horizontalNormalizedPosition = 1;
+            var last = GameObject.Find("RemoveRun4").GetComponent<RectTransform>();
+            Assert.IsTrue(scroll.viewport.rect.Contains(scroll.viewport.InverseTransformPoint(last.TransformPoint(last.rect.center))));
+            scroll.horizontalNormalizedPosition = 0;
+            foreach (var handler in last.GetComponents<UnityEngine.EventSystems.ISelectHandler>())
+                handler.OnSelect(new UnityEngine.EventSystems.BaseEventData(null));
+            Assert.IsTrue(scroll.viewport.rect.Contains(scroll.viewport.InverseTransformPoint(last.TransformPoint(last.rect.center))));
+            var labels = scroll.content.GetComponentsInChildren<UnityEngine.UI.Text>();
+            var fps = Array.Find(labels, label => label.text == "+10.00%");
+            var frame = Array.Find(labels, label => label.text == "-9.09%");
+            Assert.AreEqual(fps.color, frame.color);
+            Assert.AreNotEqual(Color.white, fps.color);
+            Assert.IsFalse(Array.Exists(labels, label => label.text.Contains("Infinity") || label.text.Contains("NaN")));
+            foreach (var label in labels)
+                if (label.text.EndsWith("%"))
+                    Assert.LessOrEqual(label.preferredWidth, label.rectTransform.rect.width, label.text);
+        }
+        finally
+        {
+            Object.DestroyImmediate(GameObject.Find("BenchmarkHistory"));
+            Object.DestroyImmediate(host);
+        }
+    }
+
+    [Test]
     public void HistoryDetailShowsIncompatibleWarningAndDashes()
     {
         var host = new GameObject("History warning test");

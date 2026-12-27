@@ -1,6 +1,6 @@
 # Сравнение 2–5 замеров в истории
 
-Статус — согласовано. Дополнение к [истории замеров](SPEC-benchmark-history.md).
+Статус — реализовано, 4/4 проверок истории в EditMode. Дополнение к [истории замеров](SPEC-benchmark-history.md).
 
 ## Цель и текущее поведение
 
@@ -27,5 +27,5 @@ Unity 6000.5.4f1, C#, uGUI. Экран — Assets/Scripts/BenchmarkResultsView.c
 Unity EditMode, NUnit, Assets/Tests/Editor/InterfaceTests.cs. Только новые проверки на искусственных данных. Покрыть 0–5 выбранных, шестую попытку, смену базы и скорости, сброс, повтор версии, стабильность кода, пропуски, несовместимость и доступность пятого столбца на узком экране.
 
 ```powershell
-& "C:\Program Files\Unity\Hub\Editor\6000.5.4f1\Editor\Unity.exe" -batchmode -nographics -projectPath "C:\Game" -runTests -testPlatform editmode -testFilter "InterfaceTests.HistoryComparison" -testResults "C:\Game\Library\comparison.xml" -logFile "C:\Game\Library\comparison.log"
+& "C:\Program Files\Unity\Hub\Editor\6000.5.4f1\Editor\Unity.exe" -batchmode -nographics -projectPath "C:\Game" -runTests -testPlatform editmode -testFilter "InterfaceTests.History" -testResults "C:\Game\Library\comparison.xml" -logFile "C:\Game\Library\comparison.log"
 ```

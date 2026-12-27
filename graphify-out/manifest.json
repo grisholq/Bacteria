@@ -96,10 +96,10 @@
     "semantic_hash": "ae23fb016210ff723b8c277b5fd9fa55"
   },
   "Assets/Scripts/BenchmarkResultsView.cs": {
-    "mtime": 1798296002.1241438,
-    "seen": 1798321585.5978506,
-    "ast_hash": "a6f9aeebde89e7d03185c2e1ce19f78a",
-    "semantic_hash": "a6f9aeebde89e7d03185c2e1ce19f78a"
+    "mtime": 1798375057.5699542,
+    "seen": 1798375075.0420504,
+    "ast_hash": "5d91aa9d5d0754c5d7655a44a7f21edc",
+    "semantic_hash": ""
   },
   "Assets/Scripts/BenchmarkRun.cs": {
     "mtime": 1798295649.9907594,
@@ -310,5 +310,821 @@
     "seen": 1798321585.5989742,
     "ast_hash": "4ad3b8c2b2e927927ea9c71840aec6f6",
     "semantic_hash": "4ad3b8c2b2e927927ea9c71840aec6f6"
+  },
+  ".codex/hooks.json": {
+    "mtime": 1798321572.4295335,
+    "seen": 1798375075.0420504,
+    "ast_hash": "5ebef3dd159986e465ab65e4014107ec",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/accessibility-engineering/scripts/audit-a11y.sh": {
+    "mtime": 1797449406.1278498,
+    "seen": 1798375075.0420504,
+    "ast_hash": "88194dc1521f875c419c92540388f5f4",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/constraint-driven-development/scripts/quality-gate.mjs": {
+    "mtime": 1797449406.1374395,
+    "seen": 1798375075.0420504,
+    "ast_hash": "21010d4f04e0a98a30edfafeb79ef356",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/idea-refine/scripts/idea-refine.sh": {
+    "mtime": 1797449406.1517959,
+    "seen": 1798375075.0420504,
+    "ast_hash": "7d09d06b836527b5261a27027b1d8548",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/unity-game-accessibility/scripts/GameAccessibilityOptions.cs": {
+    "mtime": 1797517647.96859,
+    "seen": 1798375075.0420504,
+    "ast_hash": "5f346c7f2f1b9edd67932493ef2e2f78",
+    "semantic_hash": ""
+  },
+  "Assets/Resources/BillingMode.json": {
+    "mtime": 1797343409.5894344,
+    "seen": 1798375075.0420504,
+    "ast_hash": "cdcb9f058d8e4e416714ab01b9cb53df",
+    "semantic_hash": ""
+  },
+  "Assets/Tests/Editor/BacteriaCombatTests.cs": {
+    "mtime": 1798288892.9581065,
+    "seen": 1798375075.043107,
+    "ast_hash": "2dd92caf7156b7470a7e096f58e6793b",
+    "semantic_hash": ""
+  },
+  "Assets/Tests/Editor/BacteriaEnergySystemTests.cs": {
+    "mtime": 1798196518.1955392,
+    "seen": 1798375075.043107,
+    "ast_hash": "4ce57c310842bca067c29644e3cbd8b8",
+    "semantic_hash": ""
+  },
+  "Assets/Tests/Editor/BacteriaFeedingSystemTests.cs": {
+    "mtime": 1797846688.6542487,
+    "seen": 1798375075.043107,
+    "ast_hash": "67b22bbbf3483b1d091f0fe7278d5dff",
+    "semantic_hash": ""
+  },
+  "Assets/Tests/Editor/BacteriaMovementTests.cs": {
+    "mtime": 1798105265.757223,
+    "seen": 1798375075.043107,
+    "ast_hash": "e086dbbd6fd962c4c4b3f1b50e627440",
+    "semantic_hash": ""
+  },
+  "Assets/Tests/Editor/BacteriaSimulationSpeedStateTests.cs": {
+    "mtime": 1798197479.0780609,
+    "seen": 1798375075.043107,
+    "ast_hash": "65dcd817e3bef1ebc18f381690b4da68",
+    "semantic_hash": ""
+  },
+  "Assets/Tests/Editor/BacteriaVisualTimerTests.cs": {
+    "mtime": 1798198047.273245,
+    "seen": 1798375075.043107,
+    "ast_hash": "39342468cf1fa0a3b13278d6357388f9",
+    "semantic_hash": ""
+  },
+  "Assets/Tests/Editor/BacteriumAiTimingTests.cs": {
+    "mtime": 1797679166.6221046,
+    "seen": 1798375075.043107,
+    "ast_hash": "5bafc911459617927f9c1c71da291a7e",
+    "semantic_hash": ""
+  },
+  "Assets/Tests/Editor/BacteriumStatusTests.cs": {
+    "mtime": 1798194882.0282729,
+    "seen": 1798375075.043107,
+    "ast_hash": "7335148e5a4d35bf6945789728b85e46",
+    "semantic_hash": ""
+  },
+  "Assets/Tests/Editor/BenchmarkTests.cs": {
+    "mtime": 1798295627.8475108,
+    "seen": 1798375075.043107,
+    "ast_hash": "0731cd215ac95f456d1a063968c765c9",
+    "semantic_hash": ""
+  },
+  "Assets/Tests/Editor/BuildVersionTests.cs": {
+    "mtime": 1798108516.720418,
+    "seen": 1798375075.043107,
+    "ast_hash": "363e483dd8028f1c2f7c30277d0d6f33",
+    "semantic_hash": ""
+  },
+  "Assets/Tests/Editor/CellContrastTests.cs": {
+    "mtime": 1798291446.8055782,
+    "seen": 1798375075.043107,
+    "ast_hash": "a221cdda98457c75ec28d6fbed2a8ac1",
+    "semantic_hash": ""
+  },
+  "Assets/Tests/Editor/FoodVariantTests.cs": {
+    "mtime": 1798196894.617255,
+    "seen": 1798375075.043107,
+    "ast_hash": "d6eeff86cc468d8c9434d44dd5dc1747",
+    "semantic_hash": ""
+  },
+  "Assets/Tests/Editor/InteractionTests.cs": {
+    "mtime": 1798289963.6229284,
+    "seen": 1798375075.043107,
+    "ast_hash": "983cec177e0288d450893f9ead1ecd62",
+    "semantic_hash": ""
+  },
+  "Assets/Tests/Editor/InterfaceTests.cs": {
+    "mtime": 1798375025.0154889,
+    "seen": 1798375075.043107,
+    "ast_hash": "61bc1e3735aa531ae8e05fe37661d0aa",
+    "semantic_hash": ""
+  },
+  "Assets/Tests/Editor/MovementAccelerationTests.cs": {
+    "mtime": 1797967719.1255906,
+    "seen": 1798375075.043107,
+    "ast_hash": "f681909262948262f6282fd982313350",
+    "semantic_hash": ""
+  },
+  "Assets/Tests/Editor/SettingsStoreTests.cs": {
+    "mtime": 1797963849.4380858,
+    "seen": 1798375075.043107,
+    "ast_hash": "8aea4a5f5f862a0f892715ff9e71b45e",
+    "semantic_hash": ""
+  },
+  "Assets/Tests/Editor/SimulationMapTests.cs": {
+    "mtime": 1798291446.6765888,
+    "seen": 1798375075.043107,
+    "ast_hash": "b07f512d978d379994deb438c5cfbfd8",
+    "semantic_hash": ""
+  },
+  "Assets/Tests/Editor/SimulationPlaybackTests.cs": {
+    "mtime": 1798293118.6294873,
+    "seen": 1798375075.043107,
+    "ast_hash": "a5fb15284855e369d53dd5d746a4642a",
+    "semantic_hash": ""
+  },
+  "Assets/Tests/Editor/WanderDirectionSelectorTests.cs": {
+    "mtime": 1798105173.1362362,
+    "seen": 1798375075.043107,
+    "ast_hash": "0f93626e0639a9586508b9293de1c199",
+    "semantic_hash": ""
+  },
+  "Packages/manifest.json": {
+    "mtime": 1798110635.5337572,
+    "seen": 1798375075.043107,
+    "ast_hash": "84392828cbb3d11fd0fa29c32bf635c5",
+    "semantic_hash": ""
+  },
+  "Packages/packages-lock.json": {
+    "mtime": 1798110648.8897893,
+    "seen": 1798375075.043107,
+    "ast_hash": "62d5f57fb1853add3bb48a6a1130e58b",
+    "semantic_hash": ""
+  },
+  "ProjectSettings/SceneTemplateSettings.json": {
+    "mtime": 1797492145.964192,
+    "seen": 1798375075.043107,
+    "ast_hash": "a9cbf2bc7f7fcc734cc007e235c773f8",
+    "semantic_hash": ""
+  },
+  "build_android.ps1": {
+    "mtime": 1798036464.702082,
+    "seen": 1798375075.043107,
+    "ast_hash": "aa9b9f0641b3c5d13cfddf286842896f",
+    "semantic_hash": ""
+  },
+  "build_windows.ps1": {
+    "mtime": 1798036464.702082,
+    "seen": 1798375075.043107,
+    "ast_hash": "e8bddce2be098b60ba69ed73eac818ec",
+    "semantic_hash": ""
+  },
+  "chisle_audit.ps1": {
+    "mtime": 1797682286.1094863,
+    "seen": 1798375075.043107,
+    "ast_hash": "e9d13f503f2d91af7fb47b08d04ade40",
+    "semantic_hash": ""
+  },
+  "chisle_audit.py": {
+    "mtime": 1797682153.0250008,
+    "seen": 1798375075.043107,
+    "ast_hash": "029b3963dbb10c211ecda0451bc6c49c",
+    "semantic_hash": ""
+  },
+  "chisle_audit2.ps1": {
+    "mtime": 1797682371.258344,
+    "seen": 1798375075.043107,
+    "ast_hash": "a17d686c6beffa47b2382435eabe7590",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/accessibility-engineering/SKILL.md": {
+    "mtime": 1797449406.1248467,
+    "seen": 1798375075.043107,
+    "ast_hash": "ca898e90c9cfb4c814958c8cd5b3f744",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/accessibility-engineering/references/shared/accessibility-checklist.md": {
+    "mtime": 1797449406.1263423,
+    "seen": 1798375075.043107,
+    "ast_hash": "53047cda7833166f7af15353cf1374d3",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/api-and-interface-design/SKILL.md": {
+    "mtime": 1797449406.1278498,
+    "seen": 1798375075.043107,
+    "ast_hash": "c5123d6e04579786d612fb0a5ff05a78",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/browser-testing-with-devtools/SKILL.md": {
+    "mtime": 1797449406.1293707,
+    "seen": 1798375075.043107,
+    "ast_hash": "fac469e3aebc991306fdafd5b1da9c6a",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/ci-cd-and-automation/SKILL.md": {
+    "mtime": 1797449406.1308525,
+    "seen": 1798375075.043107,
+    "ast_hash": "2230c8ac935014e2be0f3e4c93df4375",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/code-review-and-quality/SKILL.md": {
+    "mtime": 1797449406.1318588,
+    "seen": 1798375075.043107,
+    "ast_hash": "f482f2aa9fa3c849d14e912323f52607",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/code-review-and-quality/references/shared/agent-first-clis.md": {
+    "mtime": 1797449406.132406,
+    "seen": 1798375075.043107,
+    "ast_hash": "4a48b473eaf25096c11e8884c9547a85",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/code-review-and-quality/references/shared/performance-checklist.md": {
+    "mtime": 1797449406.1334128,
+    "seen": 1798375075.043107,
+    "ast_hash": "fe9eb1d178bc865be048ed2e77a72476",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/code-review-and-quality/references/shared/security-checklist.md": {
+    "mtime": 1797449406.1334128,
+    "seen": 1798375075.043107,
+    "ast_hash": "2598aedda12d4bd7f196c39433b4bcea",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/code-simplification/SKILL.md": {
+    "mtime": 1797449406.1344166,
+    "seen": 1798375075.043107,
+    "ast_hash": "82b5a907b2583357bfc6686090768623",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/constraint-driven-development/SKILL.md": {
+    "mtime": 1797449406.1359222,
+    "seen": 1798375075.043107,
+    "ast_hash": "f2ed8a1c3f6e5686d121510ca97ff975",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/constraint-driven-development/references/floor-guard.md": {
+    "mtime": 1797449406.1359222,
+    "seen": 1798375075.043107,
+    "ast_hash": "79b69705eeee3649d60b9a2a23d983ce",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/context-engineering/SKILL.md": {
+    "mtime": 1797449406.1384513,
+    "seen": 1798375075.043107,
+    "ast_hash": "819111f50e9c5254a0e96818dd7c0776",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/context-engineering/references/shared/agent-first-clis.md": {
+    "mtime": 1797449406.1394484,
+    "seen": 1798375075.043107,
+    "ast_hash": "4a48b473eaf25096c11e8884c9547a85",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/debugging-and-error-recovery/SKILL.md": {
+    "mtime": 1797449406.14053,
+    "seen": 1798375075.043107,
+    "ast_hash": "725162b4714e7aa517eddfa67e63e93c",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/debugging-and-error-recovery/references/shared/agent-first-clis.md": {
+    "mtime": 1797449406.1415973,
+    "seen": 1798375075.043107,
+    "ast_hash": "4a48b473eaf25096c11e8884c9547a85",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/deprecation-and-migration/SKILL.md": {
+    "mtime": 1797449406.1415973,
+    "seen": 1798375075.043107,
+    "ast_hash": "06c3b7609da300337d1628ba61b998ff",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/documentation-and-adrs/SKILL.md": {
+    "mtime": 1797449406.1430204,
+    "seen": 1798375075.043107,
+    "ast_hash": "1578cb36d0493931515c0beeb30704f9",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/doubt-driven-development/SKILL.md": {
+    "mtime": 1797449406.1440456,
+    "seen": 1798375075.043107,
+    "ast_hash": "a3036c26837a74d3d253ee0fbcdfc7e9",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/doubt-driven-development/references/shared/orchestration-patterns.md": {
+    "mtime": 1797449406.1450422,
+    "seen": 1798375075.043107,
+    "ast_hash": "17e700500bfe71c82e43f779ad56aa9e",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/frontend-ui-engineering/SKILL.md": {
+    "mtime": 1797449406.1460395,
+    "seen": 1798375075.043107,
+    "ast_hash": "7a91de77f63ddeb534d6796414a20679",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/frontend-ui-engineering/references/shared/accessibility-checklist.md": {
+    "mtime": 1797449406.1470368,
+    "seen": 1798375075.043107,
+    "ast_hash": "53047cda7833166f7af15353cf1374d3",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/git-workflow-and-versioning/SKILL.md": {
+    "mtime": 1797449406.1475403,
+    "seen": 1798375075.043107,
+    "ast_hash": "30709598b000c03482cbc446ddd98922",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/git-workflow-and-versioning/references/shared/agent-first-clis.md": {
+    "mtime": 1797449406.1485395,
+    "seen": 1798375075.043107,
+    "ast_hash": "4a48b473eaf25096c11e8884c9547a85",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/idea-refine/SKILL.md": {
+    "mtime": 1797449406.1495385,
+    "seen": 1798375075.043107,
+    "ast_hash": "d8ae528865bd34978d744adde165d304",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/idea-refine/examples.md": {
+    "mtime": 1797449406.150597,
+    "seen": 1798375075.043107,
+    "ast_hash": "8e3e911c980f371e695e786d5b22b495",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/idea-refine/frameworks.md": {
+    "mtime": 1797449406.150597,
+    "seen": 1798375075.043107,
+    "ast_hash": "fa20786abdfa9de40c6886a8d7c958f2",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/idea-refine/refinement-criteria.md": {
+    "mtime": 1797449406.1517959,
+    "seen": 1798375075.043107,
+    "ast_hash": "5ce82e7acc7b4b2b9dcd843fb9dcd1d6",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/incremental-implementation/SKILL.md": {
+    "mtime": 1797449406.1527932,
+    "seen": 1798375075.043107,
+    "ast_hash": "f4d67d0f23a98ae6701cc0170fffd008",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/incremental-implementation/references/shared/definition-of-done.md": {
+    "mtime": 1797449406.1537905,
+    "seen": 1798375075.043107,
+    "ast_hash": "ef3cfa41831aad4e76c82b5bc8e4b174",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/interview-me/SKILL.md": {
+    "mtime": 1797449406.1537905,
+    "seen": 1798375075.043107,
+    "ast_hash": "463b6b4adb3e18e9e035ea49d2bae2c1",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/observability-and-instrumentation/SKILL.md": {
+    "mtime": 1797449406.1552963,
+    "seen": 1798375075.043107,
+    "ast_hash": "048b35224228b6ac0fd40a6132886c22",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/observability-and-instrumentation/references/shared/observability-checklist.md": {
+    "mtime": 1797449406.1568086,
+    "seen": 1798375075.043107,
+    "ast_hash": "8347c542e050628df44ed94434148edd",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/performance-optimization/SKILL.md": {
+    "mtime": 1797449406.1578512,
+    "seen": 1798375075.043107,
+    "ast_hash": "4a59333a489cb37551ff89cc42e5dbba",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/performance-optimization/references/optimization-patterns.md": {
+    "mtime": 1797449406.1593592,
+    "seen": 1798375075.043107,
+    "ast_hash": "3c6bf25db7feb6c5ecd3d2c13bd9bc27",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/performance-optimization/references/shared/performance-checklist.md": {
+    "mtime": 1797449406.1603756,
+    "seen": 1798375075.043107,
+    "ast_hash": "fe9eb1d178bc865be048ed2e77a72476",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/planning-and-task-breakdown/SKILL.md": {
+    "mtime": 1797449406.1603756,
+    "seen": 1798375075.043107,
+    "ast_hash": "a36c83c73f4d1b829d65e6680ddd3fb9",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/planning-and-task-breakdown/references/shared/definition-of-done.md": {
+    "mtime": 1797449406.1618795,
+    "seen": 1798375075.043107,
+    "ast_hash": "ef3cfa41831aad4e76c82b5bc8e4b174",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/security-and-hardening/SKILL.md": {
+    "mtime": 1797449406.1618795,
+    "seen": 1798375075.043107,
+    "ast_hash": "fe27ff181027f420d270b8f0cb44ac49",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/security-and-hardening/references/hardening-patterns.md": {
+    "mtime": 1797449406.1639488,
+    "seen": 1798375075.043107,
+    "ast_hash": "734ee2028d9f82205d65f7fb50ebf593",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/security-and-hardening/references/shared/security-checklist.md": {
+    "mtime": 1797449406.1649528,
+    "seen": 1798375075.043107,
+    "ast_hash": "2598aedda12d4bd7f196c39433b4bcea",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/shipping-and-launch/SKILL.md": {
+    "mtime": 1797449406.1649528,
+    "seen": 1798375075.043107,
+    "ast_hash": "6c6e7dc9649ee2fdb8011ee7cda5f575",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/shipping-and-launch/references/shared/accessibility-checklist.md": {
+    "mtime": 1797449406.166462,
+    "seen": 1798375075.043107,
+    "ast_hash": "53047cda7833166f7af15353cf1374d3",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/shipping-and-launch/references/shared/definition-of-done.md": {
+    "mtime": 1797449406.166462,
+    "seen": 1798375075.043107,
+    "ast_hash": "ef3cfa41831aad4e76c82b5bc8e4b174",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/shipping-and-launch/references/shared/performance-checklist.md": {
+    "mtime": 1797449406.1674628,
+    "seen": 1798375075.043107,
+    "ast_hash": "fe9eb1d178bc865be048ed2e77a72476",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/shipping-and-launch/references/shared/security-checklist.md": {
+    "mtime": 1797449406.1674628,
+    "seen": 1798375075.043107,
+    "ast_hash": "2598aedda12d4bd7f196c39433b4bcea",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/source-driven-development/SKILL.md": {
+    "mtime": 1797449406.168478,
+    "seen": 1798375075.043107,
+    "ast_hash": "69bd05485c2534a28c8eb90ac4615269",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/spec-driven-development/SKILL.md": {
+    "mtime": 1797449406.1699786,
+    "seen": 1798375075.043107,
+    "ast_hash": "bac0b235f68cabe050d8a08069614913",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/test-driven-development/SKILL.md": {
+    "mtime": 1797449406.1699786,
+    "seen": 1798375075.043107,
+    "ast_hash": "14b4089c08bcb94bf69479da41b24bb6",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/test-driven-development/references/shared/testing-patterns.md": {
+    "mtime": 1797449406.1709783,
+    "seen": 1798375075.043107,
+    "ast_hash": "91915bbeaee4215af4bd0a6184bb2219",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/unity-game-accessibility/SKILL.md": {
+    "mtime": 1797517647.9651284,
+    "seen": 1798375075.043107,
+    "ast_hash": "a53fbc617da05ac028af17a424f52cf4",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/unity-game-accessibility/references/text-and-audio.md": {
+    "mtime": 1797517647.9665725,
+    "seen": 1798375075.043107,
+    "ast_hash": "b79f4e18553a6b0f46c6f1d34ec46992",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/unity-game-accessibility/references/visual-motion-input.md": {
+    "mtime": 1797517647.968081,
+    "seen": 1798375075.043107,
+    "ast_hash": "20301c1b3e60d331e32018ab96f9f3c6",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/unity-gamedev/SKILL.md": {
+    "mtime": 1797517647.9739113,
+    "seen": 1798375075.043107,
+    "ast_hash": "14a8548d6eb0faf0cf84f22dbfaea823",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/unity-ui-from-reference/SKILL.md": {
+    "mtime": 1797517648.0001009,
+    "seen": 1798375075.043107,
+    "ast_hash": "09589fe443b536cfe2fcbb8ee852c14a",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/unity-ui-from-reference/references/canvas-scaler.md": {
+    "mtime": 1797517648.0012372,
+    "seen": 1798375075.043107,
+    "ast_hash": "48cdefcce5c6bec93746d3783f41a15b",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/unity-ui-from-reference/references/desktop-ui.md": {
+    "mtime": 1797517648.0022354,
+    "seen": 1798375075.043107,
+    "ast_hash": "2e0821b8ecdb9fb327f995d72bc5b5e1",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/unity-ui-from-reference/references/layout-math.md": {
+    "mtime": 1797517648.0022354,
+    "seen": 1798375075.043107,
+    "ast_hash": "5d047b11a045b263888b4998283736e9",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/unity-ui-from-reference/references/sprites-and-text.md": {
+    "mtime": 1797517648.0035665,
+    "seen": 1798375075.043107,
+    "ast_hash": "08393c14ced58f1c6f6e2fc3e539039c",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/unity-ui-from-reference/references/verification.md": {
+    "mtime": 1797517648.00407,
+    "seen": 1798375075.043107,
+    "ast_hash": "db0453109749bd252b2549f77dad2a74",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/using-agent-skills/SKILL.md": {
+    "mtime": 1797449406.1722631,
+    "seen": 1798375075.043107,
+    "ast_hash": "97c6ceab59e39404789abeb0a1c83072",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/using-agent-skills/references/shared/definition-of-done.md": {
+    "mtime": 1797449406.1733477,
+    "seen": 1798375075.043107,
+    "ast_hash": "ef3cfa41831aad4e76c82b5bc8e4b174",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1798322843.6577163,
+    "seen": 1798375075.043107,
+    "ast_hash": "38512aaa69f4ed750bc77dd4191ffb46",
+    "semantic_hash": ""
+  },
+  "BUILD_GUIDE.md": {
+    "mtime": 1798108752.175668,
+    "seen": 1798375075.043107,
+    "ast_hash": "852d56c6c1f8c923ccb09c74f2eb35b1",
+    "semantic_hash": ""
+  },
+  "FEATURE_BACKLOG.md": {
+    "mtime": 1798322039.7723796,
+    "seen": 1798375075.043107,
+    "ast_hash": "c6b0c446bb6fd14eab794bff1f4809f1",
+    "semantic_hash": ""
+  },
+  "LOGGING.md": {
+    "mtime": 1798294592.712912,
+    "seen": 1798375075.043107,
+    "ast_hash": "e1d9b5cd42fe30dc897e49c0628653e7",
+    "semantic_hash": ""
+  },
+  "PROJECT_INDEX.md": {
+    "mtime": 1798296083.1063035,
+    "seen": 1798375075.043107,
+    "ast_hash": "80c77d866361cca96db270cbccae9a57",
+    "semantic_hash": ""
+  },
+  "ProjectSettings/ProjectVersion.txt": {
+    "mtime": 1797494702.2051485,
+    "seen": 1798375075.043107,
+    "ast_hash": "a2ea19489d6eca5a0403e9f4b1eaeab0",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1798289886.0481887,
+    "seen": 1798375075.043107,
+    "ast_hash": "4a62c374eb9501967d37d8a76d116003",
+    "semantic_hash": ""
+  },
+  "README_BATTLE_MECHANICS.md": {
+    "mtime": 1798288977.392653,
+    "seen": 1798375075.043107,
+    "ast_hash": "41eafd63150c3c50c514f8b075aa3a9c",
+    "semantic_hash": ""
+  },
+  "TECHNICAL_DOCS.md": {
+    "mtime": 1798294116.9308164,
+    "seen": 1798375075.043107,
+    "ast_hash": "4cea39d33c1f5971f33218e7c1d35e57",
+    "semantic_hash": ""
+  },
+  "spec/PLAN-physics-movement.md": {
+    "mtime": 1797676938.9682245,
+    "seen": 1798375075.043107,
+    "ast_hash": "5602b7cb6e6e77ab22d5b21cd028088d",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-acceleration-06.md": {
+    "mtime": 1797967195.0979874,
+    "seen": 1798375075.043107,
+    "ast_hash": "a81329d9cfa12d6183184c0a306fab4a",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-acceleration.md": {
+    "mtime": 1797967831.0748827,
+    "seen": 1798375075.043107,
+    "ast_hash": "ad234d5cd004fcb254d65c5d97bf81e0",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-ally-aware-wander.md": {
+    "mtime": 1797519843.761985,
+    "seen": 1798375075.043107,
+    "ast_hash": "4708f3b716631385e6a2be552034c544",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-benchmark-comparison.md": {
+    "mtime": 1798374722.4413695,
+    "seen": 1798375075.043107,
+    "ast_hash": "7a11a7a6c3e56401d514c32cf386b5f5",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-benchmark-history.md": {
+    "mtime": 1798296083.0946977,
+    "seen": 1798375075.043107,
+    "ast_hash": "d17e82bdc43a3f8120ede74e71331131",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-benchmark-start-speed.md": {
+    "mtime": 1798294611.4671025,
+    "seen": 1798375075.043107,
+    "ast_hash": "a6be37733c87b108e13c610ca8ff45cc",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-benchmark-v2.md": {
+    "mtime": 1798293899.5485017,
+    "seen": 1798375075.043107,
+    "ast_hash": "4050c8ddea412878358b37a970289de6",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-cell-contrast.md": {
+    "mtime": 1797847761.97834,
+    "seen": 1798375075.043107,
+    "ast_hash": "8380a31e36e3945968c35e6cac69c196",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-cell-core.md": {
+    "mtime": 1797861816.883746,
+    "seen": 1798375075.043107,
+    "ast_hash": "ef0c50cca4a34e0ce8b98f18e771ef73",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-cell-inspection.md": {
+    "mtime": 1798038930.177246,
+    "seen": 1798375075.043107,
+    "ast_hash": "ab919952e1c770d4c663d7df92dc5b9e",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-currents.md": {
+    "mtime": 1797848632.5534532,
+    "seen": 1798375075.043107,
+    "ast_hash": "1c0fc2524a667cf5236a38124c435c0a",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-damage-number-animation.md": {
+    "mtime": 1798288978.865306,
+    "seen": 1798375075.043107,
+    "ast_hash": "91776b7719cd707631d5c41ce9f9cc5a",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-damage-popup-v2.md": {
+    "mtime": 1798289022.9073112,
+    "seen": 1798375075.043107,
+    "ast_hash": "a465a204aa1ecf0d6b86eebf68a36e8d",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-depth.md": {
+    "mtime": 1797848580.4820476,
+    "seen": 1798375075.043107,
+    "ast_hash": "fd205e9f38303e354bd28cff803c2368",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-expanded-field.md": {
+    "mtime": 1797862570.5208397,
+    "seen": 1798375075.043107,
+    "ast_hash": "2ba3ab9a5998cb55de661e1c75f16075",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-food-glow.md": {
+    "mtime": 1797848632.570537,
+    "seen": 1798375075.043107,
+    "ast_hash": "54e2b32d44e04da33f327f8eda114b8c",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-food-shapes.md": {
+    "mtime": 1797968847.177854,
+    "seen": 1798375075.043107,
+    "ast_hash": "d3180a5fb903ca7bb1d7ad7020c7ec89",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-interactions.md": {
+    "mtime": 1797849371.6640446,
+    "seen": 1798375075.043107,
+    "ast_hash": "d48fd6ae7cada9af5ee3c4d4b735f781",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-interface.md": {
+    "mtime": 1798038930.3346362,
+    "seen": 1798375075.043107,
+    "ast_hash": "bf7bb4b92542ce3fc8d29c782f95472f",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-microlife.md": {
+    "mtime": 1797848632.537278,
+    "seen": 1798375075.043107,
+    "ast_hash": "2cabb2a579dc50ab80d7adf788db2322",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-microwater.md": {
+    "mtime": 1797862947.0790372,
+    "seen": 1798375075.043107,
+    "ast_hash": "2f367c45fd43499fe60dae35c3ceb1d5",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-mutagen-ui.md": {
+    "mtime": 1797968847.5222547,
+    "seen": 1798375075.043107,
+    "ast_hash": "4a6cfcaff59cbfb21e60b21906544d86",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-mutagen.md": {
+    "mtime": 1797968847.3495803,
+    "seen": 1798375075.043107,
+    "ast_hash": "4d27e73303b4a396f84e31b6fa7366e8",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-parallax.md": {
+    "mtime": 1797848632.561958,
+    "seen": 1798375075.043107,
+    "ast_hash": "042828e3459ef3b495bfade1e9c8bcdb",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-performance-benchmark.md": {
+    "mtime": 1798294592.7155402,
+    "seen": 1798375075.043107,
+    "ast_hash": "e8591604189b367892fc27b944103551",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-physics-movement.md": {
+    "mtime": 1797676878.4905105,
+    "seen": 1798375075.043107,
+    "ast_hash": "8dc7738aa78d250899ec4afb509db2dc",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-turn-03.md": {
+    "mtime": 1797967830.9420607,
+    "seen": 1798375075.043107,
+    "ast_hash": "3207c92fabd1c7cffae1edb124fd85f6",
+    "semantic_hash": ""
+  },
+  "spec/TASKS-physics-movement.md": {
+    "mtime": 1797677809.9179063,
+    "seen": 1798375075.043107,
+    "ast_hash": "f8ad22e5e18638e7ba89616dfbf6e5d4",
+    "semantic_hash": ""
+  },
+  "spec/capability-map.md": {
+    "mtime": 1797968394.958717,
+    "seen": 1798375075.043107,
+    "ast_hash": "485a7d91f0971f2991bad99d7b14dc9f",
+    "semantic_hash": ""
+  },
+  "tasks/plan.md": {
+    "mtime": 1798374722.5683372,
+    "seen": 1798375075.043107,
+    "ast_hash": "45b4ebc821e21c516424a810bb8c2c37",
+    "semantic_hash": ""
+  },
+  "tasks/todo.md": {
+    "mtime": 1798374915.086849,
+    "seen": 1798375075.043107,
+    "ast_hash": "58df87ca96e9fec8a5b8a3432a8846e3",
+    "semantic_hash": ""
   }
 }
