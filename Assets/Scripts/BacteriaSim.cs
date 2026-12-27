@@ -22,6 +22,7 @@ public class BacteriaSim : MonoBehaviour
     private SimulationWorldFactory worldFactory;
     private BacteriaFoodSystem foodSystem;
     private BacteriaFeedingSystem feedingSystem;
+    private System.Func<Bacterium, int> findNearestFoodIndex;
     private BacteriaLifecycleSystem lifecycleSystem;
     private BacteriaRenderSystem renderSystem;
     private CellEffects effects;
@@ -144,6 +145,7 @@ public class BacteriaSim : MonoBehaviour
             foodSystem.OnFoodDestroyed = f => physics.DestroyFoodBody(f);
         }
         feedingSystem = new BacteriaFeedingSystem(bacteria, foods, physics, foodSystem, balanceConfig);
+        findNearestFoodIndex = feedingSystem.FindNearestFoodIndex;
         lifecycleSystem = new BacteriaLifecycleSystem(foodSystem, feedingSystem);
         effects = new CellEffects(transform, worldFactory.DotSprite, worldFactory.FoodSprites);
         var battle = new BacteriaCombat();
@@ -671,7 +673,7 @@ public class BacteriaSim : MonoBehaviour
             cell.energy -= energyCost * deltaTime;
 
             movement.UpdateMovement(cell, deltaTime, bacteriaByTeam, foods,
-                feedingSystem.FindNearestFoodIndex,
+                findNearestFoodIndex,
                 map.Bounds, simulationRandom);
             feedingSystem.EatOnContact(cell);
 
