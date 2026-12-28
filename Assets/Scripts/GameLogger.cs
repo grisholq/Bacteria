@@ -6,33 +6,48 @@ using UnityEngine;
 public static class GameLogger
 {
     private static StreamWriter writer;
-    private static readonly StringBuilder buffer = new StringBuilder(256);
-    private static string logPath;
-    private static bool initialized;
+    private static double nextFlush;
 
     public static void Initialize()
     {
-        if (initialized) return;
+        if (writer != null) return;
         string logsDir = Path.Combine(Application.persistentDataPath, "Logs");
         Directory.CreateDirectory(logsDir);
-        logPath = Path.Combine(logsDir, $"game_{DateTime.Now:yyyyMMdd_HHmmss}.log");
-        writer = new StreamWriter(logPath, true, Encoding.UTF8) { AutoFlush = true };
-        initialized = true;
+        string logPath = Path.Combine(logsDir, $"game_{DateTime.Now:yyyyMMdd_HHmmss}.log");
+        writer = new StreamWriter(logPath, true, Encoding.UTF8, 16 * 1024);
+        nextFlush = Time.realtimeSinceStartupAsDouble + 1d;
         Log("=== Game session started ===");
         Log($"Unity version: {Application.unityVersion}");
         Log($"Platform: {Application.platform}");
         Log($"Persistent data path: {Application.persistentDataPath}");
     }
 
-    public static void Log(string message)
+    public static void FlushIfDue(double now)
     {
-        if (!initialized) Initialize();
+        if (writer == null || now < nextFlush) return;
+        writer.Flush();
+        nextFlush = now + 1d;
+    }
+
+    private static string WriteLine(string message)
+    {
+        if (writer == null) Initialize();
         string line = $"[{DateTime.Now:HH:mm:ss.fff}] {message}";
         writer.WriteLine(line);
-        buffer.Clear();
-        buffer.Append(line);
-        Debug.Log(line);
+        return line;
     }
+
+    public static void Log(string message)
+    {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        WriteLine(message);
+#else
+        Debug.Log(WriteLine(message));
+#endif
+    }
+
+    public static void LogWarning(string message) => Debug.LogWarning(WriteLine(message));
+    public static void LogError(string message) => Debug.LogError(WriteLine(message));
 
     public static void LogFormat(string format, params object[] args)
     {
@@ -77,7 +92,6 @@ public static class GameLogger
             Log("=== Game session ended ===");
             writer.Close();
             writer = null;
-            initialized = false;
         }
     }
 }

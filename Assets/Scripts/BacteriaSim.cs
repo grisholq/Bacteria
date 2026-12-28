@@ -321,6 +321,7 @@ public class BacteriaSim : MonoBehaviour
 
     private void Update()
     {
+        GameLogger.FlushIfDue(Time.realtimeSinceStartupAsDouble);
         if (benchmark != null && (restartRequested || benchmark.Invalid != null || benchmark.Done || speedSystem.Multiplier != benchmark.Speed))
         {
             EndBenchmark();
