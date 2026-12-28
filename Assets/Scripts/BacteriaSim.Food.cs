@@ -211,6 +211,7 @@ public sealed class BacteriaFoodSystem
     {
         Food food = foods[index];
         foods.RemoveAt(index);
+        food.generation++; // Invalidate sight references before this instance can be reused.
         for (int i = 0; i < food.claimants.Count; i++)
         {
             Bacterium claimant = food.claimants[i];

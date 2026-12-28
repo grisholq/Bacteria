@@ -95,6 +95,7 @@ public class BacteriaDivision : IBacteriaDivision
         cell.fleeDirection = Vector2.zero;
         cell.fleeTimer = 0f;
         cell.postImpulseFleeTimer = 0f;
+        cell.sight.Reset();
         cell.targetEnemy = null;
         cell.targetEnemyTimer = 0f;
         cell.wantToAttack = true;

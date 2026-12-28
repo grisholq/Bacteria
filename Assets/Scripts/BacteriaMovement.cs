@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>Default movement implementation for bacteria.</summary>
@@ -10,14 +9,10 @@ public sealed class BacteriaMovement : IBacteriaMovement
 
     public float WanderTimerMin => 3f;
     public float WanderTimerMax => 8f;
-    public float TargetEnemyCacheDuration => 0.5f;
     public float WorldBoundaryMargin => 1.5f;
 
-    public void UpdateMovement(Bacterium cell, float deltaTime,
-        Dictionary<int, List<Bacterium>> bacteriaByTeam, List<Food> allFoods,
-        Func<Bacterium, int> findNearestFoodIndex,
-        Rect worldBounds,
-        SimulationRandom random)
+    public void UpdateMovement(Bacterium cell, float deltaTime, BacteriaFeedingSystem feeding,
+        Rect worldBounds, SimulationRandom random)
     {
         Vector2 currentPos = cell.rb != null ? cell.rb.position : cell.pos;
         Vector2 currentVel = cell.rb != null ? cell.rb.linearVelocity : cell.vel;
@@ -33,7 +28,7 @@ public sealed class BacteriaMovement : IBacteriaMovement
         Vector2 desiredDir = Vector2.zero;
 
         // Steer toward or away from the cached enemy target; physics handles contact damage.
-        Bacterium enemy = GetTargetEnemy(cell, bacteriaByTeam, random);
+        Bacterium enemy = cell.targetEnemy;
         bool enemyVisible = enemy != null;
         if (cell.wantsToFlee)
         {
@@ -46,8 +41,8 @@ public sealed class BacteriaMovement : IBacteriaMovement
                 cell.fleeTimer -= deltaTime;
                 if (cell.fleeTimer <= 0f)
                 {
-                    int allyCount = FillNearbyAllies(cell, bacteriaByTeam);
-                    int foodCount = FillNearbyFoods(cell, allFoods, currentPos);
+                    int allyCount = FillNearbyAllies(cell);
+                    int foodCount = FillNearbyFoods(cell);
                     cell.fleeDirection = WanderDirectionSelector.ChooseFlee(
                         currentPos, cell.fleeDirection, enemyPos, cell.teamId,
                         wanderAllyPositions, wanderAllyTeamIds, allyCount,
@@ -74,37 +69,18 @@ public sealed class BacteriaMovement : IBacteriaMovement
 
         if (desiredDir.sqrMagnitude < 0.0001f)
         {
-            int foodIndex = findNearestFoodIndex(cell);
-            if (foodIndex >= 0)
+            Food food = feeding.FindNearestFood(cell);
+            Vector2 toFood = food != null ? food.pos - currentPos : Vector2.zero;
+            if (toFood.sqrMagnitude > 0.0001f)
             {
-                Food food = allFoods[foodIndex];
-                Vector2 toFood = food.pos - currentPos;
-                if (toFood.sqrMagnitude > 0.0001f)
-                {
-                    desiredDir = toFood.normalized;
-                }
-                else
-                {
-                    cell.wanderTimer -= deltaTime;
-                    if (cell.wanderTimer <= 0f)
-                    {
-                        int allyCount = FillWanderAllies(cell, bacteriaByTeam, wanderAllyPositions, wanderAllyTeamIds);
-                        cell.wanderAngle = WanderDirectionSelector.Choose(
-                            currentPos, cell.wanderAngle, cell.teamId,
-                            wanderAllyPositions, wanderAllyTeamIds, allyCount,
-                            random.Value(), PlayableBounds(worldBounds), cell.detectionRadius);
-                        cell.wanderTimer = random.Range(WanderTimerMin, WanderTimerMax);
-                    }
-                    MirrorWanderAngleOnWallContact(cell, currentPos, worldBounds);
-                    desiredDir = new Vector2(Mathf.Cos(cell.wanderAngle), Mathf.Sin(cell.wanderAngle));
-                }
+                desiredDir = toFood.normalized;
             }
             else
             {
                 cell.wanderTimer -= deltaTime;
                 if (cell.wanderTimer <= 0f)
                 {
-                    int allyCount = FillWanderAllies(cell, bacteriaByTeam, wanderAllyPositions, wanderAllyTeamIds);
+                    int allyCount = FillNearbyAllies(cell);
                     cell.wanderAngle = WanderDirectionSelector.Choose(
                         currentPos, cell.wanderAngle, cell.teamId,
                         wanderAllyPositions, wanderAllyTeamIds, allyCount,
@@ -115,6 +91,7 @@ public sealed class BacteriaMovement : IBacteriaMovement
                 desiredDir = new Vector2(Mathf.Cos(cell.wanderAngle), Mathf.Sin(cell.wanderAngle));
             }
         }
+        else feeding.ReleaseClaim(cell);
 
         float speedStep = cell.speed / AccelerationTime * deltaTime;
         Vector2 newVel;
@@ -192,19 +169,6 @@ public sealed class BacteriaMovement : IBacteriaMovement
         if (mirrored != dir) cell.wanderAngle = Mathf.Atan2(mirrored.y, mirrored.x);
     }
 
-    public Bacterium GetTargetEnemy(Bacterium cell, Dictionary<int, List<Bacterium>> bacteriaByTeam, SimulationRandom random)
-    {
-        bool targetValid = IsValidEnemyTarget(cell, cell.targetEnemy);
-        if (BacteriumAiTiming.ShouldRetarget(cell.targetEnemyTimer, targetValid))
-        {
-            cell.targetEnemy = FindNearestEnemyInDetectionRadius(cell, bacteriaByTeam);
-            cell.targetEnemyTimer = TargetEnemyCacheDuration;
-            targetValid = cell.targetEnemy != null;
-        }
-
-        return targetValid ? cell.targetEnemy : null;
-    }
-
     internal static bool IsValidEnemyTarget(Bacterium cell, Bacterium target)
     {
         if (target == null || target == cell) return false;
@@ -216,101 +180,30 @@ public sealed class BacteriaMovement : IBacteriaMovement
         return distSq < radiusSq;
     }
 
-    private Bacterium FindNearestEnemyInDetectionRadius(Bacterium cell, Dictionary<int, List<Bacterium>> bacteriaByTeam)
+    private int FillNearbyAllies(Bacterium self)
     {
-        Bacterium nearest = null;
-        float nearestDistSq = cell.detectionRadius * cell.detectionRadius;
-
-        foreach (KeyValuePair<int, List<Bacterium>> team in bacteriaByTeam)
+        var allies = self.sight.allies;
+        if (allies.Count > wanderAllyPositions.Length)
         {
-            if (team.Key == cell.teamId) continue;
-            List<Bacterium> opponents = team.Value;
-            for (int i = 0; i < opponents.Count; i++)
-            {
-                Bacterium other = opponents[i];
-                if (other == cell) continue;
-                if (other.animState != Bacterium.AnimState.None) continue;
-
-                float distSq = (other.pos - cell.pos).sqrMagnitude;
-                if (distSq >= nearestDistSq) continue;
-
-                nearestDistSq = distSq;
-                nearest = other;
-            }
+            int size = Mathf.NextPowerOfTwo(allies.Count);
+            Array.Resize(ref wanderAllyPositions, size);
+            Array.Resize(ref wanderAllyTeamIds, size);
         }
-        return nearest;
-    }
-
-    public int FillWanderAllies(Bacterium self, Dictionary<int, List<Bacterium>> bacteriaByTeam,
-        Vector2[] wanderAllyPositions, int[] wanderAllyTeamIds)
-    {
-        if (!bacteriaByTeam.TryGetValue(self.teamId, out List<Bacterium> allies)) return 0;
-
-        int count = 0;
         for (int i = 0; i < allies.Count; i++)
         {
-            Bacterium other = allies[i];
-            if (other == self) continue;
-            if (other.animState != Bacterium.AnimState.None) continue;
-
-            if (count >= wanderAllyPositions.Length)
-            {
-                int newSize = wanderAllyPositions.Length * 2;
-                Array.Resize(ref wanderAllyPositions, newSize);
-                Array.Resize(ref wanderAllyTeamIds, newSize);
-            }
-
-            wanderAllyPositions[count] = other.pos;
-            wanderAllyTeamIds[count] = other.teamId;
-            count++;
+            wanderAllyPositions[i] = allies[i].Value.pos;
+            wanderAllyTeamIds[i] = self.teamId;
         }
-        return count;
+        return allies.Count;
     }
 
-    // Same reusable buffers as wander, but only teammates inside sight: flee rethinks are frequent.
-    private int FillNearbyAllies(Bacterium self, Dictionary<int, List<Bacterium>> bacteriaByTeam)
+    private int FillNearbyFoods(Bacterium self)
     {
-        if (!bacteriaByTeam.TryGetValue(self.teamId, out List<Bacterium> allies)) return 0;
-
-        float radiusSq = self.detectionRadius * self.detectionRadius;
-        int count = 0;
-        for (int i = 0; i < allies.Count; i++)
-        {
-            Bacterium other = allies[i];
-            if (other == self || other.animState != Bacterium.AnimState.None) continue;
-            if ((other.pos - self.pos).sqrMagnitude >= radiusSq) continue;
-
-            if (count >= wanderAllyPositions.Length)
-            {
-                int newSize = wanderAllyPositions.Length * 2;
-                Array.Resize(ref wanderAllyPositions, newSize);
-                Array.Resize(ref wanderAllyTeamIds, newSize);
-            }
-
-            wanderAllyPositions[count] = other.pos;
-            wanderAllyTeamIds[count] = other.teamId;
-            count++;
-        }
-        return count;
-    }
-
-    private int FillNearbyFoods(Bacterium self, List<Food> allFoods, Vector2 currentPos)
-    {
-        if (allFoods == null) return 0;
-        float radiusSq = self.detectionRadius * self.detectionRadius;
-        int count = 0;
-        for (int i = 0; i < allFoods.Count; i++)
-        {
-            Food food = allFoods[i];
-            if (food.eaterId != 0) continue;
-            if ((food.pos - currentPos).sqrMagnitude >= radiusSq) continue;
-
-            if (count >= fleeFoodPositions.Length)
-                Array.Resize(ref fleeFoodPositions, fleeFoodPositions.Length * 2);
-
-            fleeFoodPositions[count] = food.pos;
-            count++;
-        }
-        return count;
+        var foods = self.sight.foods;
+        if (foods.Count > fleeFoodPositions.Length)
+            Array.Resize(ref fleeFoodPositions, Mathf.NextPowerOfTwo(foods.Count));
+        for (int i = 0; i < foods.Count; i++)
+            fleeFoodPositions[i] = foods[i].Value.pos;
+        return foods.Count;
     }
 }

@@ -22,7 +22,7 @@ public class BacteriaSim : MonoBehaviour
     private SimulationWorldFactory worldFactory;
     private BacteriaFoodSystem foodSystem;
     private BacteriaFeedingSystem feedingSystem;
-    private System.Func<Bacterium, int> findNearestFoodIndex;
+    private BacteriaVision vision;
     private BacteriaLifecycleSystem lifecycleSystem;
     private BacteriaRenderSystem renderSystem;
     private CellEffects effects;
@@ -145,7 +145,7 @@ public class BacteriaSim : MonoBehaviour
             foodSystem.OnFoodReleased = physics.ReleaseFoodBody;
         }
         feedingSystem = new BacteriaFeedingSystem(bacteria, foods, physics, foodSystem, balanceConfig);
-        findNearestFoodIndex = feedingSystem.FindNearestFoodIndex;
+        vision = new BacteriaVision(physics);
         lifecycleSystem = new BacteriaLifecycleSystem(foodSystem, feedingSystem);
         effects = new CellEffects(transform, worldFactory.DotSprite, worldFactory.FoodSprites);
         var battle = new BacteriaCombat();
@@ -255,6 +255,7 @@ public class BacteriaSim : MonoBehaviour
         totalTime = 0f;
         visualTime = 0f;
         foodSystem.ResetSpawnTimer();
+        vision.Reset();
 
         // Use start screen values if available
         float foodEnergy = startScreen != null ? startScreen.FoodEnergy : 10f;
@@ -632,10 +633,12 @@ public class BacteriaSim : MonoBehaviour
         bool checkDivisionThisFrame = divisionCheckTimer >= divisionCheckInterval;
         if (checkDivisionThisFrame) divisionCheckTimer -= divisionCheckInterval;
 
+        // All observers need current positions, regardless of update order.
+        for (int i = 0; i < bacteria.Count; i++) physics.SyncBacteriumFromBody(bacteria[i]);
+        PhysicsScene2D scene = benchmark?.Physics ?? Physics2D.defaultPhysicsScene;
         for (int i = bacteria.Count - 1; i >= 0; i--)
         {
             Bacterium cell = bacteria[i];
-            physics.SyncBacteriumFromBody(cell);
             cell.age += deltaTime;
             cell.TickMutagen(deltaTime);
             cell.eatingPulse = Mathf.Max(0f, cell.eatingPulse - deltaTime / 0.28f);
@@ -649,8 +652,6 @@ public class BacteriaSim : MonoBehaviour
                 cell.damagePopupTimer = Mathf.Max(0f, cell.damagePopupTimer - deltaTime);
             if (cell.attackDecisionTimer > 0f)
                 cell.attackDecisionTimer = Mathf.Max(0f, cell.attackDecisionTimer - deltaTime);
-            if (cell.targetEnemyTimer > 0f)
-                cell.targetEnemyTimer = Mathf.Max(0f, cell.targetEnemyTimer - deltaTime);
 
             // Skip simulation updates for dying cells (division is physics-driven).
             if (cell.animState == Bacterium.AnimState.Dying)
@@ -665,17 +666,15 @@ public class BacteriaSim : MonoBehaviour
             if (maturing && cell.divisionSpeedRampTimer <= 0f)
                 effects.Mature(cell);
 
-            // Determine attack chance based on enemy presence, ally density, and energy
-            combat.DetermineAttackChance(cell, bacteriaByTeam, simulationRandom);
+            vision.Tick(cell, scene, deltaTime, balanceConfig.visionInterval);
+            combat.DetermineAttackChance(cell, simulationRandom);
 
             // Energy maintenance cost per second
             float energyCost = BacteriaEnergySystem.MaintenanceCost(cell.speed, cell.detectionRadius,
                 cell.energyCapacity, balanceConfig.baseMaintenanceCost);
             cell.energy -= energyCost * deltaTime;
 
-            movement.UpdateMovement(cell, deltaTime, bacteriaByTeam, foods,
-                findNearestFoodIndex,
-                map.Bounds, simulationRandom);
+            movement.UpdateMovement(cell, deltaTime, feedingSystem, map.Bounds, simulationRandom);
             feedingSystem.EatOnContact(cell);
 
             // Clamp energy (upper bound)
@@ -739,6 +738,7 @@ public class BacteriaSim : MonoBehaviour
         int previousCount = bacteria.Count;
         division.StartDivisionAnimation(cell, bacteria, benchmark?.Bodies ?? worldFactory.CellsRoot);
         if (bacteria.Count == previousCount) return;
+        feedingSystem.ReleaseClaim(cell);
         benchmark?.RecordBirth();
         var child = bacteria[previousCount];
         TeamList(child.teamId).Add(child);

@@ -1,6 +1,4 @@
 using System;
-using System.Collections;
-using System.Linq.Expressions;
 using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
@@ -19,29 +17,20 @@ public sealed class BacteriaMovementTests
         SetField(bacteriumType, cell, "pos", Vector2.zero);
         SetField(bacteriumType, cell, "vel", Vector2.left);
         SetField(bacteriumType, cell, "speed", 10f);
-        SetField(bacteriumType, cell, "detectionRadius", 0f);
+        SetField(bacteriumType, cell, "detectionRadius", 12f);
         SetField(bacteriumType, cell, "teamId", 0);
 
         object food = Activator.CreateInstance(foodType);
         SetField(foodType, food, "pos", new Vector2(10f, 0f));
 
-        IList bacteria = (IList)Activator.CreateInstance(typeof(System.Collections.Generic.List<>).MakeGenericType(bacteriumType));
-        IList foods = (IList)Activator.CreateInstance(typeof(System.Collections.Generic.List<>).MakeGenericType(foodType));
-        bacteria.Add(cell);
-        foods.Add(food);
-        IDictionary bacteriaByTeam = (IDictionary)Activator.CreateInstance(typeof(System.Collections.Generic.Dictionary<,>).MakeGenericType(typeof(int), typeof(System.Collections.Generic.List<>).MakeGenericType(bacteriumType)));
-        bacteriaByTeam[0] = bacteria;
+        BacteriaVisionTests.RememberFood(cell, food);
 
-        ParameterExpression parameter = Expression.Parameter(bacteriumType, "cell");
-        Delegate findFood = Expression.Lambda(
-            typeof(Func<,>).MakeGenericType(bacteriumType, typeof(int)),
-            Expression.Constant(0), parameter).Compile();
-
+        object feeding = BacteriaVisionTests.Feeding();
         object movement = Activator.CreateInstance(movementType);
         object random = Activator.CreateInstance(randomType, new object[] { 1 });
         void Step() => movementType.GetMethod("UpdateMovement").Invoke(movement, new object[]
         {
-            cell, 0.02f, bacteriaByTeam, foods, findFood, new Rect(-100f, -100f, 200f, 200f), random
+            cell, 0.02f, feeding, new Rect(-100f, -100f, 200f, 200f), random
         });
 
         Vector2 Velocity() => (Vector2)bacteriumType.GetField("vel").GetValue(cell);
@@ -67,20 +56,12 @@ public sealed class BacteriaMovementTests
         SetField(bacteriumType, cell, "wanderAngle", -Mathf.PI / 4f); // right-down, into the corner
         SetField(bacteriumType, cell, "wanderTimer", 20f);
 
-        IList allies = (IList)Activator.CreateInstance(typeof(System.Collections.Generic.List<>).MakeGenericType(bacteriumType));
-        allies.Add(cell);
-        IDictionary bacteriaByTeam = (IDictionary)Activator.CreateInstance(typeof(System.Collections.Generic.Dictionary<,>).MakeGenericType(typeof(int), typeof(System.Collections.Generic.List<>).MakeGenericType(bacteriumType)));
-        bacteriaByTeam[0] = allies;
-        IList foods = (IList)Activator.CreateInstance(typeof(System.Collections.Generic.List<>).MakeGenericType(FindType("Food")));
-
-        ParameterExpression parameter = Expression.Parameter(bacteriumType, "cell");
-        Delegate findFood = Expression.Lambda(typeof(Func<,>).MakeGenericType(bacteriumType, typeof(int)), Expression.Constant(-1), parameter).Compile();
-
+        object feeding = BacteriaVisionTests.Feeding();
         object movement = Activator.CreateInstance(movementType);
         object random = Activator.CreateInstance(FindType("SimulationRandom"), new object[] { 1 });
         void Step() => movementType.GetMethod("UpdateMovement").Invoke(movement, new object[]
         {
-            cell, 0.02f, bacteriaByTeam, foods, findFood, new Rect(-6.25f, -6.25f, 12.5f, 12.5f), random
+            cell, 0.02f, feeding, new Rect(-6.25f, -6.25f, 12.5f, 12.5f), random
         });
         float WanderAngle() => (float)bacteriumType.GetField("wanderAngle").GetValue(cell);
 
@@ -114,23 +95,14 @@ public sealed class BacteriaMovementTests
         SetField(bacteriumType, enemy, "pos", Vector2.zero);
         SetField(bacteriumType, enemy, "teamId", 1);
 
-        IList allies = (IList)Activator.CreateInstance(typeof(System.Collections.Generic.List<>).MakeGenericType(bacteriumType));
-        allies.Add(cell);
-        IList enemies = (IList)Activator.CreateInstance(typeof(System.Collections.Generic.List<>).MakeGenericType(bacteriumType));
-        enemies.Add(enemy);
-        IDictionary bacteriaByTeam = (IDictionary)Activator.CreateInstance(typeof(System.Collections.Generic.Dictionary<,>).MakeGenericType(typeof(int), typeof(System.Collections.Generic.List<>).MakeGenericType(bacteriumType)));
-        bacteriaByTeam[0] = allies;
-        bacteriaByTeam[1] = enemies;
-        IList foods = (IList)Activator.CreateInstance(typeof(System.Collections.Generic.List<>).MakeGenericType(FindType("Food")));
+        bacteriumType.GetProperty("targetEnemy").SetValue(cell, enemy);
 
-        ParameterExpression parameter = Expression.Parameter(bacteriumType, "cell");
-        Delegate findFood = Expression.Lambda(typeof(Func<,>).MakeGenericType(bacteriumType, typeof(int)), Expression.Constant(-1), parameter).Compile();
-
+        object feeding = BacteriaVisionTests.Feeding();
         object movement = Activator.CreateInstance(movementType);
         object random = Activator.CreateInstance(FindType("SimulationRandom"), new object[] { 1 });
         movementType.GetMethod("UpdateMovement").Invoke(movement, new object[]
         {
-            cell, 0.02f, bacteriaByTeam, foods, findFood, new Rect(-6.25f, -6.25f, 12.5f, 12.5f), random
+            cell, 0.02f, feeding, new Rect(-6.25f, -6.25f, 12.5f, 12.5f), random
         });
 
         Assert.IsTrue((bool)bacteriumType.GetField("wantsToFlee").GetValue(cell),
@@ -158,26 +130,17 @@ public sealed class BacteriaMovementTests
         SetField(bacteriumType, enemy, "pos", new Vector2(-5f, 0f));
         SetField(bacteriumType, enemy, "teamId", 1);
 
-        IList allies = (IList)Activator.CreateInstance(typeof(System.Collections.Generic.List<>).MakeGenericType(bacteriumType));
-        allies.Add(cell);
-        IList enemies = (IList)Activator.CreateInstance(typeof(System.Collections.Generic.List<>).MakeGenericType(bacteriumType));
-        enemies.Add(enemy);
-        IDictionary bacteriaByTeam = (IDictionary)Activator.CreateInstance(typeof(System.Collections.Generic.Dictionary<,>).MakeGenericType(typeof(int), typeof(System.Collections.Generic.List<>).MakeGenericType(bacteriumType)));
-        bacteriaByTeam[0] = allies;
-        bacteriaByTeam[1] = enemies;
-        IList foods = (IList)Activator.CreateInstance(typeof(System.Collections.Generic.List<>).MakeGenericType(foodType));
+        bacteriumType.GetProperty("targetEnemy").SetValue(cell, enemy);
         object food = Activator.CreateInstance(foodType);
         SetField(foodType, food, "pos", new Vector2(5f, 8.66f));
-        foods.Add(food);
+        BacteriaVisionTests.RememberFood(cell, food);
 
-        ParameterExpression parameter = Expression.Parameter(bacteriumType, "cell");
-        Delegate findFood = Expression.Lambda(typeof(Func<,>).MakeGenericType(bacteriumType, typeof(int)), Expression.Constant(-1), parameter).Compile();
-
+        object feeding = BacteriaVisionTests.Feeding();
         object movement = Activator.CreateInstance(movementType);
         object random = Activator.CreateInstance(FindType("SimulationRandom"), new object[] { 1 });
         movementType.GetMethod("UpdateMovement").Invoke(movement, new object[]
         {
-            cell, 0.02f, bacteriaByTeam, foods, findFood, new Rect(-100f, -100f, 200f, 200f), random
+            cell, 0.02f, feeding, new Rect(-100f, -100f, 200f, 200f), random
         });
 
         Vector2 fleeDirection = (Vector2)bacteriumType.GetField("fleeDirection").GetValue(cell);
@@ -187,7 +150,7 @@ public sealed class BacteriaMovementTests
         Vector2 held = fleeDirection;
         movementType.GetMethod("UpdateMovement").Invoke(movement, new object[]
         {
-            cell, 0.02f, bacteriaByTeam, foods, findFood, new Rect(-100f, -100f, 200f, 200f), random
+            cell, 0.02f, feeding, new Rect(-100f, -100f, 200f, 200f), random
         });
         Assert.AreEqual(held, (Vector2)bacteriumType.GetField("fleeDirection").GetValue(cell));
     }

@@ -13,6 +13,9 @@ public sealed class BalanceConfig : ScriptableObject
     [Range(0f, 2f)] public float foodEnergyGainMultiplier = 1f;
     [Min(0.1f)] public float globalEnergyCapacityMultiplier = 1f;
 
+    [Header("Perception")]
+    [Min(0.02f)] public float visionInterval = 0.25f;
+
     [Header("Food")]
     [Min(0f)] public float foodSpawnRate = 2f;
     [Min(1)] public int maxFood = 200;

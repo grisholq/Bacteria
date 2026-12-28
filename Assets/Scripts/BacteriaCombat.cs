@@ -1,5 +1,4 @@
 using UnityEngine;
-using System.Collections.Generic;
 
 public class BacteriaCombat : IBacteriaCombat
 {
@@ -7,11 +6,11 @@ public class BacteriaCombat : IBacteriaCombat
     private const float AttackDecisionInterval = 5f;
     private const int EnemyEnergyWeight = 3; // Enemies count 3x more than allies in attack decision
 
-    public void DetermineAttackChance(Bacterium cell, Dictionary<int, List<Bacterium>> bacteriaByTeam, SimulationRandom random)
+    public void DetermineAttackChance(Bacterium cell, SimulationRandom random)
     {
         if (cell.postImpulseFleeTimer > 0f) return;
 
-        bool hasEnemy = FindNearestEnemyInDetectionRadius(cell, bacteriaByTeam) != null;
+        bool hasEnemy = cell.targetEnemy != null;
         if (!BacteriumAiTiming.ShouldDecide(cell.attackDecisionTimer, cell.attackDecisionHadEnemy, hasEnemy))
             return;
 
@@ -25,28 +24,10 @@ public class BacteriaCombat : IBacteriaCombat
             return;
         }
 
-        float radiusSq = cell.detectionRadius * cell.detectionRadius;
         float allyEnergySum = 0f;
         float enemyEnergySum = 0f;
-
-        foreach (KeyValuePair<int, List<Bacterium>> team in bacteriaByTeam)
-        {
-            bool isAllyTeam = team.Key == cell.teamId;
-            List<Bacterium> members = team.Value;
-            for (int i = 0; i < members.Count; i++)
-            {
-                Bacterium other = members[i];
-                if (other == cell) continue;
-
-                float distSq = (other.pos - cell.pos).sqrMagnitude;
-                if (distSq >= radiusSq) continue;
-
-                if (isAllyTeam)
-                    allyEnergySum += other.energy;
-                else
-                    enemyEnergySum += other.energy;
-            }
-        }
+        foreach (var ally in cell.sight.allies) allyEnergySum += ally.Value.energy;
+        foreach (var enemy in cell.sight.enemies) enemyEnergySum += enemy.Value.energy;
 
         float denominator = allyEnergySum + EnemyEnergyWeight * enemyEnergySum;
         float attackChance = denominator > 0f ? allyEnergySum / denominator : 0.5f;
@@ -129,30 +110,5 @@ public class BacteriaCombat : IBacteriaCombat
         if (other.energy <= 0f) startDeathAnimation(other);
 
         GameLogger.LogBattle(cell, other, damageToCell, damageToOther);
-    }
-
-    private Bacterium FindNearestEnemyInDetectionRadius(Bacterium cell, Dictionary<int, List<Bacterium>> bacteriaByTeam)
-    {
-        Bacterium nearest = null;
-        float nearestDistSq = cell.detectionRadius * cell.detectionRadius;
-
-        foreach (KeyValuePair<int, List<Bacterium>> team in bacteriaByTeam)
-        {
-            if (team.Key == cell.teamId) continue;
-            List<Bacterium> opponents = team.Value;
-            for (int i = 0; i < opponents.Count; i++)
-            {
-                Bacterium other = opponents[i];
-                if (other == cell) continue;
-                if (other.animState != Bacterium.AnimState.None) continue;
-
-                float distSq = (other.pos - cell.pos).sqrMagnitude;
-                if (distSq >= nearestDistSq) continue;
-
-                nearestDistSq = distSq;
-                nearest = other;
-            }
-        }
-        return nearest;
     }
 }

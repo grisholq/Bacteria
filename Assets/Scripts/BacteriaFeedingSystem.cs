@@ -23,26 +23,20 @@ public sealed class BacteriaFeedingSystem
         this.balanceConfig = balanceConfig;
     }
 
-    public int FindNearestFoodIndex(Bacterium cell)
+    public Food FindNearestFood(Bacterium cell)
     {
-        int best = -1;
+        Food best = null;
         float bestDistSq = cell.detectionRadius * cell.detectionRadius;
-
-        for (int i = 0; i < foods.Count; i++)
+        foreach (var candidate in cell.sight.foods)
         {
-            Food food = foods[i];
-            if (food.eaterId != 0) continue;
-            if (IsClaimedByOtherAlly(cell, food)) continue;
+            Food food = candidate.Value;
+            if (food == null || food.eaterId != 0) continue;
             float distSq = (food.pos - cell.pos).sqrMagnitude;
-            if (distSq < bestDistSq)
-            {
-                bestDistSq = distSq;
-                best = i;
-            }
+            if (distSq >= bestDistSq || IsClaimedByOtherAlly(cell, food)) continue;
+            bestDistSq = distSq;
+            best = food;
         }
-
-        Food chosen = best >= 0 ? foods[best] : null;
-        SetClaim(cell, chosen);
+        SetClaim(cell, best);
         return best;
     }
 

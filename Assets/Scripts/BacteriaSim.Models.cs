@@ -50,6 +50,7 @@ public sealed class Bacterium
     }
     public float targetEnemyTimer;
     public Food targetFood;
+    internal readonly BacteriumSight sight = new BacteriumSight();
     public float postImpulseFleeTimer = 0f; // Flee decision window after collision
     public float battleDamageCooldown = 0f;
     public BacteriumStatus status = BacteriumStatus.Moving;
@@ -104,6 +105,7 @@ public sealed class Bacterium
         float moveSpeed, float capacity, float radius, float chance, float angle, float timer)
     {
         lifeId = ++nextLifeId;
+        sight.Reset();
         pos = position;
         teamId = team;
         isEnemy = hostile;
@@ -210,6 +212,7 @@ public sealed class Bacterium
 public sealed class Food
 {
     public const int ShapeCount = 6;
+    internal long generation;
     public bool isMutagen;
     public int SpriteIndex => isMutagen ? ShapeCount : variant;
     public Vector2 pos;

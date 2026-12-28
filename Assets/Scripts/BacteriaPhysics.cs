@@ -96,6 +96,7 @@ public sealed class BacteriaPhysics : IBacteriaPhysics
         cell.agent.sim = null;
         cell.agent.cell = null;
         cell.lifeId = 0;
+        cell.sight.Reset();
         cell.targetEnemy = null;
         cell.targetFood = null;
         cell.go.SetActive(false);

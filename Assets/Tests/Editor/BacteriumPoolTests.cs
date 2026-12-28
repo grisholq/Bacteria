@@ -41,14 +41,26 @@ public sealed class BacteriumPoolTests
         Set(cell, "animState", Enum.Parse(Get(cell, "animState").GetType(), "Dying"));
         Set(cell, "targetFood", food);
         Set(cell, "visualGeneration", 9);
+        var sight = cell.GetType().GetField("sight", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(cell);
+        BacteriaVisionTests.RememberFood(cell, food);
+        Set(sight, "remaining", 0.15f);
         Spawn(cell);
         var fresh = New("Bacterium");
         Spawn(fresh);
         Assert.AreNotEqual(oldId, Get(cell, "lifeId"));
         Assert.AreNotEqual(Get(fresh, "lifeId"), Get(cell, "lifeId"));
         foreach (var field in cell.GetType().GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance))
-            if (field.Name != "lifeId")
-                Assert.AreEqual(field.GetValue(fresh), field.GetValue(cell), field.Name);
+        {
+            if (field.Name == "lifeId") continue;
+            if (field.Name == "sight")
+            {
+                Assert.AreSame(sight, field.GetValue(cell));
+                foreach (var member in sight.GetType().GetFields())
+                    Assert.AreEqual(member.GetValue(field.GetValue(fresh)), member.GetValue(sight), member.Name);
+                continue;
+            }
+            Assert.AreEqual(field.GetValue(fresh), field.GetValue(cell), field.Name);
+        }
         Assert.AreEqual(1f, Get(cell, "animScale"));
         Assert.IsTrue((bool)Get(cell, "wantToAttack"));
     }
