@@ -8,13 +8,13 @@ public sealed class StartScreen : MonoBehaviour
     private GameObject canvasGo;
     private GameObject startPanel;
     private CulturePreview preview;
-    private System.Func<bool, float, float, float, float> maintenanceCostPreview;
+    private BalanceConfig previewConfig;
     private event System.Action SettingsApplied;
     public GameObject MenuCanvas => canvasGo;
     public void BindPreview(SimulationWorldFactory world) => preview.Bind(world);
-    public void BindEnergyPreview(System.Func<bool, float, float, float, float> calculateCost)
+    public void BindEnergyPreview(BalanceConfig config)
     {
-        maintenanceCostPreview = calculateCost;
+        previewConfig = config;
         RefreshCostTexts();
     }
     
@@ -77,8 +77,8 @@ public sealed class StartScreen : MonoBehaviour
     [SerializeField] private float defaultFoodSpawnRate = 10f;
     [SerializeField] private float defaultFoodEnergy = 10f;
     [SerializeField] private int defaultInitialFoodCount = 30;
-    [SerializeField] private int defaultPlayerStartCount = 1;
-    [SerializeField] private int defaultEnemyStartCount = 3;
+    [SerializeField] private int defaultPlayerStartCount = SettingsStore.DefaultStartCount;
+    [SerializeField] private int defaultEnemyStartCount = SettingsStore.DefaultStartCount;
     [SerializeField] private float defaultPlayerSpeed = 2f;
     [SerializeField] private float defaultPlayerEnergyCapacity = 100f;
     [SerializeField] private float defaultPlayerSearchRadius = 3f;
@@ -263,12 +263,12 @@ public sealed class StartScreen : MonoBehaviour
 
         CreateSectionLabel(worldPanel.transform, "СТАРТОВАЯ ПОПУЛЯЦИЯ");
         CreateSliderInputRow(worldPanel.transform, "Клетки игрока", "Сколько ваших бактерий будет в начале",
-            PlayerStartCount, SettingsStore.MinPlayerStart, SettingsStore.MaxPlayerStart, "0",
+            PlayerStartCount, SettingsStore.MinStartCount, SettingsStore.MaxStartCount, "0",
             out playerStartCountSlider, out playerStartCountInput,
             onValueChanged: v => { PlayerStartCount = Mathf.RoundToInt(v); SyncSliderInput(playerStartCountSlider, playerStartCountInput, v, "0"); },
             wholeNumbers: true);
         CreateSliderInputRow(worldPanel.transform, "Клетки врага", "Сколько вражеских бактерий будет в начале",
-            EnemyStartCount, SettingsStore.MinEnemyStart, SettingsStore.MaxEnemyStart, "0",
+            EnemyStartCount, SettingsStore.MinStartCount, SettingsStore.MaxStartCount, "0",
             out enemyStartCountSlider, out enemyStartCountInput,
             onValueChanged: v => { EnemyStartCount = Mathf.RoundToInt(v); SyncSliderInput(enemyStartCountSlider, enemyStartCountInput, v, "0"); },
             wholeNumbers: true);
@@ -285,7 +285,7 @@ public sealed class StartScreen : MonoBehaviour
             PlayerSearchRadius, SettingsStore.MinBacteriaSearch, SettingsStore.MaxBacteriaSearch, "F1",
             out playerSearchSlider, out playerSearchInput,
             onValueChanged: v => { PlayerSearchRadius = v; SyncSliderInput(playerSearchSlider, playerSearchInput, v, "F1"); RefreshCostTexts(); });
-        CreateSliderInputRow(playerPanel.transform, "Шанс размножения", "Средний шанс деления в секунду (%)",
+        CreateSliderInputRow(playerPanel.transform, "Шанс размножения", "Макс. шанс за секунду (%)",
             PlayerDivisionChance, SettingsStore.MinDivisionChance, SettingsStore.MaxDivisionChance, "F1",
             out playerDivisionSlider, out playerDivisionInput,
             onValueChanged: v => { PlayerDivisionChance = v; SyncSliderInput(playerDivisionSlider, playerDivisionInput, v, "F1"); RefreshCostTexts(); });
@@ -304,7 +304,7 @@ public sealed class StartScreen : MonoBehaviour
             EnemySearchRadius, SettingsStore.MinBacteriaSearch, SettingsStore.MaxBacteriaSearch, "F1",
             out enemySearchSlider, out enemySearchInput,
             onValueChanged: v => { EnemySearchRadius = v; SyncSliderInput(enemySearchSlider, enemySearchInput, v, "F1"); RefreshCostTexts(); });
-        CreateSliderInputRow(enemyPanel.transform, "Шанс размножения", "Средний шанс деления в секунду (%)",
+        CreateSliderInputRow(enemyPanel.transform, "Шанс размножения", "Макс. шанс за секунду (%)",
             EnemyDivisionChance, SettingsStore.MinDivisionChance, SettingsStore.MaxDivisionChance, "F1",
             out enemyDivisionSlider, out enemyDivisionInput,
             onValueChanged: v => { EnemyDivisionChance = v; SyncSliderInput(enemyDivisionSlider, enemyDivisionInput, v, "F1"); RefreshCostTexts(); });
@@ -709,13 +709,19 @@ public sealed class StartScreen : MonoBehaviour
 
     private void RefreshCostTexts()
     {
-        if (maintenanceCostPreview == null) return;
+        if (previewConfig == null) return;
         if (playerCostText != null)
-            playerCostText.text = $"{maintenanceCostPreview(false, PlayerSpeed, PlayerSearchRadius, PlayerEnergyCapacity):F2} / сек\n" +
-                $"деление: {BacteriaEnergySystem.PreviewDivisionCost(PlayerDivisionChance):F1}";
+            playerCostText.text = CostText(PlayerSpeed, PlayerSearchRadius, PlayerEnergyCapacity, PlayerDivisionChance);
         if (enemyCostText != null)
-            enemyCostText.text = $"{maintenanceCostPreview(true, EnemySpeed, EnemySearchRadius, EnemyEnergyCapacity):F2} / сек\n" +
-                $"деление: {BacteriaEnergySystem.PreviewDivisionCost(EnemyDivisionChance):F1}";
+            enemyCostText.text = CostText(EnemySpeed, EnemySearchRadius, EnemyEnergyCapacity, EnemyDivisionChance);
+    }
+
+    private string CostText(float speed, float radius, float capacity, float chancePercent)
+    {
+        float actualCapacity = previewConfig.EffectiveEnergyCapacity(capacity);
+        float drain = BacteriaEnergySystem.MaintenanceCost(speed, radius, actualCapacity, previewConfig.baseMaintenanceCost);
+        float cost = BacteriaEnergySystem.DivisionCost(chancePercent * 0.01f, actualCapacity);
+        return $"{drain:F2} / сек\nделение: {cost:F1}";
     }
 
     private Toggle CreateToggleButton(Transform parent, string label, bool initialValue, System.Action<bool> onValueChanged, string tooltip = "")

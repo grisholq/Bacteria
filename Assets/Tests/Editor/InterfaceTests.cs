@@ -255,7 +255,6 @@ public class InterfaceTests
     public void MenuMaintenanceCostMatchesSimulationForBothTeams(bool customConfig)
     {
         var menuType = Type.GetType("StartScreen, Assembly-CSharp", true);
-        var simType = Type.GetType("BacteriaSim, Assembly-CSharp", true);
         var configType = Type.GetType("BalanceConfig, Assembly-CSharp", true);
         var config = customConfig ? ScriptableObject.CreateInstance(configType) : Resources.Load("Simulation/BalanceConfig", configType);
         Assert.IsNotNull(config);
@@ -278,11 +277,7 @@ public class InterfaceTests
                 menuType.GetMethod("CreateDefaultSettings", instance).Invoke(menu, null));
             Invoke("CreateUI");
             Invoke("ApplySettingsToUI");
-            var sim = host.AddComponent(simType);
-            simType.GetField("balanceConfig", instance).SetValue(sim, config);
-            var calculateCost = Delegate.CreateDelegate(typeof(Func<bool, float, float, float, float>), sim,
-                simType.GetMethod("PreviewMaintenanceCost", instance));
-            menuType.GetMethod("BindEnergyPreview", publicInstance).Invoke(menu, new object[] { calculateCost });
+            menuType.GetMethod("BindEnergyPreview", publicInstance).Invoke(menu, new object[] { config });
             for (int pass = 0; pass < 2; pass++)
             {
                 if (pass == 1)
@@ -291,6 +286,8 @@ public class InterfaceTests
                     Set("PlayerSpeed", 3.3f);
                     Set("PlayerSearchRadius", 4f);
                     Set("PlayerEnergyCapacity", 64f);
+                    Set("PlayerDivisionChance", 10f);
+                    Set("EnemyDivisionChance", 20f);
                     Set("EnemySpeed", 1.4f);
                     Set("EnemySearchRadius", 8f);
                     Set("EnemyEnergyCapacity", 144f);
@@ -305,6 +302,8 @@ public class InterfaceTests
                     string prefix = team == "Player" ? "player" : "enemy";
                     var label = Get(prefix + "CostText");
                     string text = (string)label.GetType().GetProperty("text").GetValue(label);
+                    float price = Value("EnergyCapacity") * Config("globalEnergyCapacityMultiplier") * Value("DivisionChance") * 0.01f;
+                    Assert.That(text, Does.EndWith($"деление: {price:F1}"), team);
                     Assert.That(text, Does.StartWith($"{expected:F2} / сек"), team);
                 }
             }
@@ -331,6 +330,19 @@ public class InterfaceTests
             type.GetField("settings", flags).SetValue(menu, type.GetMethod("CreateDefaultSettings", flags).Invoke(menu, null));
             Invoke("CreateUI");
             Invoke("ApplySettingsToUI");
+            foreach (string side in new[] { "player", "enemy" })
+            {
+                var slider = (UnityEngine.UI.Slider)Get(side + "StartCountSlider");
+                var input = (UnityEngine.UI.InputField)Get(side + "StartCountInput");
+                Assert.IsTrue(slider.wholeNumbers);
+                Assert.AreEqual(1f, slider.minValue);
+                Assert.AreEqual(100f, slider.maxValue);
+                Assert.AreEqual(3f, slider.value);
+                Assert.AreEqual("3", input.text);
+                slider.value = 100;
+                Assert.AreEqual("100", input.text);
+                slider.value = 3;
+            }
             var canvas = (GameObject)Get("canvasGo");
             var panel = (GameObject)Get("startPanel");
             var start = ((Component)Get("startButton")).GetComponent<RectTransform>();

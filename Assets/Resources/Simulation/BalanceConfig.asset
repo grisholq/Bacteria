@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BalanceConfig
   randomSeed: 67321
   visionInterval: 0.25
-  baseMaintenanceCost: 2.2
+  baseMaintenanceCost: 0.7
   kSpeed: 0.14
   kSearch: 0.05
   kAttack: 0.008

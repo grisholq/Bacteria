@@ -7,7 +7,7 @@ public sealed class BalanceConfig : ScriptableObject
     public int randomSeed = 67321;
 
     [Header("Energy costs (energy per simulation second)")]
-    [Min(0f)] public float baseMaintenanceCost = 1f;
+    [Min(0f)] public float baseMaintenanceCost = 0.7f;
     [Min(0f)] public float kSpeed = 0.05f;
     [Min(0f)] public float kSearch = 0.02f;
     [Range(0f, 2f)] public float foodEnergyGainMultiplier = 1f;
@@ -15,6 +15,9 @@ public sealed class BalanceConfig : ScriptableObject
 
     [Header("Perception")]
     [Min(0.02f)] public float visionInterval = 0.25f;
+
+    public float EffectiveEnergyCapacity(float configuredCapacity) =>
+        configuredCapacity * globalEnergyCapacityMultiplier;
 
     [Header("Food")]
     [Min(0f)] public float foodSpawnRate = 2f;

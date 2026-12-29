@@ -31,12 +31,8 @@ public class BacteriaDivision : IBacteriaDivision
     {
         if (parent == null || parent.animState != Bacterium.AnimState.None) return;
 
+        if (!CanAffordDivision(parent)) return;
         float cost = GetDivisionCost(parent);
-        if (parent.energy <= cost)
-        {
-            parent.energy = 0f;
-            return; // Caller handles death
-        }
         float daughterEnergy = DaughterEnergy(parent.energy, cost);
         parent.energy -= cost;
         parent.ClearMutagen();
@@ -111,14 +107,7 @@ public class BacteriaDivision : IBacteriaDivision
         // Legacy no-op: division is physical/instant now.
     }
 
-    public bool CanAffordDivision(Bacterium cell)
-    {
-        float cost = GetDivisionCost(cell);
-        return cell.energy > cost;
-    }
+    public bool CanAffordDivision(Bacterium cell) => cell.CanDivide;
 
-    public float GetDivisionCost(Bacterium cell)
-    {
-        return BacteriaEnergySystem.DivisionCost(cell.divisionChanceMax);
-    }
+    public float GetDivisionCost(Bacterium cell) => cell.DivisionCost;
 }

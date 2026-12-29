@@ -26,6 +26,11 @@ public sealed class Bacterium
     public float energyCapacity;
     public float speed;
     public float detectionRadius; // Radius within which cell notices any objects (food, enemies)
+    // Recalculate the three power curves only when the traits change.
+    public float TraitCostPerSecond { get; private set; }
+    private void RefreshTraitCost() =>
+        TraitCostPerSecond = BacteriaEnergySystem.MaintenanceCost(speed, detectionRadius, energyCapacity, 0f);
+
     public float age;
     public Color baseColor;
     public string speciesId;
@@ -114,6 +119,7 @@ public sealed class Bacterium
         speed = moveSpeed;
         energy = energyCapacity = capacity;
         detectionRadius = radius;
+        RefreshTraitCost();
         divisionChanceMax = chance;
         wanderAngle = angle;
         wanderTimer = timer;
@@ -152,6 +158,7 @@ public sealed class Bacterium
             speed *= MutagenFactor;
             energyCapacity *= MutagenFactor;
             detectionRadius *= MutagenFactor;
+            RefreshTraitCost();
         }
         mutagenRemaining = MutagenDuration;
     }
@@ -192,14 +199,20 @@ public sealed class Bacterium
     {
         if (mutagenRemaining <= 0f) return;
         (speed, energyCapacity, detectionRadius) = beforeMutagen;
+        RefreshTraitCost();
         mutagenRemaining = 0f;
     }
 
+    public float DivisionCost => BacteriaEnergySystem.DivisionCost(divisionChanceMax, energyCapacity);
+    private float EnergyFraction => energyCapacity > 0f ? energy / energyCapacity : 0f;
+    public bool CanDivide => divisionChanceMax > 0f && EnergyFraction > BacteriaEnergySystem.DivisionThreshold
+        && energy > DivisionCost;
+
     public float DivisionChance()
     {
-        float fraction = energyCapacity > 0f ? energy / energyCapacity : 0f;
-        float chance = BacteriaEnergySystem.DivisionChance(BacteriaEnergySystem.MinDivisionChance, divisionChanceMax, fraction);
-        return mutagenRemaining > 0f ? Mathf.Min(1f, chance * MutagenFactor) : chance;
+        if (!CanDivide) return 0f;
+        float chance = BacteriaEnergySystem.DivisionChance(divisionChanceMax, EnergyFraction);
+        return mutagenRemaining > 0f ? Mathf.Min(divisionChanceMax, chance * MutagenFactor) : chance;
     }
 
     // Physics runtime

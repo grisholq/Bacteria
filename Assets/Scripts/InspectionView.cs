@@ -218,14 +218,15 @@ public sealed class InspectionView
         speed.color = radius.color = boosted ? Purple : Ink;
         speed.text = $"{b.speed:F2}";
         radius.text = $"{b.detectionRadius:F2}";
-        float cost = BacteriaEnergySystem.DivisionCost(b.divisionChanceMax);
+        float cost = b.DivisionCost;
         chance.text = $"{b.DivisionChance() * 100:F2}%";
         price.text = $"{cost:F1}";
         drop.text = $"{b.divisionMemoryEnergy:F1}";
         Kill.interactable = !dying && !splitting;
-        Divide.interactable = Kill.interactable && b.energy > cost;
+        Divide.interactable = Kill.interactable && b.CanDivide;
         divideLabel.text = dying ? "Умирает" : splitting ? "Делится" :
-            Divide.interactable ? "Разделить" : "Не хватает энергии";
+            b.divisionChanceMax <= 0f ? "Деление отключено" :
+            Divide.interactable ? "Разделить" : "Нужно >40% энергии";
         daughter.text = Divide.interactable ? $"{BacteriaDivision.DaughterEnergy(b.energy, cost):F1}" : "—";
     }
 

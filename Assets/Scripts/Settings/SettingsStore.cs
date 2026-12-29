@@ -9,10 +9,9 @@ public static class SettingsStore
     public const float MaxFoodEnergy = 50f;
     public const int MinInitialFood = 1;
     public const int MaxInitialFood = 500;
-    public const int MinPlayerStart = 1;
-    public const int MaxPlayerStart = 10;
-    public const int MinEnemyStart = 0;
-    public const int MaxEnemyStart = 50;
+    public const int MinStartCount = 1;
+    public const int MaxStartCount = 100;
+    public const int DefaultStartCount = 3;
     public const float MinBacteriaSpeed = 0.5f;
     public const float MaxBacteriaSpeed = 10f;
     public const float MinBacteriaEnergy = 10f;
@@ -84,8 +83,8 @@ public static class SettingsStore
         settings.FoodSpawnRate = Mathf.Clamp(settings.FoodSpawnRate, MinFoodSpawnRate, MaxFoodSpawnRate);
         settings.FoodEnergy = Mathf.Clamp(settings.FoodEnergy, MinFoodEnergy, MaxFoodEnergy);
         settings.InitialFoodCount = Mathf.Clamp(settings.InitialFoodCount, MinInitialFood, MaxInitialFood);
-        settings.PlayerStartCount = Mathf.Clamp(settings.PlayerStartCount, MinPlayerStart, MaxPlayerStart);
-        settings.EnemyStartCount = Mathf.Clamp(settings.EnemyStartCount, MinEnemyStart, MaxEnemyStart);
+        settings.PlayerStartCount = Mathf.Clamp(settings.PlayerStartCount, MinStartCount, MaxStartCount);
+        settings.EnemyStartCount = Mathf.Clamp(settings.EnemyStartCount, MinStartCount, MaxStartCount);
         settings.PlayerSpeed = Mathf.Clamp(settings.PlayerSpeed, MinBacteriaSpeed, MaxBacteriaSpeed);
         settings.PlayerEnergyCapacity = Mathf.Clamp(settings.PlayerEnergyCapacity, MinBacteriaEnergy, MaxBacteriaEnergy);
         settings.PlayerSearchRadius = Mathf.Clamp(settings.PlayerSearchRadius, MinBacteriaSearch, MaxBacteriaSearch);
@@ -117,14 +116,14 @@ public static class SettingsStore
             error = $"Еда в начале: {MinInitialFood} - {MaxInitialFood}";
             return false;
         }
-        if (!int.TryParse(raw.PlayerStartCount, out int playerCount) || playerCount < MinPlayerStart || playerCount > MaxPlayerStart)
+        if (!int.TryParse(raw.PlayerStartCount, out int playerCount) || playerCount < MinStartCount || playerCount > MaxStartCount)
         {
-            error = $"Игрок: {MinPlayerStart} - {MaxPlayerStart}";
+            error = $"Игрок: {MinStartCount} - {MaxStartCount}";
             return false;
         }
-        if (!int.TryParse(raw.EnemyStartCount, out int enemyCount) || enemyCount < MinEnemyStart || enemyCount > MaxEnemyStart)
+        if (!int.TryParse(raw.EnemyStartCount, out int enemyCount) || enemyCount < MinStartCount || enemyCount > MaxStartCount)
         {
-            error = $"Враги: {MinEnemyStart} - {MaxEnemyStart}";
+            error = $"Враги: {MinStartCount} - {MaxStartCount}";
             return false;
         }
         if (!float.TryParse(raw.PlayerSpeed, out float pSpeed) || pSpeed < MinBacteriaSpeed || pSpeed > MaxBacteriaSpeed)

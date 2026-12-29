@@ -1610,7 +1610,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   defaultFoodSpawnRate: 10
   defaultFoodEnergy: 10
-  defaultPlayerStartCount: 1
+  defaultPlayerStartCount: 3
   defaultEnemyStartCount: 3
 --- !u!1 &109437184
 GameObject:

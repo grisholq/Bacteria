@@ -227,7 +227,7 @@ public sealed class BacteriaInspectionSystem
 
     private void OnDivideClicked()
     {
-        if (CanAct && inspectedBacterium.energy > BacteriaEnergySystem.DivisionCost(inspectedBacterium.divisionChanceMax))
+        if (CanAct && inspectedBacterium.CanDivide)
             onDivide(inspectedBacterium);
     }
 

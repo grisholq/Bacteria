@@ -6,14 +6,14 @@ public sealed class SettingsStoreTests
     public void Clamp_keeps_all_values_inside_configured_ranges()
     {
         SimulationSettings settings = SimulationSettings.CreateDefaults(
-            0f, 100f, 0, 99, -5, 20f, 1f, 20f, 50f, 0f, 1000f, 0f, -1f, 9999f);
+            0f, 100f, 0, 101, -5, 20f, 1f, 20f, 50f, 0f, 1000f, 0f, -1f, 9999f);
 
         SettingsStore.Clamp(settings);
 
         Assert.AreEqual(SettingsStore.MinFoodSpawnRate, settings.FoodSpawnRate);
         Assert.AreEqual(SettingsStore.MaxFoodEnergy, settings.FoodEnergy);
-        Assert.AreEqual(SettingsStore.MaxPlayerStart, settings.PlayerStartCount);
-        Assert.AreEqual(SettingsStore.MinEnemyStart, settings.EnemyStartCount);
+        Assert.AreEqual(SettingsStore.MaxStartCount, settings.PlayerStartCount);
+        Assert.AreEqual(SettingsStore.MinStartCount, settings.EnemyStartCount);
         Assert.AreEqual(SettingsStore.MaxBacteriaSpeed, settings.PlayerSpeed);
         Assert.AreEqual(SettingsStore.MinBacteriaEnergy, settings.PlayerEnergyCapacity);
         Assert.AreEqual(SettingsStore.MaxBacteriaSearch, settings.PlayerSearchRadius);
@@ -61,6 +61,24 @@ public sealed class SettingsStoreTests
         Assert.IsFalse(valid);
         Assert.IsNull(settings);
         Assert.AreEqual("Энергия врага: 10 - 500", error);
+    }
+
+    [TestCase(1, 100, true)]
+    [TestCase(100, 1, true)]
+    [TestCase(100, 100, true)]
+    [TestCase(0, 3, false)]
+    [TestCase(3, 0, false)]
+    [TestCase(101, 3, false)]
+    [TestCase(3, 101, false)]
+    public void Starting_counts_have_the_same_limits(int player, int enemy, bool valid)
+    {
+        var raw = ValidRaw();
+        raw.PlayerStartCount = player.ToString();
+        raw.EnemyStartCount = enemy.ToString();
+        Assert.AreEqual(valid, SettingsStore.TryValidate(raw, out var settings, out var error), error);
+        if (!valid) return;
+        Assert.AreEqual(player, settings.PlayerStartCount);
+        Assert.AreEqual(enemy, settings.EnemyStartCount);
     }
 
     private static SimulationSettingsText ValidRaw()

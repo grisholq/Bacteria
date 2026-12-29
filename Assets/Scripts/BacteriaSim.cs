@@ -181,7 +181,7 @@ public class BacteriaSim : MonoBehaviour
         if (startScreen != null)
         {
             startScreen.BindPreview(worldFactory);
-            startScreen.BindEnergyPreview(PreviewMaintenanceCost);
+            startScreen.BindEnergyPreview(balanceConfig);
             string[] args = System.Environment.GetCommandLineArgs();
             int option = System.Array.IndexOf(args, "-benchmarkRuns");
             if (!Application.isEditor && option >= 0 && option + 1 < args.Length &&
@@ -193,17 +193,6 @@ public class BacteriaSim : MonoBehaviour
                     && speed >= 1 && speed <= 3) automatedSpeed = speed;
             }
         }
-    }
-
-    private float EffectiveEnergyCapacity(float configuredCapacity)
-    {
-        return configuredCapacity * balanceConfig.globalEnergyCapacityMultiplier;
-    }
-
-    private float PreviewMaintenanceCost(bool isEnemy, float speed, float searchRadius, float energyCapacity)
-    {
-        return BacteriaEnergySystem.MaintenanceCost(speed, searchRadius,
-            EffectiveEnergyCapacity(energyCapacity), balanceConfig.baseMaintenanceCost);
     }
 
     private void HideLegacyUIPanels()
@@ -232,11 +221,11 @@ public class BacteriaSim : MonoBehaviour
         foodSystem.SetCustomFoodEnergy(startScreen.FoodEnergy);
 
         playerSpeed = startScreen.PlayerSpeed;
-        playerEnergyCapacity = EffectiveEnergyCapacity(startScreen.PlayerEnergyCapacity);
+        playerEnergyCapacity = balanceConfig.EffectiveEnergyCapacity(startScreen.PlayerEnergyCapacity);
         playerDetectionRadius = startScreen.PlayerSearchRadius;
         playerDivisionChancePercent = startScreen.PlayerDivisionChance;
         enemySpeed = startScreen.EnemySpeed;
-        enemyEnergyCapacity = EffectiveEnergyCapacity(startScreen.EnemyEnergyCapacity);
+        enemyEnergyCapacity = balanceConfig.EffectiveEnergyCapacity(startScreen.EnemyEnergyCapacity);
         enemyDetectionRadius = startScreen.EnemySearchRadius;
         enemyDivisionChancePercent = startScreen.EnemyDivisionChance;
     }
@@ -259,8 +248,8 @@ public class BacteriaSim : MonoBehaviour
 
         // Use start screen values if available
         float foodEnergy = startScreen != null ? startScreen.FoodEnergy : 10f;
-        int playerStartCount = startScreen != null ? startScreen.PlayerStartCount : 1;
-        int enemyStartCount = startScreen != null ? startScreen.EnemyStartCount : 3;
+        int playerStartCount = startScreen != null ? startScreen.PlayerStartCount : SettingsStore.DefaultStartCount;
+        int enemyStartCount = startScreen != null ? startScreen.EnemyStartCount : SettingsStore.DefaultStartCount;
         int initialFoodCount = startScreen != null ? startScreen.InitialFoodCount : 30;
 
         GameLogger.LogFormat("SIM START: Player cells={0}, Enemy cells={1}, Food={2}, FoodEnergy={3}",
@@ -671,8 +660,7 @@ public class BacteriaSim : MonoBehaviour
             combat.DetermineAttackChance(cell, simulationRandom);
 
             // Energy maintenance cost per second
-            float energyCost = BacteriaEnergySystem.MaintenanceCost(cell.speed, cell.detectionRadius,
-                cell.energyCapacity, balanceConfig.baseMaintenanceCost);
+            float energyCost = balanceConfig.baseMaintenanceCost + cell.TraitCostPerSecond;
             cell.energy -= energyCost * deltaTime;
 
             movement.UpdateMovement(cell, deltaTime, feedingSystem, map.Bounds, simulationRandom);

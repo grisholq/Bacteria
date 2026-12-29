@@ -3,34 +3,28 @@ using UnityEngine;
 /// <summary>Pure energy formulas shared by simulation and start-screen preview.</summary>
 public static class BacteriaEnergySystem
 {
-    public const float MaintenanceSpeedFactor = 0.08f;
-    public const float MaintenanceSearchFactor = 0.05f;
-    public const float MaintenanceCapacityFactor = 0.15f;
-    public const float DivisionCostPerPercent = 0.8f;
-    public const float MinDivisionChance = 0.01f;
-    public const float MaxDivisionChance = 0.07f;
+    // Each maximum is 5x the default stat. Fit the power curves through both costs.
+    // Capacity here already includes the 1.2x multiplier (100 -> 120, 500 -> 600).
+    private const float SpeedCost = 0.64f;
+    private const float SearchCost = 0.315f;
+    private const float CapacityCost = 1.3966925f;
+    private static readonly float SpeedPower = Mathf.Log(7.16f / SpeedCost, 5f);
+    private static readonly float SearchPower = Mathf.Log(4.86f / SearchCost, 5f);
+    private static readonly float CapacityPower = Mathf.Log(8.90f / CapacityCost, 5f);
+
+    public const float DivisionThreshold = 0.4f;
 
     public static float MaintenanceCost(float speed, float searchRadius,
         float energyCapacity, float baseCost)
     {
-        return baseCost + MaintenanceSpeedFactor * speed * speed + MaintenanceSearchFactor * searchRadius +
-            MaintenanceCapacityFactor * Mathf.Sqrt(Mathf.Max(0f, energyCapacity));
+        return baseCost + SpeedCost * Mathf.Pow(Mathf.Max(0f, speed) / 2f, SpeedPower)
+            + SearchCost * Mathf.Pow(Mathf.Max(0f, searchRadius) / 3f, SearchPower)
+            + CapacityCost * Mathf.Pow(Mathf.Max(0f, energyCapacity) / 120f, CapacityPower);
     }
 
-    public static float DivisionCost(float divisionChanceMax)
-    {
-        return divisionChanceMax * 100f * DivisionCostPerPercent;
-    }
+    public static float DivisionCost(float maxChance, float capacity) =>
+        Mathf.Clamp01(maxChance) * Mathf.Max(0f, capacity);
 
-    public static float PreviewDivisionCost(float divisionChancePercent)
-    {
-        return DivisionCost(Mathf.Max(0f, divisionChancePercent) * 0.01f);
-    }
-
-    public static float DivisionChance(float minChance, float maxChance, float energyFraction)
-    {
-        float max = Mathf.Max(0.0001f, maxChance);
-        float min = Mathf.Min(minChance, max);
-        return min * Mathf.Pow(max / min, energyFraction);
-    }
+    public static float DivisionChance(float maxChance, float energyFraction) =>
+        Mathf.Clamp01(maxChance) * Mathf.InverseLerp(DivisionThreshold, 1f, energyFraction);
 }

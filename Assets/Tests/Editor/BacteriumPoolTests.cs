@@ -23,6 +23,25 @@ public sealed class BacteriumPoolTests
         Call(cell, "Initialize", Vector2.one, team, team != 0, "test", Color.red, 2f, 100f, 4f, 0.08f, 1f, 5f);
 
     [Test]
+    public void TraitCostTracksSpawnAndMutagen()
+    {
+        var cell = New("Bacterium");
+        Spawn(cell);
+        var cost = cell.GetType().GetProperty("TraitCostPerSecond");
+        void CheckCost() => Assert.AreEqual(BacteriaEnergySystem.MaintenanceCost(
+            (float)Get(cell, "speed"), (float)Get(cell, "detectionRadius"), (float)Get(cell, "energyCapacity"), 0f),
+            (float)cost.GetValue(cell), 0.0001f);
+
+        CheckCost();
+        var food = New("Food");
+        Set(food, "isMutagen", true);
+        Call(cell, "Consume", food, 1f);
+        CheckCost();
+        Call(cell, "TickMutagen", 10f);
+        CheckCost();
+    }
+
+    [Test]
     public void ReinitializedCellMatchesFreshCell()
     {
         var cell = New("Bacterium");
