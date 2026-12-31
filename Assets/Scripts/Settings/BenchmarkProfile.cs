@@ -6,8 +6,13 @@ public static class BenchmarkProfile
     public const int Seconds = 20;
     public const int StepsPerSecond = 50;
     public const int Finish = Seconds * StepsPerSecond;
-    public static SimulationSettings Create() => SimulationSettings.CreateDefaults(
-        80, 40, 1000, 75, 75, 2, 100, 3, 12, 2, 100, 3, 12, 50);
+    public static SimulationSettings Create()
+    {
+        var settings = SimulationSettings.CreateDefaults(
+            80, 40, 1000, 75, 75, 2, 100, 3, 12, 2, 100, 3, 12, 50);
+        settings.PlayerMutations = settings.EnemyMutations = new UnityEngine.Vector2(.5f, 2f);
+        return settings;
+    }
 
     public static string HistoryFile(int speed, bool automated, bool editor)
     {

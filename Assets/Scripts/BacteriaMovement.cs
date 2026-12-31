@@ -26,6 +26,7 @@ public sealed class BacteriaMovement : IBacteriaMovement
         }
 
         Vector2 desiredDir = Vector2.zero;
+        float targetSpeed = cell.speed;
 
         // Steer toward or away from the cached enemy target; physics handles contact damage.
         Bacterium enemy = cell.targetEnemy;
@@ -71,9 +72,12 @@ public sealed class BacteriaMovement : IBacteriaMovement
         {
             Food food = feeding.FindNearestFood(cell);
             Vector2 toFood = food != null ? food.pos - currentPos : Vector2.zero;
-            if (toFood.sqrMagnitude > 0.0001f)
+            float distance = toFood.magnitude;
+            if (distance > 0.01f)
             {
-                desiredDir = toFood.normalized;
+                desiredDir = toFood / distance;
+                // Keep the turning diameter (2v / angular speed) within the approach distance.
+                targetSpeed = Mathf.Min(cell.speed, distance * (TurnRateDegPerSec * Mathf.Deg2Rad * 0.5f));
             }
             else
             {
@@ -109,7 +113,7 @@ public sealed class BacteriaMovement : IBacteriaMovement
                 : targetAngle;
             float radians = angle * Mathf.Deg2Rad;
             newVel = new Vector2(Mathf.Cos(radians), Mathf.Sin(radians)) *
-                Mathf.MoveTowards(speed, cell.speed, speedStep);
+                Mathf.MoveTowards(speed, angle == targetAngle ? cell.speed : targetSpeed, speedStep);
         }
 
         cell.vel = newVel;

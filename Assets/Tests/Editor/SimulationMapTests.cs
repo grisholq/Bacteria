@@ -58,7 +58,7 @@ public sealed class SimulationMapTests
     }
 
     [Test]
-    public void BordersOnlyShowDuringSimulationIncludingRestart()
+    public void BordersStayHiddenIncludingRestart()
     {
         var root = new GameObject("World");
         var host = new GameObject("Simulation");
@@ -76,7 +76,7 @@ public sealed class SimulationMapTests
                 type.GetMethod("UpdateHUDVisibility", flags).Invoke(sim, null);
                 var background = root.transform.Find("Background");
                 Assert.IsTrue(background.gameObject.activeInHierarchy);
-                Assert.AreEqual(started ? 8 : 0, Array.FindAll(background.GetComponentsInChildren<SpriteRenderer>(),
+                Assert.AreEqual(0, Array.FindAll(background.GetComponentsInChildren<SpriteRenderer>(),
                     sprite => sprite.name == "Border" && sprite.enabled).Length);
             }
         }

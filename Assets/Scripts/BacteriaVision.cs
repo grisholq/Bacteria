@@ -83,7 +83,7 @@ internal sealed class BacteriaVision
         // including between scans when objects can leave or return to the pool.
         float radiusSq = cell.detectionRadius * cell.detectionRadius;
         Prune(sight.allies, cell.pos, radiusSq);
-        Prune(sight.enemies, cell.pos, radiusSq);
+        Prune(sight.enemies, cell.pos, radiusSq, true);
         for (int i = sight.foods.Count - 1; i >= 0; i--)
         {
             Food food = sight.foods[i].Value;
@@ -138,13 +138,13 @@ internal sealed class BacteriaVision
         }
     }
 
-    private static void Prune(List<BacteriumRef> group, Vector2 center, float radiusSq)
+    private static void Prune(List<BacteriumRef> group, Vector2 center, float radiusSq, bool enemies = false)
     {
         for (int i = group.Count - 1; i >= 0; i--)
         {
             var other = group[i].Value;
             if (other == null || other.animState != Bacterium.AnimState.None ||
-                (other.pos - center).sqrMagnitude >= radiusSq)
+                (other.pos - center).sqrMagnitude >= radiusSq * (enemies ? other.visibility * other.visibility : 1f))
                 group.RemoveAt(i);
         }
     }

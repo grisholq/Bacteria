@@ -16,6 +16,14 @@ public class BacteriaDivision : IBacteriaDivision
     private readonly IBacteriaPhysics physics;
     private readonly BacteriaFoodSystem foodSystem;
     private readonly SimulationRandom random;
+    private Vector2 playerMutations = SimulationSettings.DefaultMutations / 100f;
+    private Vector2 enemyMutations = SimulationSettings.DefaultMutations / 100f;
+
+    public void SetMutationRanges(Vector2 playerPercent, Vector2 enemyPercent)
+    {
+        playerMutations = playerPercent / 100f;
+        enemyMutations = enemyPercent / 100f;
+    }
 
     public BacteriaDivision(IBacteriaPhysics physics, BacteriaFoodSystem foodSystem, SimulationRandom random)
     {
@@ -69,8 +77,9 @@ public class BacteriaDivision : IBacteriaDivision
         GameLogger.LogDivision(parent, child);
     }
 
-    private static void ApplyPostSplitState(Bacterium cell, Vector2 pos, Vector2 dir, float energy, float memoryEnergy)
+    private void ApplyPostSplitState(Bacterium cell, Vector2 pos, Vector2 dir, float energy, float memoryEnergy)
     {
+        cell.MutateInheritedTraits(random, cell.teamId == 0 ? playerMutations : enemyMutations);
         cell.pos = pos;
         cell.vel = dir * DivisionSeparationImpulse;
         cell.energy = energy;

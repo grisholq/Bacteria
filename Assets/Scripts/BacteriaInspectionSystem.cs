@@ -129,11 +129,7 @@ public sealed class BacteriaInspectionSystem
             return -1;
         }
 
-        float energyCost = BacteriaEnergySystem.MaintenanceCost(inspectedBacterium.speed,
-            inspectedBacterium.detectionRadius,
-            inspectedBacterium.energyCapacity, balanceConfig.baseMaintenanceCost);
-
-        view.ShowCell(inspectedBacterium, Following, energyCost);
+        view.ShowCell(inspectedBacterium, Following, inspectedBacterium.MaintenancePerSecond(balanceConfig));
         UpdateRangeIndicator(inspectedBacterium);
         return index;
     }

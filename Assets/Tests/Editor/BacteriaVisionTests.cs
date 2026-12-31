@@ -54,6 +54,77 @@ public sealed class BacteriaVisionTests
         return food;
     }
 
+    [Test]
+    public void FeedingOnlyDepletesLocalSoilAndRestRestoresIt()
+    {
+        var config = ScriptableObject.CreateInstance(Model("BalanceConfig"));
+        try
+        {
+            var foods = (IList)Activator.CreateInstance(typeof(System.Collections.Generic.List<>).MakeGenericType(Model("Food")));
+            var system = New("BacteriaFoodSystem", foods, new Sprite[7], New("SimulationMap"), config, New("SimulationRandom", 42));
+            float At(Vector2 p) => (float)Call(system, "FertilityAt", p);
+            Assert.AreEqual(1f, At(Vector2.zero));
+            for (int i = 0; i < 20; i++)
+            {
+                Call(system, "AddFood", Vector2.zero, 10f);
+                Set(foods[0], "isMutagen", false);
+                Call(system, "ConsumeFood", foods[0]);
+                if (i == 9) Assert.AreEqual(0.5f, At(Vector2.zero), 0.001f);
+            }
+            Assert.AreEqual(0f, At(Vector2.zero), 0.001f);
+            Assert.AreEqual(1f, At(Vector2.right * 8));
+            Call(system, "Update", 30f);
+            Assert.AreEqual(0.5f, At(Vector2.zero), 0.001f);
+            Call(system, "Update", 30f);
+            Assert.AreEqual(1f, At(Vector2.zero), 0.001f);
+        }
+        finally { Object.DestroyImmediate(config); }
+    }
+
+    [Test]
+    public void SleepReducesVisibilityAndDamageWakes()
+    {
+        var enemy = Cell(1, Vector2.right);
+        Tick(observer);
+        Assert.AreSame(enemy, Target(observer));
+        var config = ScriptableObject.CreateInstance(Model("BalanceConfig"));
+        try
+        {
+            Set(enemy, "energy", 9f);
+            Call(enemy, "TickSleep", 3.1f, config);
+            Assert.IsTrue((bool)Get(enemy, "sleeping"));
+            Tick(observer);
+            Assert.IsNull(Target(observer));
+            Call(enemy, "TakeDamage", 1f);
+            Assert.IsFalse((bool)Get(enemy, "sleeping"));
+            Call(enemy, "TickSleep", 3.1f, config);
+            Assert.IsFalse((bool)Get(enemy, "sleeping"));
+        }
+        finally { Object.DestroyImmediate(config); }
+    }
+
+    [Test]
+    public void SleepRequiresHungerAndNearbyFoodWakesAtHalfRange()
+    {
+        var config = ScriptableObject.CreateInstance(Model("BalanceConfig"));
+        try
+        {
+            Set(observer, "energy", 10f);
+            Call(observer, "TickSleep", 3.1f, config);
+            Assert.IsFalse((bool)Get(observer, "sleeping"));
+            Set(observer, "energy", 9f);
+            Call(observer, "TickSleep", 0.02f, config);
+            Assert.IsTrue((bool)Get(observer, "sleeping"));
+            RememberFood(observer, Food(Vector2.right * 2f));
+            Call(observer, "TickSleep", 0.02f, config);
+            Assert.IsTrue((bool)Get(observer, "sleeping"));
+            RememberFood(observer, Food(Vector2.right));
+            Call(observer, "TickSleep", 0.02f, config);
+            Assert.IsFalse((bool)Get(observer, "sleeping"));
+        }
+        finally { Object.DestroyImmediate(config); }
+    }
+
     private void Tick(object cell, float dt = 0.02f)
     {
         Physics2D.SyncTransforms();
@@ -135,7 +206,19 @@ public sealed class BacteriaVisionTests
     public void ContactEatingDoesNotWaitForNextScan()
     {
         Tick(observer);
-        var food = Food(Vector2.zero);
+        VerifyPickup(Vector2.zero, Vector2.zero);
+    }
+
+    [TestCase(1f)]
+    [TestCase(-1f)]
+    public void FastCellCollectsFoodInsteadOfOrbiting(float side)
+    {
+        VerifyPickup(Vector2.up * side, Vector2.right * 10f);
+    }
+
+    private void VerifyPickup(Vector2 offset, Vector2 velocity)
+    {
+        var food = Food(offset);
         Set(food, "amount", 10f);
         Set(observer, "energy", 50f);
         var foods = (IList)Activator.CreateInstance(typeof(System.Collections.Generic.List<>).MakeGenericType(Model("Food")));
@@ -147,8 +230,28 @@ public sealed class BacteriaVisionTests
             Set(system, "OnFoodReleased", (Action<object>)(f => Call(physics, "ReleaseFoodBody", f)));
             var feeding = New("BacteriaFeedingSystem", null, foods, physics, system, config);
             Tick(observer);
-            Assert.IsEmpty(Seen(observer, "foods"));
-            Call(feeding, "EatOnContact", observer);
+            if (velocity == Vector2.zero)
+            {
+                Assert.IsEmpty(Seen(observer, "foods"));
+                Call(feeding, "EatOnContact", observer);
+            }
+            else
+            {
+                Assert.AreSame(food, Call(feeding, "FindNearestFood", observer));
+                Set(observer, "speed", velocity.magnitude);
+                var rb = (Rigidbody2D)Get(observer, "rb");
+                rb.linearVelocity = velocity;
+                var movement = New("BacteriaMovement");
+                var bounds = new Rect(175, 175, 50, 50);
+                for (int i = 0; i < 100 && foods.Count > 0; i++)
+                {
+                    Call(movement, "UpdateMovement", observer, 0.02f, feeding, bounds, null);
+                    rb.position += rb.linearVelocity * 0.02f;
+                    Set(observer, "pos", rb.position);
+                    Tick(observer);
+                    Call(feeding, "EatOnContact", observer);
+                }
+            }
             Assert.AreEqual(60f, Get(observer, "energy"));
             Assert.IsEmpty(foods);
         }

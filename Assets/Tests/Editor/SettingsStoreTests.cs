@@ -1,7 +1,51 @@
 using NUnit.Framework;
+using UnityEngine;
 
 public sealed class SettingsStoreTests
 {
+    [Test]
+    public void OldPreferencesDefaultToZeroThroughTenAndBothRangesRoundTrip()
+    {
+        string[] keys = { "GameSettings_PlayerMutationMin", "GameSettings_PlayerMutationMax",
+                          "GameSettings_EnemyMutationMin", "GameSettings_EnemyMutationMax" };
+        var old = System.Array.ConvertAll(keys, key => PlayerPrefs.HasKey(key) ? (float?)PlayerPrefs.GetFloat(key) : null);
+        try
+        {
+            foreach (var key in keys) PlayerPrefs.DeleteKey(key);
+            var settings = SettingsStore.Load(new SimulationSettings());
+            Assert.AreEqual(new Vector2(0, 10), settings.PlayerMutations);
+            Assert.AreEqual(new Vector2(0, 10), settings.EnemyMutations);
+            settings.PlayerMutations = new Vector2(2.5f, 9.1f);
+            settings.EnemyMutations = Vector2.zero;
+            typeof(SettingsStore).GetMethod("SaveMutationRanges",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)
+                .Invoke(null, new object[] { settings });
+            var loaded = SettingsStore.Load(new SimulationSettings());
+            Assert.AreEqual(settings.PlayerMutations, loaded.PlayerMutations);
+            Assert.AreEqual(settings.EnemyMutations, loaded.EnemyMutations);
+        }
+        finally
+        {
+            for (int i = 0; i < keys.Length; i++)
+                if (old[i].HasValue) PlayerPrefs.SetFloat(keys[i], old[i].Value);
+                else PlayerPrefs.DeleteKey(keys[i]);
+        }
+    }
+
+    [Test]
+    public void MutationSettingsHaveIndependentDefaultsAndBoundedDecimalLimits()
+    {
+        var settings = new SimulationSettings();
+        Assert.AreEqual(new Vector2(0, 10), settings.PlayerMutations);
+        Assert.AreEqual(new Vector2(0, 10), settings.EnemyMutations);
+        settings.PlayerMutations = new Vector2(-1, 52);
+        settings.EnemyMutations = new Vector2(4.31f, 2);
+        SettingsStore.Clamp(settings);
+        Assert.AreEqual(new Vector2(0, 50), settings.PlayerMutations);
+        Assert.AreEqual(new Vector2(4.3f, 4.3f), settings.EnemyMutations);
+        Assert.AreEqual(new Vector2(.5f, 2), BenchmarkProfile.Create().EnemyMutations);
+    }
+
     [Test]
     public void Clamp_keeps_all_values_inside_configured_ranges()
     {
@@ -79,6 +123,18 @@ public sealed class SettingsStoreTests
         if (!valid) return;
         Assert.AreEqual(player, settings.PlayerStartCount);
         Assert.AreEqual(enemy, settings.EnemyStartCount);
+    }
+
+    [Test]
+    public void WorldSizeAccepts300AndRejects301()
+    {
+        var raw = ValidRaw();
+        raw.MapSize = "300";
+        Assert.IsTrue(SettingsStore.TryValidate(raw, out var settings, out var error), error);
+        SettingsStore.Clamp(settings);
+        Assert.AreEqual(300f, settings.MapSize);
+        raw.MapSize = "301";
+        Assert.IsFalse(SettingsStore.TryValidate(raw, out _, out _));
     }
 
     private static SimulationSettingsText ValidRaw()

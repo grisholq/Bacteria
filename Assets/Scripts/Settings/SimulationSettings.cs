@@ -1,3 +1,5 @@
+using UnityEngine;
+
 /// <summary>Persisted start-screen simulation settings.</summary>
 public sealed class SimulationSettings
 {
@@ -15,6 +17,9 @@ public sealed class SimulationSettings
     public float EnemySearchRadius { get; set; }
     public float EnemyDivisionChance { get; set; }
     public float MapSize { get; set; }
+    public static readonly Vector2 DefaultMutations = new Vector2(0, 10);
+    public Vector2 PlayerMutations { get; set; } = DefaultMutations;
+    public Vector2 EnemyMutations { get; set; } = DefaultMutations;
 
     public static SimulationSettings CreateDefaults(float foodSpawnRate, float foodEnergy,
         int initialFoodCount, int playerStartCount, int enemyStartCount, float playerSpeed, float playerEnergyCapacity,

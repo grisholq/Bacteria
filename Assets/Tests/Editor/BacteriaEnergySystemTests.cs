@@ -7,7 +7,7 @@ public sealed class BacteriaEnergySystemTests
     {
         float cost = BacteriaEnergySystem.MaintenanceCost(2f, 3f, 120f, 0f);
 
-        Assert.AreEqual(2.3516925f, cost, 0.0001f);
+        Assert.AreEqual(0.70550775f, cost, 0.0001f);
     }
 
     [Test]
@@ -15,7 +15,7 @@ public sealed class BacteriaEnergySystemTests
     {
         float cost = BacteriaEnergySystem.MaintenanceCost(2f, 3f, 120f, 0.7f);
 
-        Assert.AreEqual(3.0516925f, cost, 0.0001f);
+        Assert.AreEqual(0.91550775f, cost, 0.0001f);
     }
 
     [TestCase(0f, 0f, 0f, 0f)]
@@ -30,12 +30,12 @@ public sealed class BacteriaEnergySystemTests
     [TestCase(0f, 0f, 600f, 8.90f)]
     public void Maintenance_components_match_balance(float speed, float radius, float capacity, float expected)
     {
-        Assert.AreEqual(expected, BacteriaEnergySystem.MaintenanceCost(speed, radius, capacity, 0f), 0.0001f);
+        Assert.AreEqual(expected * 0.3f, BacteriaEnergySystem.MaintenanceCost(speed, radius, capacity, 0f), 0.0001f);
     }
 
-    [TestCase(0.04f, 120f, 4.8f)]
-    [TestCase(0.1f, 60f, 6f)]
-    [TestCase(0.2f, 600f, 120f)]
+    [TestCase(0.04f, 120f, 1.44f)]
+    [TestCase(0.1f, 60f, 1.8f)]
+    [TestCase(0.2f, 600f, 36f)]
     [TestCase(0f, 120f, 0f)]
     public void Division_cost_scales_with_capacity(float chance, float capacity, float expected)
     {

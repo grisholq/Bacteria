@@ -21,7 +21,7 @@ public static class SettingsStore
     public const float MinDivisionChance = 0f;
     public const float MaxDivisionChance = 20f;
     public const float MinMapSize = 1f;
-    public const float MaxMapSize = 100f;
+    public const float MaxMapSize = 300f;
 
     private const string PrefFoodSpawnRate = "GameSettings_FoodSpawnRate";
     private const string PrefFoodEnergy = "GameSettings_FoodEnergy";
@@ -37,6 +37,26 @@ public static class SettingsStore
     private const string PrefEnemySearch = "GameSettings_EnemySearch";
     private const string PrefEnemyDivision = "GameSettings_EnemyDivision";
     private const string PrefMapSize = "GameSettings_MapSize";
+    public const float MaxMutation = 50f;
+    private const string PlayerMutations = "GameSettings_PlayerMutation";
+    private const string EnemyMutations = "GameSettings_EnemyMutation";
+
+    public static Vector2 MutationRange(Vector2 value)
+    {
+        float Bound(float number, float fallback) => float.IsNaN(number) || float.IsInfinity(number)
+            ? fallback : Mathf.Round(Mathf.Clamp(number, 0f, MaxMutation) * 10f) / 10f;
+        float min = Bound(value.x, SimulationSettings.DefaultMutations.x);
+        return new Vector2(min, Mathf.Max(min, Bound(value.y, SimulationSettings.DefaultMutations.y)));
+    }
+
+    private static Vector2 ReadRange(string key, Vector2 fallback) =>
+        new Vector2(PlayerPrefs.GetFloat(key + "Min", fallback.x), PlayerPrefs.GetFloat(key + "Max", fallback.y));
+
+    private static void WriteRange(string key, Vector2 range)
+    {
+        PlayerPrefs.SetFloat(key + "Min", range.x);
+        PlayerPrefs.SetFloat(key + "Max", range.y);
+    }
 
     public static SimulationSettings Load(SimulationSettings defaults)
     {
@@ -55,6 +75,8 @@ public static class SettingsStore
             PlayerPrefs.GetFloat(PrefEnemySearch, defaults.EnemySearchRadius),
             PlayerPrefs.GetFloat(PrefEnemyDivision, defaults.EnemyDivisionChance),
             PlayerPrefs.GetFloat(PrefMapSize, defaults.MapSize));
+        settings.PlayerMutations = ReadRange(PlayerMutations, defaults.PlayerMutations);
+        settings.EnemyMutations = ReadRange(EnemyMutations, defaults.EnemyMutations);
         Clamp(settings);
         return settings;
     }
@@ -75,7 +97,14 @@ public static class SettingsStore
         PlayerPrefs.SetFloat(PrefEnemySearch, settings.EnemySearchRadius);
         PlayerPrefs.SetFloat(PrefEnemyDivision, settings.EnemyDivisionChance);
         PlayerPrefs.SetFloat(PrefMapSize, settings.MapSize);
+        SaveMutationRanges(settings);
         PlayerPrefs.Save();
+    }
+
+    private static void SaveMutationRanges(SimulationSettings settings)
+    {
+        WriteRange(PlayerMutations, settings.PlayerMutations);
+        WriteRange(EnemyMutations, settings.EnemyMutations);
     }
 
     public static void Clamp(SimulationSettings settings)
@@ -94,6 +123,8 @@ public static class SettingsStore
         settings.EnemySearchRadius = Mathf.Clamp(settings.EnemySearchRadius, MinBacteriaSearch, MaxBacteriaSearch);
         settings.EnemyDivisionChance = Mathf.Clamp(settings.EnemyDivisionChance, MinDivisionChance, MaxDivisionChance);
         settings.MapSize = Mathf.Clamp(settings.MapSize, MinMapSize, MaxMapSize);
+        settings.PlayerMutations = MutationRange(settings.PlayerMutations);
+        settings.EnemyMutations = MutationRange(settings.EnemyMutations);
     }
 
     public static bool TryValidate(SimulationSettingsText raw, out SimulationSettings settings, out string error)

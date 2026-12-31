@@ -25,11 +25,70 @@ public sealed class Bacterium
     public float energy;
     public float energyCapacity;
     public float speed;
+    public bool sleeping;
+    internal float visibility = 1f;
+    private float withoutFood, awakeRemaining, wakeDelay;
+
+    public void TickSleep(float dt, BalanceConfig config)
+    {
+        awakeRemaining = Mathf.Max(0f, awakeRemaining - dt);
+        float radius = detectionRadius * (sleeping ? config.sleepSight : 1f);
+        foreach (var item in sight.foods)
+        {
+            Food food = item.Value;
+            if (food == null || food.eaterId != 0 || food.isMutagen || (food.pos - pos).sqrMagnitude > radius * radius) continue;
+            withoutFood = 0f;
+            if (sleeping) Wake();
+            return;
+        }
+        withoutFood += dt;
+        if (sleeping || awakeRemaining > 0f || withoutFood < config.sleepDelay || energy <= 0f ||
+            EnergyFraction >= config.sleepThreshold || divisionSeparationTimer > 0f ||
+            battleDamageCooldown > 0f || targetEnemy != null) return;
+        sleeping = true;
+        visibility = config.sleepVisibility;
+        wakeDelay = config.wakeCooldown;
+        wantToAttack = wantsToFlee = attackDecisionHadEnemy = false;
+        attackDecisionTimer = 0f;
+    }
+
+    private void Wake()
+    {
+        sleeping = false;
+        visibility = 1f;
+        awakeRemaining = wakeDelay;
+        withoutFood = 0f;
+    }
+
     public float detectionRadius; // Radius within which cell notices any objects (food, enemies)
     // Recalculate the three power curves only when the traits change.
     public float TraitCostPerSecond { get; private set; }
+
+    public float MaintenancePerSecond(BalanceConfig config)
+    {
+        // Cached trait costs already include the multiplier.
+        float cost = config.baseMaintenanceCost * BacteriaEnergySystem.CostMultiplier + TraitCostPerSecond;
+        return sleeping ? cost * config.sleepCost : cost;
+    }
+
     private void RefreshTraitCost() =>
         TraitCostPerSecond = BacteriaEnergySystem.MaintenanceCost(speed, detectionRadius, energyCapacity, 0f);
+
+    internal void MutateInheritedTraits(SimulationRandom random, Vector2 range)
+    {
+        if (range.y == 0f) return;
+        float Mutate(float value)
+        {
+            float delta = random.Range(range.x, range.y);
+            return value * (random.Value() < 0.5f ? 1f - delta : 1f + delta);
+        }
+
+        speed = Mutate(speed);
+        detectionRadius = Mutate(detectionRadius);
+        energyCapacity = Mutate(energyCapacity);
+        divisionChanceMax = Mathf.Clamp01(Mutate(divisionChanceMax));
+        RefreshTraitCost();
+    }
 
     public float age;
     public Color baseColor;
@@ -103,6 +162,9 @@ public sealed class Bacterium
     public float mutagenRemaining;
     private (float speed, float capacity, float radius) beforeMutagen;
 
+    internal (float speed, float capacity, float radius) PermanentTraits =>
+        mutagenRemaining > 0f ? beforeMutagen : (speed, energyCapacity, detectionRadius);
+
     private static long nextLifeId;
     public long lifeId;
 
@@ -110,6 +172,9 @@ public sealed class Bacterium
         float moveSpeed, float capacity, float radius, float chance, float angle, float timer)
     {
         lifeId = ++nextLifeId;
+        sleeping = false;
+        visibility = 1f;
+        awakeRemaining = withoutFood = wakeDelay = 0f;
         sight.Reset();
         pos = position;
         teamId = team;
@@ -165,6 +230,7 @@ public sealed class Bacterium
 
     public void TakeDamage(float damage)
     {
+        if (sleeping && damage > 0f) Wake();
         energyBeforeHit = energy;
         lastDamageTaken = damage;
         damagePopupTimer = DamagePopupDuration;
@@ -205,7 +271,7 @@ public sealed class Bacterium
 
     public float DivisionCost => BacteriaEnergySystem.DivisionCost(divisionChanceMax, energyCapacity);
     private float EnergyFraction => energyCapacity > 0f ? energy / energyCapacity : 0f;
-    public bool CanDivide => divisionChanceMax > 0f && EnergyFraction > BacteriaEnergySystem.DivisionThreshold
+    public bool CanDivide => !sleeping && divisionChanceMax > 0f && EnergyFraction > BacteriaEnergySystem.DivisionThreshold
         && energy > DivisionCost;
 
     public float DivisionChance()
@@ -226,7 +292,7 @@ public sealed class Food
 {
     public const int ShapeCount = 6;
     internal long generation;
-    public bool isMutagen;
+    public bool isMutagen, deathDrop;
     public int SpriteIndex => isMutagen ? ShapeCount : variant;
     public Vector2 pos;
     public Vector2 vel; // velocity for ejected food (death drops)

@@ -74,6 +74,8 @@ public class BacteriaCombat : IBacteriaCombat
 
         (float damageToCell, float damageToOther) = CalculateDamage(cell.energy, other.energy);
 
+        if (cell.sleeping) damageToOther = 0f;
+        if (other.sleeping) damageToCell = 0f;
         cell.TakeDamage(damageToCell);
         other.TakeDamage(damageToOther);
 

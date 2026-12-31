@@ -24,6 +24,12 @@ public sealed class BacteriaCameraController
         ClampToWorld();
     }
 
+    private void Zoom(float scroll)
+    {
+        camera.orthographicSize = Mathf.Clamp(camera.orthographicSize - scroll * 0.7f, 5f, 45f);
+        ClampToWorld();
+    }
+
     public void UpdateNavigation(bool pointerOverUI)
     {
         Panned = false;
@@ -32,10 +38,7 @@ public sealed class BacteriaCameraController
         float mapPixelWidth = Screen.width * mapViewportWidth;
         bool overMap = !pointerOverUI && Input.mousePosition.x <= mapPixelWidth;
         if (overMap && Mathf.Abs(Input.mouseScrollDelta.y) > 0.01f)
-        {
-            camera.orthographicSize = Mathf.Clamp(camera.orthographicSize - Input.mouseScrollDelta.y * 0.7f, 5f, 15f);
-            ClampToWorld();
-        }
+            Zoom(Input.mouseScrollDelta.y);
 
         if ((Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(2)) && overMap)
         {

@@ -90,6 +90,8 @@ public sealed class StartScreen : MonoBehaviour
     [SerializeField] private float defaultMapSize = 12.5f;
 
     private SimulationSettings settings;
+    public Vector2 PlayerMutations => settings.PlayerMutations;
+    public Vector2 EnemyMutations => settings.EnemyMutations;
     private SimulationSettings savedSettings;
     public bool IsBenchmark => savedSettings != null;
 
@@ -289,6 +291,7 @@ public sealed class StartScreen : MonoBehaviour
             PlayerDivisionChance, SettingsStore.MinDivisionChance, SettingsStore.MaxDivisionChance, "F1",
             out playerDivisionSlider, out playerDivisionInput,
             onValueChanged: v => { PlayerDivisionChance = v; SyncSliderInput(playerDivisionSlider, playerDivisionInput, v, "F1"); RefreshCostTexts(); });
+        CreateMutationRows(playerPanel.transform, true);
         CreateInfoRow(playerPanel.transform, "Расход энергии", "Сколько энергии тратит одна бактерия", out playerCostText);
 
         CreateSectionLabel(enemyPanel.transform, "ХАРАКТЕРИСТИКИ ВРАГА");
@@ -308,6 +311,7 @@ public sealed class StartScreen : MonoBehaviour
             EnemyDivisionChance, SettingsStore.MinDivisionChance, SettingsStore.MaxDivisionChance, "F1",
             out enemyDivisionSlider, out enemyDivisionInput,
             onValueChanged: v => { EnemyDivisionChance = v; SyncSliderInput(enemyDivisionSlider, enemyDivisionInput, v, "F1"); RefreshCostTexts(); });
+        CreateMutationRows(enemyPanel.transform, false);
         CreateInfoRow(enemyPanel.transform, "Расход энергии", "Сколько энергии тратит одна бактерия", out enemyCostText);
 
         ShowTab(worldPanel);
@@ -336,6 +340,8 @@ public sealed class StartScreen : MonoBehaviour
         historyRow.transform.SetParent(startPanel.transform, false);
         HorizontalLayoutGroup historyLayout = historyRow.AddComponent<HorizontalLayoutGroup>();
         historyLayout.childAlignment = TextAnchor.MiddleCenter;
+        historyLayout.childControlWidth = historyLayout.childControlHeight = true;
+        historyLayout.childForceExpandWidth = false;
         var historyButton = UiFactory.CreateButton(historyRow.transform, "HistoryButton", "История замеров",
             VisualTokens.Surface, VisualTokens.Accent, VisualTokens.Mint, tintBackground: false, radius: 10f, fontSize: 18);
         var historySize = historyButton.GetComponent<LayoutElement>();
@@ -453,10 +459,53 @@ public sealed class StartScreen : MonoBehaviour
         if (t != null) t.color = active ? VisualTokens.Panel : new Color(0.86f, 0.92f, 0.96f, 1f);
     }
 
+    private void CreateMutationRows(Transform parent, bool player)
+    {
+        parent.GetComponent<VerticalLayoutGroup>().spacing = 5;
+        var header = new GameObject("MutationHeader", typeof(HorizontalLayoutGroup)).GetComponent<HorizontalLayoutGroup>();
+        header.transform.SetParent(parent, false);
+        header.childAlignment = TextAnchor.MiddleLeft;
+        header.childControlWidth = header.childControlHeight = true;
+        header.childForceExpandWidth = false;
+        var summary = CreateLabel(header.transform, "", 17, FontStyle.Bold, VisualTokens.Mint, TextAnchor.MiddleLeft);
+        summary.GetComponent<LayoutElement>().flexibleWidth = 1;
+        var reset = UiFactory.CreateButton(header.transform, "ResetMutations", "Сбросить до 0–10%",
+            VisualTokens.Surface, VisualTokens.Accent, VisualTokens.Mint, tintBackground: false, fontSize: 15);
+        var size = reset.GetComponent<LayoutElement>();
+        size.flexibleWidth = 0;
+        size.minWidth = 184;
+
+        Vector2 Range() => player ? PlayerMutations : EnemyMutations;
+        Slider low = null, high = null;
+        InputField lowInput = null, highInput = null;
+        void Display()
+        {
+            var range = Range();
+            SyncSliderInput(low, lowInput, range.x, "F1");
+            SyncSliderInput(high, highInput, range.y, "F1");
+            summary.text = $"Изменение при делении   ·   в среднем {(range.x + range.y) / 2f:0.##}%";
+        }
+        void Set(Vector2 range)
+        {
+            if (player) settings.PlayerMutations = SettingsStore.MutationRange(range);
+            else settings.EnemyMutations = SettingsStore.MutationRange(range);
+            Display();
+        }
+        CreateSliderInputRow(parent, "Мутации от (%)", "Минимальное изменение признака",
+            Range().x, 0, SettingsStore.MaxMutation, "F1", out low, out lowInput,
+            v => Set(new Vector2(v, Mathf.Max(v, Range().y))), mutation: true);
+        CreateSliderInputRow(parent, "Мутации до (%)", "Рост и снижение равновероятны",
+            Range().y, 0, SettingsStore.MaxMutation, "F1", out high, out highInput,
+            v => Set(new Vector2(Mathf.Min(v, Range().x), v)), mutation: true);
+        reset.onClick.AddListener(() => Set(SimulationSettings.DefaultMutations));
+        SettingsApplied += Display;
+        Display();
+    }
+
     private void CreateSliderInputRow(Transform parent, string label, string tooltip, float defaultValue,
         float min, float max, string format,
         out Slider slider, out InputField input,
-        System.Action<float> onValueChanged, bool wholeNumbers = false)
+        System.Action<float> onValueChanged, bool wholeNumbers = false, bool mutation = false)
     {
         GameObject row = new GameObject("Row_" + label);
         row.transform.SetParent(parent, false);
@@ -467,7 +516,7 @@ public sealed class StartScreen : MonoBehaviour
         rowBg.raycastTarget = false;
 
         HorizontalLayoutGroup hLayout = row.AddComponent<HorizontalLayoutGroup>();
-        hLayout.padding = new RectOffset(14, 14, 10, 10);
+        hLayout.padding = new RectOffset(14, 14, 4, 4);
         hLayout.spacing = 16;
         hLayout.childAlignment = TextAnchor.MiddleCenter;
         hLayout.childControlWidth = true;
@@ -476,8 +525,7 @@ public sealed class StartScreen : MonoBehaviour
         hLayout.childForceExpandHeight = false;
 
         LayoutElement rowLayout = row.AddComponent<LayoutElement>();
-        rowLayout.minHeight = 76;
-        rowLayout.preferredHeight = 76;
+        rowLayout.minHeight = rowLayout.preferredHeight = parent == worldPanel.transform ? 76 : 60;
         rowLayout.flexibleWidth = 1;
         rowLayout.flexibleHeight = 0;
 
@@ -594,6 +642,7 @@ public sealed class StartScreen : MonoBehaviour
         input.targetGraphic = inputBg;
         input.text = defaultValue.ToString(format);
         input.contentType = wholeNumbers ? InputField.ContentType.IntegerNumber : InputField.ContentType.DecimalNumber;
+        if (mutation) input.contentType = InputField.ContentType.Standard;
         input.lineType = InputField.LineType.SingleLine;
         input.textComponent = CreateInputText(inputGo.transform);
         input.placeholder = CreatePlaceholder(inputGo.transform, wholeNumbers ? "0" : "0.0");
@@ -632,7 +681,11 @@ public sealed class StartScreen : MonoBehaviour
         }
         slider.onValueChanged.AddListener(Change);
         input.onEndEdit.AddListener(s => {
-            if (float.TryParse(s, out float val))
+            bool parsed = mutation
+                ? float.TryParse(s.Replace(',', '.'), System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out float val)
+                : float.TryParse(s, out val);
+            if (parsed && !float.IsNaN(val) && !float.IsInfinity(val))
             {
                 val = Mathf.Clamp(val, capturedMin, capturedMax);
                 if (capturedWholeNumbers) val = Mathf.Round(val);
@@ -670,7 +723,7 @@ public sealed class StartScreen : MonoBehaviour
         rowBg.raycastTarget = false;
 
         HorizontalLayoutGroup hLayout = row.AddComponent<HorizontalLayoutGroup>();
-        hLayout.padding = new RectOffset(14, 14, 10, 10);
+        hLayout.padding = new RectOffset(14, 14, 4, 4);
         hLayout.spacing = 16;
         hLayout.childAlignment = TextAnchor.MiddleCenter;
         hLayout.childControlWidth = true;
@@ -679,8 +732,7 @@ public sealed class StartScreen : MonoBehaviour
         hLayout.childForceExpandHeight = false;
 
         LayoutElement rowLayout = row.AddComponent<LayoutElement>();
-        rowLayout.minHeight = 76;
-        rowLayout.preferredHeight = 76;
+        rowLayout.minHeight = rowLayout.preferredHeight = 60;
         rowLayout.flexibleWidth = 1;
         rowLayout.flexibleHeight = 0;
 
@@ -900,6 +952,8 @@ public sealed class StartScreen : MonoBehaviour
             return;
         }
 
+        validated.PlayerMutations = PlayerMutations;
+        validated.EnemyMutations = EnemyMutations;
         settings = validated;
         SettingsStore.Save(settings);
 

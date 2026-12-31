@@ -87,6 +87,11 @@ public static class UISprites
                 case "Шанс размножения":
                     Ring(-13, 7, 12); Ring(13, -7, 12); Ring(-13, 7, 2); Ring(13, -7, 2);
                     break;
+                case "Мутации от (%)":
+                case "Мутации до (%)":
+                    Line(-21, 10, -15, 10); Ring(-8, 10, 6); Line(-1, 10, 21, 10);
+                    Line(-21, -10, 1, -10); Ring(8, -10, 6); Line(15, -10, 21, -10);
+                    break;
                 case "Клетки игрока":
                 case "Клетки врага":
                     Ring(0, 0, 21); Ring(0, 0, 7); Ring(-10, 9, 1);

@@ -23,6 +23,7 @@ public class BacteriaSim : MonoBehaviour
     private BacteriaFoodSystem foodSystem;
     private BacteriaFeedingSystem feedingSystem;
     private BacteriaVision vision;
+    private SporeSystem spores;
     private BacteriaLifecycleSystem lifecycleSystem;
     private BacteriaRenderSystem renderSystem;
     private CellEffects effects;
@@ -53,9 +54,10 @@ public class BacteriaSim : MonoBehaviour
     // HUD (Unity UI)
     private GameObject hudCanvasGo;
     private InspectionView inspectionView;
+    private ColonyTraitsView colonyTraits;
     private Text population;
-    private int lastAllies = -1;
-    private int lastEnemies = -1;
+    private FoodMap foodMap;
+    private (int active, int sleeping, int spores) lastAllies = (-1, 0, 0), lastEnemies = (-1, 0, 0);
     private Button restartButton;
     private BacteriaInspectionSystem inspectionSystem;
 
@@ -81,8 +83,18 @@ public class BacteriaSim : MonoBehaviour
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
 
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        // A previous windowed run can leave a smaller render size even in borderless mode.
+        if (!Application.isBatchMode)
+        {
+            var display = Screen.mainWindowDisplayInfo;
+            if (display.width > 0 && display.height > 0)
+                Screen.SetResolution(display.width, display.height, FullScreenMode.FullScreenWindow);
+        }
+#else
         Screen.fullScreenMode = FullScreenMode.FullScreenWindow;
         Screen.fullScreen = true;
+#endif
 
         balanceConfig = Resources.Load<BalanceConfig>("Simulation/BalanceConfig");
         if (balanceConfig == null)
@@ -146,6 +158,9 @@ public class BacteriaSim : MonoBehaviour
         }
         feedingSystem = new BacteriaFeedingSystem(bacteria, foods, physics, foodSystem, balanceConfig);
         vision = new BacteriaVision(physics);
+        spores = new SporeSystem(balanceConfig, simulationRandom, foodSystem, bacteria);
+        spores.Dropped += ShowSpore;
+        spores.Germinated += Germinate;
         lifecycleSystem = new BacteriaLifecycleSystem(foodSystem, feedingSystem);
         effects = new CellEffects(transform, worldFactory.DotSprite, worldFactory.FoodSprites);
         var battle = new BacteriaCombat();
@@ -224,6 +239,7 @@ public class BacteriaSim : MonoBehaviour
         playerEnergyCapacity = balanceConfig.EffectiveEnergyCapacity(startScreen.PlayerEnergyCapacity);
         playerDetectionRadius = startScreen.PlayerSearchRadius;
         playerDivisionChancePercent = startScreen.PlayerDivisionChance;
+        division.SetMutationRanges(startScreen.PlayerMutations, startScreen.EnemyMutations);
         enemySpeed = startScreen.EnemySpeed;
         enemyEnergyCapacity = balanceConfig.EffectiveEnergyCapacity(startScreen.EnemyEnergyCapacity);
         enemyDetectionRadius = startScreen.EnemySearchRadius;
@@ -238,6 +254,9 @@ public class BacteriaSim : MonoBehaviour
 
     private void StartSimulation()
     {
+        colonyTraits.Reset(
+            new Vector4(playerSpeed, playerDetectionRadius, playerEnergyCapacity, playerDivisionChancePercent),
+            new Vector4(enemySpeed, enemyDetectionRadius, enemyEnergyCapacity, enemyDivisionChancePercent));
         foodSystem.Clear();
         physics.ClearBacteriumBodies(bacteria);
         ClearBacteria();
@@ -296,6 +315,7 @@ public class BacteriaSim : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (simulationStarted) foodMap.Tick(Time.deltaTime);
         backdrop?.Tick(benchmark != null ? visualTime : Time.time, cam.transform.position, foods);
     }
 
@@ -381,16 +401,18 @@ public class BacteriaSim : MonoBehaviour
         renderSystem.Sync(bacteria, foods, visualTime);
         benchmark?.Frame(Time.realtimeSinceStartupAsDouble - visualStart);
         int inspectedIndex = inspectionSystem.Refresh();
+        colonyTraits.Tick(Time.unscaledDeltaTime, bacteria, inspectionSystem.InspectedBacterium);
         if (inspectedIndex >= 0)
         {
             if (inspectionSystem.Following) cameraController.Focus(bacteria[inspectedIndex].VisualPosition);
             renderSystem.UpdatePortrait(inspectedIndex, inspectionView);
         }
-        int enemies = TeamCount(1);
-        int allies = TeamCount(0);
+        var enemies = Population(1);
+        var allies = Population(0);
         if (allies != lastAllies || enemies != lastEnemies)
         {
-            population.text = $"<color=#62D0FF>Игрок   {allies}</color>       <color=#FF9180>Враг   {enemies}</color>";
+            population.text = $"<color=#62D0FF>Игрок   {Describe(allies)}</color>\n" +
+                              $"<color=#FF9180>Враг   {Describe(enemies)}</color>";
             lastAllies = allies;
             lastEnemies = enemies;
         }
@@ -430,6 +452,7 @@ public class BacteriaSim : MonoBehaviour
         foodSystem.Update(dt);
         double afterFood = Time.realtimeSinceStartupAsDouble;
         UpdateBacteria(dt);
+        spores.Tick(dt);
         foodSeconds += afterFood - start;
         double elapsed = Time.realtimeSinceStartupAsDouble - afterFood;
         bacteriaSeconds += elapsed;
@@ -484,6 +507,7 @@ public class BacteriaSim : MonoBehaviour
 
     private void PerformRestart()
     {
+        foodMap.Hide();
         // Reset simulation state
         speedSystem.Reset();
         fpsAccumulator = 0;
@@ -535,8 +559,8 @@ public class BacteriaSim : MonoBehaviour
         counts.raycastTarget = false;
         counts.rectTransform.anchorMin = counts.rectTransform.anchorMax = new Vector2(0.5f, 1f);
         counts.rectTransform.anchoredPosition = new Vector2(0f, -46f);
-        counts.rectTransform.sizeDelta = new Vector2(340, 44);
-        population = UiFactory.CreateLabel(counts.transform, "", 20, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter);
+        counts.rectTransform.sizeDelta = new Vector2(420, 62);
+        population = UiFactory.CreateLabel(counts.transform, "", 17, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter);
         population.supportRichText = true;
         UiFactory.StretchFull(population.rectTransform);
 
@@ -597,6 +621,8 @@ public class BacteriaSim : MonoBehaviour
         hint.rectTransform.anchoredPosition = new Vector2(0, -28);
         benchmarkProgress.gameObject.SetActive(false);
         inspectionView = new InspectionView(hudCanvasGo.transform);
+        colonyTraits = new ColonyTraitsView(hudCanvasGo.transform);
+        foodMap = new FoodMap(hudCanvasGo.transform, transform, map, foodSystem);
         UiFactory.CreateVersionLabel(hudCanvasGo.transform);
 
         UIKeyboardNavigation.Prepare(hudCanvasGo.transform, null);
@@ -605,7 +631,7 @@ public class BacteriaSim : MonoBehaviour
 
     private void UpdateHUDVisibility()
     {
-        worldFactory?.SetBordersVisible(simulationStarted);
+        worldFactory?.SetBordersVisible(false);
         if (hudCanvasGo != null && hudCanvasGo.activeSelf != simulationStarted) hudCanvasGo.SetActive(simulationStarted);
         if (restartButton != null)
             restartButton.gameObject.SetActive(simulationStarted);
@@ -657,12 +683,17 @@ public class BacteriaSim : MonoBehaviour
                 effects.Mature(cell);
 
             vision.Tick(cell, scene, deltaTime, balanceConfig.visionInterval);
-            combat.DetermineAttackChance(cell, simulationRandom);
-
-            // Energy maintenance cost per second
-            float energyCost = balanceConfig.baseMaintenanceCost + cell.TraitCostPerSecond;
-            cell.energy -= energyCost * deltaTime;
-
+            cell.TickSleep(deltaTime, balanceConfig);
+            if (!cell.sleeping) combat.DetermineAttackChance(cell, simulationRandom);
+            cell.energy -= cell.MaintenancePerSecond(balanceConfig) * deltaTime;
+            if (cell.sleeping)
+            {
+                feedingSystem.ReleaseClaim(cell);
+                cell.vel = Vector2.zero;
+                if (cell.rb != null) cell.rb.linearVelocity = Vector2.zero;
+                if (cell.energy <= 0f) Die(cell, false);
+                continue;
+            }
             movement.UpdateMovement(cell, deltaTime, feedingSystem, map.Bounds, simulationRandom);
             feedingSystem.EatOnContact(cell);
 
@@ -672,7 +703,7 @@ public class BacteriaSim : MonoBehaviour
             // IMMEDIATE death check: die as soon as energy reaches 0 (before division check)
             if (cell.energy <= 0f)
             {
-                lifecycleSystem.StartDeath(cell);
+                Die(cell, false);
                 continue;
             }
 
@@ -702,6 +733,23 @@ public class BacteriaSim : MonoBehaviour
     private int TeamCount(int teamId)
         => bacteriaByTeam.TryGetValue(teamId, out List<Bacterium> team) ? team.Count : 0;
 
+    private (int active, int sleeping, int spores) Population(int teamId)
+    {
+        int active = 0, asleep = 0;
+        if (bacteriaByTeam.TryGetValue(teamId, out var team))
+            foreach (var cell in team)
+            {
+                if (cell.animState == Bacterium.AnimState.Dying || cell.energy <= 0f) continue;
+                if (cell.sleeping) asleep++;
+                else active++;
+            }
+        return (active, asleep, spores.Count(teamId));
+    }
+
+    private static string Describe((int active, int sleeping, int spores) counts) =>
+        counts == (0, 0, 0) ? "Колония вымерла" :
+        $"Активные {counts.active}   Спят {counts.sleeping}   Споры {counts.spores}";
+
     private void AddBacterium(Bacterium cell)
     {
         bacteria.Add(cell);
@@ -718,6 +766,7 @@ public class BacteriaSim : MonoBehaviour
 
     private void ClearBacteria()
     {
+        spores?.Clear();
         bacteria.Clear();
         bacteriaByTeam.Clear();
     }
@@ -738,7 +787,46 @@ public class BacteriaSim : MonoBehaviour
     /// <summary>Physics collision callback: damages both cells and separates their bodies.</summary>
     public void HandleBacteriaCollision(Bacterium cell, Collision2D collision)
     {
-        combat.HandleCollision(cell, collision, lifecycleSystem.StartDeath, simulationRandom);
+        combat.HandleCollision(cell, collision, StartCombatDeath, simulationRandom);
+    }
+
+    private void StartCombatDeath(Bacterium cell) => Die(cell, true);
+
+    private void Die(Bacterium cell, bool combatDeath)
+    {
+        if (cell.animState != Bacterium.AnimState.None) return;
+        lifecycleSystem.StartDeath(cell);
+        spores.Drop(cell, combatDeath);
+    }
+
+    private void ShowSpore(SporeSystem.Spore spore)
+    {
+        var capsule = new GameObject("Spore").AddComponent<SpriteRenderer>();
+        spore.visual = capsule.gameObject;
+        capsule.transform.SetParent(worldFactory.CellsRoot, false);
+        capsule.transform.position = spore.position;
+        capsule.transform.localScale = new Vector3(0.32f, 0.22f, 1f);
+        capsule.sprite = worldFactory.DotSprite;
+        capsule.color = Color.Lerp(spore.color, Color.white, 0.25f);
+        capsule.sortingOrder = 8;
+        var glow = new GameObject("Glow").AddComponent<SpriteRenderer>();
+        glow.transform.SetParent(capsule.transform, false);
+        glow.transform.localScale = Vector3.one * 1.65f;
+        glow.sprite = worldFactory.DotSprite;
+        glow.color = new Color(spore.color.r, spore.color.g, spore.color.b, 0.24f);
+        glow.sortingOrder = 7;
+    }
+
+    private void Germinate(SporeSystem.Spore spore, float energy)
+    {
+        var cell = physics.RentBacterium();
+        cell.Initialize(spore.position, spore.team, spore.team != 0, spore.species, spore.color,
+            spore.speed, spore.capacity, spore.radius, spore.chance,
+            simulationRandom.Range(0f, 2f * Mathf.PI),
+            simulationRandom.Range(movement.WanderTimerMin, movement.WanderTimerMax));
+        cell.energy = energy;
+        physics.AttachBacteriumBody(cell, spore.position, benchmark?.Bodies ?? worldFactory.CellsRoot, bacteria, this);
+        AddBacterium(cell);
     }
 
     Bacterium CreateBacterium(Vector2 position, int teamId, bool isEnemy)
@@ -779,6 +867,7 @@ public class BacteriaSim : MonoBehaviour
         foodSystem?.Clear();
         physics?.ClearBacteriumBodies(bacteria);
         benchmark?.Restore();
+        foodMap?.Dispose();
         backdrop?.Dispose();
         effects?.Dispose();
         if (worldFactory != null) worldFactory.Dispose();

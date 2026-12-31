@@ -66,7 +66,7 @@ public sealed class BacteriaFeedingSystem
             Eaten?.Invoke(cell, food);
             food.eaterId = cell.teamId + 1;
             ReleaseClaim(cell);
-            foodSystem.RemoveFood(food);
+            foodSystem.ConsumeFood(food);
         }
     }
 

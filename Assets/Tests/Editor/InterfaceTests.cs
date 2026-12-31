@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
@@ -302,7 +303,7 @@ public class InterfaceTests
                     string prefix = team == "Player" ? "player" : "enemy";
                     var label = Get(prefix + "CostText");
                     string text = (string)label.GetType().GetProperty("text").GetValue(label);
-                    float price = Value("EnergyCapacity") * Config("globalEnergyCapacityMultiplier") * Value("DivisionChance") * 0.01f;
+                    float price = Value("EnergyCapacity") * Config("globalEnergyCapacityMultiplier") * Value("DivisionChance") * 0.01f * 0.3f;
                     Assert.That(text, Does.EndWith($"деление: {price:F1}"), team);
                     Assert.That(text, Does.StartWith($"{expected:F2} / сек"), team);
                 }
@@ -342,6 +343,25 @@ public class InterfaceTests
                 slider.value = 100;
                 Assert.AreEqual("100", input.text);
                 slider.value = 3;
+                var team = (GameObject)Get(side + "Panel");
+                var low = team.transform.Find("Row_Мутации от (%)");
+                var high = team.transform.Find("Row_Мутации до (%)");
+                Assert.IsNotNull(low);
+                Assert.IsNotNull(high);
+                var min = low.GetComponentInChildren<UnityEngine.UI.Slider>(true);
+                var max = high.GetComponentInChildren<UnityEngine.UI.Slider>(true);
+                Assert.AreEqual(0f, min.value);
+                Assert.AreEqual(10f, max.value);
+                min.value = 12.34f;
+                Assert.AreEqual(12.3f, min.value, .001f);
+                Assert.AreEqual(min.value, max.value);
+                high.GetComponentInChildren<UnityEngine.UI.InputField>(true).onEndEdit.Invoke("2,5");
+                Assert.AreEqual(2.5f, max.value);
+                Assert.AreEqual(max.value, min.value);
+                team.GetComponentsInChildren<UnityEngine.UI.Button>(true)
+                    .First(button => button.name == "ResetMutations").onClick.Invoke();
+                Assert.AreEqual(0f, min.value);
+                Assert.AreEqual(10f, max.value);
             }
             var canvas = (GameObject)Get("canvasGo");
             var panel = (GameObject)Get("startPanel");

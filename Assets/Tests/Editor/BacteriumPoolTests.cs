@@ -23,6 +23,248 @@ public sealed class BacteriumPoolTests
         Call(cell, "Initialize", Vector2.one, team, team != 0, "test", Color.red, 2f, 100f, 4f, 0.08f, 1f, 5f);
 
     [Test]
+    public void ColonyScalesComparePermanentTraitsAndFollowSelection()
+    {
+        var hud = new GameObject("HUD", typeof(RectTransform));
+        try
+        {
+            var canvas = (RectTransform)hud.transform;
+            canvas.sizeDelta = new Vector2(1920, 1080);
+            var view = New("ColonyTraitsView", canvas);
+            var cells = ListOf("Bacterium");
+            var a = New("Bacterium");
+            var b = New("Bacterium");
+            var rival = New("Bacterium");
+            Spawn(a);
+            Spawn(b);
+            Spawn(rival, 1);
+            cells.Add(a);
+            cells.Add(b);
+            cells.Add(rival);
+            Set(b, "sleeping", true);
+            Set(b, "speed", 2.4f);
+            var bonus = New("Food");
+            Set(bonus, "isMutagen", true);
+            Call(a, "Consume", bonus, 1f);
+            var start = new Vector4(2, 4, 100, 8);
+            Call(view, "Reset", start, new Vector4(3, 4, 120, 6));
+            Call(view, "Tick", 0f, cells, rival);
+            var panel = (RectTransform)canvas.Find("ColonyTraits");
+            RectTransform Part(string path) => (RectTransform)panel.Find(path);
+            string Label(string path) => Part(path).GetComponent<UnityEngine.UI.Text>().text;
+            Assert.AreEqual(new Vector2(1, .5f), panel.anchorMax);
+            Assert.Greater(540 - panel.rect.height / 2, 294);
+            foreach (int height in new[] { 720, 1080, 1440 })
+            {
+                float scale = height / 1080f;
+                Assert.Greater(height * .5f - panel.rect.height * scale / 2, 294 * scale);
+                Assert.Less(height * .5f + panel.rect.height * scale / 2, height - 68 * scale);
+            }
+            canvas.sizeDelta = new Vector2(720, 1080);
+            Call(view, "Tick", 0f, cells, rival);
+            Assert.Greater(540 + panel.anchoredPosition.y - panel.rect.height * panel.localScale.y / 2, 712);
+            canvas.sizeDelta = new Vector2(1920, 1080);
+            foreach (var graphic in panel.GetComponentsInChildren<UnityEngine.UI.Graphic>(true))
+                Assert.IsFalse(graphic.raycastTarget);
+            Assert.AreEqual(2.2f.ToString("F2"), Label("Player/Speed/Mean"));
+            Assert.AreEqual(2f.ToString("F2"), Label("Enemy/Speed/Mean"));
+            Assert.AreEqual($"старт {120f:F2}", Label("Enemy/Capacity/Start"));
+            Assert.AreEqual(8f.ToString("F2") + "%", Label("Enemy/Chance/Selected"));
+            Assert.IsFalse(Part("Player/Speed/Ring").gameObject.activeSelf);
+            Assert.IsTrue(Part("Enemy/Speed/Ring").gameObject.activeSelf);
+            Assert.AreEqual(Part("Enemy/Speed/Dot").anchoredPosition, Part("Enemy/Speed/Ring").anchoredPosition);
+            Assert.Greater(Part("Enemy/Speed/Mean").anchoredPosition.y, Part("Enemy/Speed/Selected").anchoredPosition.y);
+            Call(view, "Tick", 0f, cells, a);
+            Assert.AreEqual(2f.ToString("F2"), Label("Player/Speed/Selected"));
+            Assert.IsFalse(Part("Enemy/Speed/Ring").gameObject.activeSelf);
+            Set(a, "energy", 0f);
+            Set(rival, "energy", 0f);
+            Call(view, "Tick", .5f, cells, null);
+            Assert.AreEqual(2.4f.ToString("F2"), Label("Player/Speed/Mean"));
+            Assert.AreEqual("—", Label("Enemy/Speed/Mean"));
+            Assert.IsFalse(Part("Player/Speed/Ring").gameObject.activeSelf);
+            Spawn(rival, 1);
+            Call(view, "Reset", start, start);
+            Call(view, "Tick", 0f, cells, null);
+            Assert.AreEqual($"старт {100f:F2}", Label("Enemy/Capacity/Start"));
+            Assert.AreEqual(2f.ToString("F2"), Label("Enemy/Speed/Mean"));
+        }
+        finally { Object.DestroyImmediate(hud); }
+    }
+
+    [Test]
+    public void FoodMapShowsAvailableMealsAndClippedEdgesOnlyWhileOpen()
+    {
+        var config = ScriptableObject.CreateInstance(Model("BalanceConfig"));
+        var world = new GameObject("World");
+        var hud = new GameObject("HUD", typeof(RectTransform));
+        IDisposable overlay = null;
+        try
+        {
+            var foods = ListOf("Food");
+            var map = New("SimulationMap", 12f);
+            var system = New("BacteriaFoodSystem", foods, new Sprite[7], map, config, New("SimulationRandom", 1));
+            overlay = (IDisposable)New("FoodMap", hud.transform, world.transform, map, system);
+            var button = hud.transform.Find("FoodMapButton").GetComponent<UnityEngine.UI.Button>();
+            var legend = button.transform.Find("Legend").gameObject;
+            Assert.IsFalse(legend.activeInHierarchy);
+            foreach (int width in new[] { 320, 768, 1024, 1440 })
+            {
+                ((RectTransform)hud.transform).sizeDelta = new Vector2(width, 1080);
+                Call(overlay, "Tick", 0f);
+                var rect = (RectTransform)button.transform;
+                Assert.Greater(rect.anchoredPosition.y, (width < 836 ? 480 : 62) + 46 + 34);
+                Assert.LessOrEqual(((RectTransform)legend.transform).rect.width - rect.anchoredPosition.x, width);
+            }
+            void Add(float x, bool mutagen = false, long eaten = 0)
+            {
+                var meal = New("Food");
+                Set(meal, "pos", new Vector2(x, -4));
+                Set(meal, "amount", 10f);
+                Set(meal, "isMutagen", mutagen);
+                Set(meal, "eaterId", eaten);
+                foods.Add(meal);
+            }
+            Add(-4);
+            Add(-4, true);
+            Add(-4, false, 1);
+            Add(5);
+            Add(5);
+            button.onClick.Invoke();
+            Assert.IsTrue(legend.activeInHierarchy);
+            var layer = world.GetComponentInChildren<SpriteRenderer>();
+            Assert.AreEqual(12f, layer.bounds.size.x, 0.01f);
+            var image = layer.sprite.texture;
+            Color Sample(float x) => image.GetPixel((int)(image.width * x), image.height / 5);
+            var low = Sample(0.15f);
+            Assert.Greater(low.r, low.g);
+            Assert.Greater(Sample(0.92f).g, Sample(0.92f).r);
+            Assert.Less(Sample(0.55f).a, low.a);
+            Add(-4);
+            Add(-4);
+            Call(overlay, "Tick", 0.25f);
+            Assert.AreEqual(low, Sample(0.15f));
+            Call(overlay, "Tick", 0.5f);
+            Assert.Greater(Sample(0.15f).g, Sample(0.15f).r);
+            int Stripes()
+            {
+                int dark = 0;
+                for (int x = 30; x < 170; x++)
+                    if (image.GetPixel(x, 50).r < 0.08f) dark++;
+                return dark;
+            }
+            Assert.AreEqual(0, Stripes());
+            for (int i = 1; i <= 20; i++)
+            {
+                Add(-4);
+                Call(system, "ConsumeFood", foods[foods.Count - 1]);
+                if (i != 12 && i != 20) continue;
+                Call(overlay, "Tick", 0.5f);
+                Assert.AreEqual(i == 12 ? 20 : 46, Stripes(), 2);
+            }
+            button.onClick.Invoke();
+            Assert.IsFalse(layer.enabled);
+            button.onClick.Invoke();
+            Call(overlay, "Hide");
+            Assert.IsFalse(layer.enabled);
+            Assert.IsFalse(legend.activeInHierarchy);
+        }
+        finally
+        {
+            overlay?.Dispose();
+            Object.DestroyImmediate(world);
+            Object.DestroyImmediate(hud);
+            Object.DestroyImmediate(config);
+        }
+    }
+
+    [Test]
+    public void OnlyOneSporeCanConsumeThreeMealsAndEnemiesBlockGrowth()
+    {
+        var config = ScriptableObject.CreateInstance(Model("BalanceConfig"));
+        try
+        {
+            var cells = ListOf("Bacterium");
+            var foods = ListOf("Food");
+            var rng = New("SimulationRandom", 1);
+            var food = New("BacteriaFoodSystem", foods, new Sprite[7], New("SimulationMap"), config, rng);
+            var spores = New("SporeSystem", config, rng, food, cells);
+            var host = new GameObject("Germination");
+            host.SetActive(false);
+            try
+            {
+                var sim = host.AddComponent(Model("BacteriaSim"));
+                FieldInfo Field(string name) => sim.GetType().GetField(name, BindingFlags.NonPublic | BindingFlags.Instance);
+                Field("physics").SetValue(sim, New("BacteriaPhysics", rng));
+                Field("worldFactory").SetValue(sim, New("SimulationWorldFactory", host.transform, new Rect(-10, -10, 20, 20)));
+                Field("simulationRandom").SetValue(sim, rng);
+                Field("movement").SetValue(sim, New("BacteriaMovement"));
+                Field("spores").SetValue(sim, spores);
+                var germinated = spores.GetType().GetEvent("Germinated");
+                germinated.AddEventHandler(spores, Delegate.CreateDelegate(germinated.EventHandlerType, sim,
+                    sim.GetType().GetMethod("Germinate", BindingFlags.Instance | BindingFlags.NonPublic)));
+                var parent = New("Bacterium");
+                Spawn(parent);
+                Set(parent, "detectionRadius", 4.03f);
+                Set(parent, "divisionChanceMax", 0.081f);
+                var bonus = New("Food");
+                Set(bonus, "isMutagen", true);
+                Call(parent, "Consume", bonus, 1f);
+                Set(config, "starvationSporeChance", 1f);
+                Set(config, "combatSporeChance", 0f);
+                Call(spores, "Drop", parent, true);
+                Assert.AreEqual(0, Call(spores, "Count", 0));
+                Call(spores, "Drop", parent, false);
+                Call(spores, "Drop", parent, false);
+                Spawn(parent, 1);
+                for (int i = 0; i < 3; i++)
+                {
+                    Call(food, "AddFood", Vector2.one, 10f);
+                    Set(foods[i], "isMutagen", false);
+                    Set(foods[i], "amount", 10f);
+                }
+                Call(spores, "Tick", 14f);
+                Assert.AreEqual(2, Call(spores, "Count", 0));
+                cells.Add(parent);
+                Call(spores, "Tick", 2f);
+                Assert.AreEqual(3, foods.Count);
+                cells.Clear();
+                Call(spores, "Tick", 1f);
+                Assert.AreEqual(0, foods.Count);
+                Assert.AreEqual(1, Call(spores, "Count", 0));
+                Assert.AreEqual(0.85f, (float)Call(food, "FertilityAt", Vector2.one), 0.001f);
+                Call(spores, "Tick", 164f);
+                Assert.AreEqual(0, Call(spores, "Count", 0));
+                var newborn = ((IList)Field("bacteria").GetValue(sim))[0];
+                Assert.AreEqual(30f, Get(newborn, "energy"));
+                Assert.AreEqual(100f, Get(newborn, "energyCapacity"));
+                Assert.AreEqual(2f, Get(newborn, "speed"));
+                Assert.AreEqual(4.03f, Get(newborn, "detectionRadius"));
+                Assert.AreEqual(0.081f, Get(newborn, "divisionChanceMax"));
+                Assert.AreEqual((1, 0, 0), Call(sim, "Population", 0));
+            }
+            finally { Object.DestroyImmediate(host); }
+        }
+        finally { Object.DestroyImmediate(config); }
+    }
+
+    [Test]
+    public void AwakeAndSleepingDrainMatchPreview()
+    {
+        var config = ScriptableObject.CreateInstance(Model("BalanceConfig"));
+        try
+        {
+            var cell = New("Bacterium");
+            Call(cell, "Initialize", Vector2.zero, 0, false, "test", Color.red, 2f, 120f, 3f, 0.04f, 0f, 1f);
+            float preview = BacteriaEnergySystem.MaintenanceCost(2f, 3f, 120f, 0.7f);
+            Assert.AreEqual(preview, (float)Call(cell, "MaintenancePerSecond", config), 0.00001f);
+            Set(cell, "sleeping", true);
+            Assert.AreEqual(preview * 0.02f, (float)Call(cell, "MaintenancePerSecond", config), 0.00001f);
+        }
+        finally { Object.DestroyImmediate(config); }
+    }
+
+    [Test]
     public void TraitCostTracksSpawnAndMutagen()
     {
         var cell = New("Bacterium");
@@ -179,12 +421,15 @@ public sealed class BacteriumPoolTests
             var id = Get(parent, "lifeId");
             var child = Call(physics, "RentBacterium");
             Spawn(child, 1);
+            Set(child, "speed", 10f);
             Call(physics, "AttachBacteriumBody", child, Vector2.zero, root.transform, cells, null);
             var rb = (Rigidbody2D)Get(child, "rb");
             Call(physics, "ReleaseBacterium", child);
             var division = New("BacteriaDivision", physics, null, random);
             Call(division, "StartDivisionAnimation", parent, cells, root.transform);
             Assert.AreSame(child, cells[1]);
+            Assert.That((float)Get(child, "speed"), Is.InRange(1.8f, 2.2f));
+            Assert.AreNotEqual(2f, Get(child, "speed"));
             Assert.AreEqual(id, Get(parent, "lifeId"));
             Assert.AreNotEqual(id, Get(child, "lifeId"));
             Assert.AreEqual(Get(parent, "energy"), Get(child, "energy"));
@@ -215,10 +460,14 @@ public sealed class BacteriumPoolTests
             var lifecycle = New("BacteriaLifecycleSystem", foodSystem, feeding);
             Field("physics").SetValue(sim, physics);
             Field("lifecycleSystem").SetValue(sim, lifecycle);
+            Field("spores").SetValue(sim, New("SporeSystem", config, random, foodSystem, cells));
             var cell = Call(physics, "RentBacterium");
             Spawn(cell);
             Call(physics, "AttachBacteriumBody", cell, Vector2.one, root.transform, cells, sim);
             Call(sim, "AddBacterium", cell);
+            Assert.AreEqual((1, 0, 0), Call(sim, "Population", 0));
+            Set(cell, "sleeping", true);
+            Assert.AreEqual((0, 1, 0), Call(sim, "Population", 0));
             Set(cell, "divisionMemoryEnergy", 12f);
             var target = New("Food");
             var claims = (IList)Get(target, "claimants");
@@ -229,6 +478,7 @@ public sealed class BacteriumPoolTests
             Call(sim, "UpdateBacteria", 0.25f);
             Assert.AreEqual(1, cells.Count);
             Assert.AreEqual(1, Call(sim, "TeamCount", 0));
+            Assert.AreEqual((0, 0, 0), Call(sim, "Population", 0));
             Assert.IsEmpty(foods);
             Assert.IsTrue(((Rigidbody2D)Get(cell, "rb")).simulated);
             Call(sim, "UpdateBacteria", 0.25f);

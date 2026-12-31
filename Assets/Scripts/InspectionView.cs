@@ -194,7 +194,7 @@ public sealed class InspectionView
         var state = BacteriumStatusResolver.Resolve(splitting, dying,
             BacteriaMovement.IsValidEnemyTarget(b, b.targetEnemy), b.wantToAttack,
             b.wantsToFlee, b.postImpulseFleeTimer > 0);
-        status.text = BacteriumStatusLabels.Get(state);
+        status.text = b.sleeping && !dying ? "Спячка" : BacteriumStatusLabels.Get(state);
         status.color = state switch
         {
             BacteriumStatus.Attacking => VisualTokens.Rival,

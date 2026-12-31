@@ -17,6 +17,26 @@ public sealed class BacteriaFoodSystem
     private readonly BalanceConfig config;
     private readonly SimulationRandom random;
     private float spawnAccumulator;
+    // Store only depleted patches. Recover lazily in simulation time.
+    private readonly Dictionary<Vector2Int, (float level, double time)> soil = new();
+    private double elapsed;
+
+    internal float PatchSize => Mathf.Max(0.1f, config.soilSize);
+    internal Vector2Int Patch(Vector2 point) =>
+        Vector2Int.FloorToInt((point - map.PlayableBounds.min) / PatchSize);
+
+    public float FertilityAt(Vector2 point)
+    {
+        if (!soil.TryGetValue(Patch(point), out var patch)) return 1f;
+        return Mathf.Clamp01(patch.level + (float)(elapsed - patch.time) / Mathf.Max(1f, config.soilRecovery));
+    }
+
+    public void ConsumeFood(Food food)
+    {
+        if (!food.isMutagen && !food.deathDrop)
+            soil[Patch(food.pos)] = (Mathf.Max(0f, FertilityAt(food.pos) - config.soilCost), elapsed);
+        RemoveFood(food);
+    }
 
     // Override values from start screen (0 = use config default)
     private float customFoodSpawnRate = 0f;
@@ -53,6 +73,7 @@ public sealed class BacteriaFoodSystem
 
     public void Update(float deltaTime)
     {
+        elapsed += deltaTime;
         // Spawn food at rate (use custom if set, otherwise config)
         float spawnRate = customFoodSpawnRate > 0f ? customFoodSpawnRate : config.foodSpawnRate;
         spawnAccumulator += spawnRate * deltaTime;
@@ -166,10 +187,10 @@ public sealed class BacteriaFoodSystem
 
     public void SpawnRandomFood()
     {
-        Vector2 pos = new Vector2(
-            random.Range(WorldBounds.xMin + 1f, WorldBounds.xMax - 1f),
-            random.Range(WorldBounds.yMin + 1f, WorldBounds.yMax - 1f)
-        );
+        Rect bounds = InsetBounds;
+        Vector2 pos = new Vector2(random.Range(bounds.xMin, bounds.xMax), random.Range(bounds.yMin, bounds.yMax));
+        float fertility = FertilityAt(pos);
+        if (fertility < 1f && random.Value() >= fertility) return;
         float energy = customFoodEnergy > 0f ? customFoodEnergy : config.foodEnergy;
         SpawnAt(pos, energy);
     }
@@ -189,6 +210,7 @@ public sealed class BacteriaFoodSystem
         Food food = freeFoods.Count == 0 ? new Food() : freeFoods.Pop();
         food.pos = pos;
         food.vel = velocity;
+        food.deathDrop = deathDrop;
         food.isMutagen = mutagen;
         food.amount = mutagen ? 0f : energy;
         food.radius = config.foodRadius;
@@ -226,6 +248,8 @@ public sealed class BacteriaFoodSystem
     // Bodies belong to the current physics scene, which may be unloaded on restart.
     public void Clear()
     {
+        soil.Clear();
+        elapsed = 0;
         while (foods.Count > 0) ReleaseAt(foods.Count - 1);
         while (freeFoods.Count > 0)
         {

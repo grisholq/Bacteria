@@ -12,18 +12,19 @@ public static class BacteriaEnergySystem
     private static readonly float SearchPower = Mathf.Log(4.86f / SearchCost, 5f);
     private static readonly float CapacityPower = Mathf.Log(8.90f / CapacityCost, 5f);
 
+    public const float CostMultiplier = 0.3f;
     public const float DivisionThreshold = 0.4f;
 
     public static float MaintenanceCost(float speed, float searchRadius,
         float energyCapacity, float baseCost)
     {
-        return baseCost + SpeedCost * Mathf.Pow(Mathf.Max(0f, speed) / 2f, SpeedPower)
+        return CostMultiplier * (baseCost + SpeedCost * Mathf.Pow(Mathf.Max(0f, speed) / 2f, SpeedPower)
             + SearchCost * Mathf.Pow(Mathf.Max(0f, searchRadius) / 3f, SearchPower)
-            + CapacityCost * Mathf.Pow(Mathf.Max(0f, energyCapacity) / 120f, CapacityPower);
+            + CapacityCost * Mathf.Pow(Mathf.Max(0f, energyCapacity) / 120f, CapacityPower));
     }
 
     public static float DivisionCost(float maxChance, float capacity) =>
-        Mathf.Clamp01(maxChance) * Mathf.Max(0f, capacity);
+        CostMultiplier * Mathf.Clamp01(maxChance) * Mathf.Max(0f, capacity);
 
     public static float DivisionChance(float maxChance, float energyFraction) =>
         Mathf.Clamp01(maxChance) * Mathf.InverseLerp(DivisionThreshold, 1f, energyFraction);

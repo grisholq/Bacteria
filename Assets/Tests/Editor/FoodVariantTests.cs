@@ -21,7 +21,7 @@ public class FoodVariantTests
             camera.aspect = 1;
             camera.orthographicSize = 5;
             camera.transform.position = new Vector3(0, 0, -10);
-            var map = New("SimulationMap", 100f);
+            var map = New("SimulationMap", 300f);
             var bounds = (Rect)map.GetType().GetProperty("Bounds").GetValue(map);
             var controller = New("BacteriaCameraController", camera, map, 1f);
             Call(controller, "Focus", bounds.center);
@@ -30,6 +30,13 @@ public class FoodVariantTests
             Assert.AreEqual(bounds.max - Vector2.one * 5, (Vector2)camera.transform.position);
             Assert.AreEqual(-10, camera.transform.position.z);
             Assert.AreEqual(5, camera.orthographicSize);
+            Call(controller, "Zoom", -100f);
+            Assert.AreEqual(45f, camera.orthographicSize);
+            Assert.AreEqual(bounds.max - Vector2.one * 45, (Vector2)camera.transform.position);
+            Call(controller, "Zoom", 100f);
+            Assert.AreEqual(5f, camera.orthographicSize);
+            Call(controller, "ResetToCenter");
+            Assert.AreEqual(12f, camera.orthographicSize);
         }
         finally { Object.DestroyImmediate(host); }
     }
@@ -87,8 +94,8 @@ public class FoodVariantTests
             Call(inspection, "Refresh");
             float full = ((RectTransform)panel.transform).sizeDelta.y;
             Assert.IsFalse(panel.transform.Find("Cell/Details/Bonus").gameObject.activeSelf);
-            Assert.AreEqual($"{22.4f:F1}", Label("Cell/Details/Daughter"));
-            Assert.AreEqual($"{10f:F1}", Label("Cell/Details/Price"));
+            Assert.AreEqual($"{24.85f:F1}", Label("Cell/Details/Daughter"));
+            Assert.AreEqual($"{3f:F1}", Label("Cell/Details/Price"));
             Assert.AreEqual($"{5f:F2}", Label("Cell/Details/Скорость"));
             Consume(cell, true);
             Call(cell, "TickMutagen", 3f);
@@ -342,6 +349,108 @@ public class FoodVariantTests
         Call(division, "StartDivisionAnimation", cell, cells, null);
         Assert.AreEqual(1, cells.Count);
         Assert.AreEqual(energy, Get(cell, "energy"));
+        Assert.AreEqual(chance, Get(cell, "divisionChanceMax"));
+        Assert.AreEqual(5f, Get(cell, "speed"));
+        Assert.AreEqual(Call(New("SimulationRandom", 42), "Value"), Call(random, "Value"));
+    }
+
+    [Test]
+    public void DivisionUsesEachTeamsOwnMutationLimits()
+    {
+        var root = new GameObject("Ranges");
+        try
+        {
+            var random = New("SimulationRandom", 42);
+            var division = New("BacteriaDivision", New("BacteriaPhysics", random), null, random);
+            Call(division, "SetMutationRanges", Vector2.zero, new Vector2(5, 5));
+            for (int team = 0; team < 2; team++)
+            {
+                var cells = ListOf("Bacterium");
+                var parent = TestCell();
+                Set(parent, "teamId", team);
+                cells.Add(parent);
+                Call(division, "StartDivisionAnimation", parent, cells, root.transform);
+                Assert.AreEqual(2, cells.Count);
+                foreach (var cell in cells)
+                foreach (string trait in new[] { "speed", "energyCapacity", "detectionRadius", "divisionChanceMax" })
+                {
+                    float ratio = (float)Get(cell, trait) / (float)Get(TestCell(), trait);
+                    Assert.AreEqual(team * .05f, Mathf.Abs(ratio - 1), .00001f, trait);
+                }
+            }
+        }
+        finally { Object.DestroyImmediate(root); }
+    }
+
+    [Test]
+    public void BothDaughtersInheritIndependentSeededChangesAcrossGenerations()
+    {
+        var root = new GameObject("Inheritance");
+        try
+        {
+            string[] names = { "speed", "detectionRadius", "energyCapacity", "divisionChanceMax" };
+            float[] Traits(object cell) => names.Select(n => (float)Get(cell, n)).ToArray();
+            var signs = new int[2, 4];
+            List<float> Run()
+            {
+                var random = New("SimulationRandom", 83);
+                var division = New("BacteriaDivision", New("BacteriaPhysics", random), null, random);
+                var cells = ListOf("Bacterium");
+                cells.Add(TestCell());
+                var history = new List<float>();
+                for (int generation = 0; generation < 24; generation++)
+                {
+                    var parent = cells[generation];
+                    var before = Traits(parent);
+                    Set(parent, "energy", before[2]);
+                    Call(division, "StartDivisionAnimation", parent, cells, root.transform);
+                    Assert.AreEqual(generation + 2, cells.Count);
+                    for (int d = 0; d < 2; d++)
+                    {
+                        var cell = cells[generation + d];
+                        var after = Traits(cell);
+                        for (int i = 0; i < names.Length; i++)
+                        {
+                            float change = after[i] / before[i] - 1f;
+                            Assert.That(Mathf.Abs(change), Is.InRange(0f, .100001f), names[i]);
+                            signs[d, i] |= change > 0f ? 1 : 2;
+                        }
+                        history.AddRange(after);
+                        Assert.AreEqual(BacteriaEnergySystem.MaintenanceCost(after[0], after[1], after[2], 0f),
+                            (float)cell.GetType().GetProperty("TraitCostPerSecond").GetValue(cell), .000001f);
+                    }
+                    CollectionAssert.AreNotEqual(Traits(parent), Traits(cells[generation + 1]));
+                }
+                return history;
+            }
+            CollectionAssert.AreEqual(Run(), Run());
+            foreach (int mask in signs) Assert.AreEqual(3, mask);
+        }
+        finally { Object.DestroyImmediate(root); }
+    }
+
+    [Test]
+    public void DivisionKeepsZeroTraitsAndCapsProbability()
+    {
+        var root = new GameObject("Limits");
+        try
+        {
+            var random = New("SimulationRandom", 10);
+            var division = New("BacteriaDivision", New("BacteriaPhysics", random), null, random);
+            var cells = ListOf("Bacterium");
+            var parent = TestCell();
+            cells.Add(parent);
+            Set(parent, "speed", 0f);
+            Set(parent, "divisionChanceMax", 1f);
+            Call(division, "StartDivisionAnimation", parent, cells, root.transform);
+            Assert.AreEqual(2, cells.Count);
+            foreach (var cell in cells)
+            {
+                Assert.AreEqual(0f, Get(cell, "speed"));
+                Assert.That((float)Get(cell, "divisionChanceMax"), Is.InRange(.9f, 1f));
+            }
+        }
+        finally { Object.DestroyImmediate(root); }
     }
 
     [Test]
@@ -356,7 +465,8 @@ public class FoodVariantTests
             var parent = TestCell();
             cells.Add(parent);
             Consume(parent, true);
-            Assert.AreEqual(4.2f, (float)Call(division, "GetDivisionCost", parent), 0.001f);
+            Call(division, "SetMutationRanges", new Vector2(.5f, 2f), Vector2.zero);
+            Assert.AreEqual(1.26f, (float)Call(division, "GetDivisionCost", parent), 0.001f);
             Set(parent, "energy", 1f);
             Call(division, "StartDivisionAnimation", parent, cells, root.transform);
             Assert.AreEqual(10f, Get(parent, "mutagenRemaining"));
@@ -368,11 +478,12 @@ public class FoodVariantTests
             Assert.AreEqual(2, cells.Count);
             foreach (var cell in cells)
             {
-                Assert.AreEqual(22.225f, (float)Get(cell, "energy"), 0.001f);
-                Assert.AreEqual(9.525f, (float)Get(cell, "divisionMemoryEnergy"), 0.001f);
+                Assert.AreEqual(24.7975f, (float)Get(cell, "energy"), 0.001f);
+                Assert.AreEqual(10.6275f, (float)Get(cell, "divisionMemoryEnergy"), 0.001f);
                 Assert.AreEqual(0f, Get(cell, "mutagenRemaining"));
-                Assert.AreEqual(5f, Get(cell, "speed"));
-                Assert.AreEqual(100f, Get(cell, "energyCapacity"));
+                Assert.That((float)Get(cell, "speed"), Is.InRange(4.9f, 5.1f));
+                Assert.That((float)Get(cell, "detectionRadius"), Is.InRange(4.9f, 5.1f));
+                Assert.That((float)Get(cell, "energyCapacity"), Is.InRange(98f, 102f));
             }
         }
         finally { Object.DestroyImmediate(root); }
