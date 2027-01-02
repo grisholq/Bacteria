@@ -54,6 +54,8 @@ public class BacteriaDivision : IBacteriaDivision
             random.Range(0f, 360f) * Mathf.Deg2Rad, random.Range(3f, 8f));
         child.MutateInheritedTraits(random, child.teamId == 0 ? playerMutations : enemyMutations);
 
+        if (parent.lifeLimit > 0) child.SetLifeLimit(parent.lifeLimit, random.Value());
+
         // Half stays with the mother. The newborn's unused share funds its death food.
         parent.energy = remaining * .5f;
         child.energy = childEnergy;

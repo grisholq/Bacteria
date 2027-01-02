@@ -94,6 +94,7 @@ public sealed class StartScreen : MonoBehaviour
     [SerializeField] private float defaultMapSize = 12.5f;
 
     private SimulationSettings settings;
+    public int LifeLimit(int team) => team == 0 ? settings.PlayerLifeLimit : settings.EnemyLifeLimit;
     public Vector2 PlayerMutations => settings.PlayerMutations;
     public Vector2 EnemyMutations => settings.EnemyMutations;
     private SimulationSettings savedSettings;
@@ -318,6 +319,7 @@ public sealed class StartScreen : MonoBehaviour
             PlayerDivisionChance, SettingsStore.MinDivisionChance, SettingsStore.MaxDivisionChance, "F1",
             out playerDivisionSlider, out playerDivisionInput,
             onValueChanged: v => { PlayerDivisionChance = v; SyncSliderInput(playerDivisionSlider, playerDivisionInput, v, "F1"); RefreshCostTexts(); });
+        CreateLifeLimitRow(playerPanel.transform, 0);
         CreateMutationRows(playerPanel.transform, true);
         CreateInfoRow(playerPanel.transform, "Расход энергии", "Сколько энергии тратит одна бактерия", out playerCostText);
 
@@ -338,6 +340,7 @@ public sealed class StartScreen : MonoBehaviour
             EnemyDivisionChance, SettingsStore.MinDivisionChance, SettingsStore.MaxDivisionChance, "F1",
             out enemyDivisionSlider, out enemyDivisionInput,
             onValueChanged: v => { EnemyDivisionChance = v; SyncSliderInput(enemyDivisionSlider, enemyDivisionInput, v, "F1"); RefreshCostTexts(); });
+        CreateLifeLimitRow(enemyPanel.transform, 1);
         CreateMutationRows(enemyPanel.transform, false);
         CreateInfoRow(enemyPanel.transform, "Расход энергии", "Сколько энергии тратит одна бактерия", out enemyCostText);
 
@@ -543,6 +546,22 @@ public sealed class StartScreen : MonoBehaviour
         UiFactory.SetColors(button, normal, focus, focus, focus);
         Text t = button.GetComponentInChildren<Text>();
         if (t != null) t.color = active ? VisualTokens.Panel : new Color(0.86f, 0.92f, 0.96f, 1f);
+    }
+
+    private void CreateLifeLimitRow(Transform parent, int team)
+    {
+        Slider slider = null;
+        InputField input = null;
+        void Display() => SyncSliderInput(slider, input, LifeLimit(team), "0");
+        CreateSliderInputRow(parent, "Предел жизни", "1 такт = 1 секунда симуляции",
+            LifeLimit(team), SettingsStore.MinLifeLimit, SettingsStore.MaxLifeLimit, "0",
+            out slider, out input, value =>
+            {
+                if (team == 0) settings.PlayerLifeLimit = (int)value;
+                else settings.EnemyLifeLimit = (int)value;
+                Display();
+            }, wholeNumbers: true);
+        SettingsApplied += Display;
     }
 
     private void CreateMutationRows(Transform parent, bool player)
@@ -1051,6 +1070,8 @@ public sealed class StartScreen : MonoBehaviour
             return;
         }
 
+        validated.PlayerLifeLimit = settings.PlayerLifeLimit;
+        validated.EnemyLifeLimit = settings.EnemyLifeLimit;
         validated.PlayerMutations = PlayerMutations;
         validated.EnemyMutations = EnemyMutations;
         settings = validated;

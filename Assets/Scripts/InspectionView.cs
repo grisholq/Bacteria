@@ -41,12 +41,12 @@ public sealed class InspectionView
         body.rectTransform.anchoredPosition = core.rectTransform.anchoredPosition = new Vector2(39, -35);
         title = Label(cell, "Title", "", 74, 10, 154, 19, true);
         status = Label(cell, "Status", "", 74, 35, 94, 16, true);
-        age = Label(cell, "Age", "", 169, 35, 62, 15);
-        Follow = Action(cell, "Follow", "Следить", 232, 15, 88, VisualTokens.Surface);
+        age = Label(cell, "Age", "", 170, 42, 216, 15, right: true);
+        Follow = Action(cell, "Follow", "Следить", 232, 5, 88, VisualTokens.Surface);
         followLabel = Follow.GetComponentInChildren<Text>();
-        Fold = Action(cell, "Fold", "−", 324, 15, 34, VisualTokens.Surface);
+        Fold = Action(cell, "Fold", "−", 324, 5, 34, VisualTokens.Surface);
         foldLabel = Fold.GetComponentInChildren<Text>();
-        Close = Action(root, "Close", "×", 362, 15, 34, VisualTokens.Surface);
+        Close = Action(root, "Close", "×", 362, 5, 34, VisualTokens.Surface);
         Fold.onClick.AddListener(() => SetCompact(!compact));
         energyCaption = Label(cell, "EnergyCaption", "Энергия", 18, 66, 174, 17, true);
         energy = Value(cell, "Energy", 66);
@@ -185,15 +185,15 @@ public sealed class InspectionView
         reserve.anchorMax = new Vector2(Fraction(b), 1);
     }
 
-    static float Fraction(Bacterium b) => b.energyCapacity > 0 ? Mathf.Clamp01(b.energy / b.energyCapacity) : 0;
+    static float Fraction(Bacterium b) => Mathf.Clamp01(b.EnergyFraction);
 
     public void ShowCell(Bacterium b, bool following, float maintenance)
     {
-        title.text = b.isEnemy ? "Клетка врага" : "Ваша клетка";
+        title.text = $"{(b.isEnemy ? "Враг" : "Игрок")} · поколение {b.visualGeneration + 1}";
         title.color = b.isEnemy ? VisualTokens.Rival : VisualTokens.Ally;
         followLabel.text = following ? "Отвязать" : "Следить";
         followLabel.color = following ? VisualTokens.Mint : Color.white;
-        age.text = $"{(int)b.age} с";
+        age.text = b.lifeLimit > 0 ? $"Возраст {(int)b.age} / {b.lifeLimit} тактов" : $"{(int)b.age} с";
         bool dying = b.animState == Bacterium.AnimState.Dying;
         bool splitting = b.animState == Bacterium.AnimState.Dividing || b.divisionSeparationTimer > 0;
         var state = BacteriumStatusResolver.Resolve(splitting, dying,
@@ -212,9 +212,9 @@ public sealed class InspectionView
         float fraction = Fraction(b);
         reserve.GetComponent<Image>().color = fraction < .2f ? VisualTokens.Rival : VisualTokens.Mint;
         reserve.anchorMax = new Vector2(Mathf.MoveTowards(reserve.anchorMax.x, fraction, Time.unscaledDeltaTime * 4), 1);
-        energy.text = $"{b.energy:F1} / {b.energyCapacity:F1}";
-        fatValue.text = $"{b.fat:F1} / {b.energyCapacity:F1}";
-        fatBar.anchorMax = new Vector2(b.energyCapacity > 0f ? Mathf.Clamp01(b.fat / b.energyCapacity) : 0f, 1);
+        energy.text = $"{b.energy:F1} / {b.EffectiveCapacity:F1}";
+        fatValue.text = $"{b.fat:F1} / {b.EffectiveCapacity:F1}";
+        fatBar.anchorMax = new Vector2(b.EffectiveCapacity > 0f ? Mathf.Clamp01(b.fat / b.EffectiveCapacity) : 0f, 1);
         bool boosted = b.mutagenRemaining > 0;
         energy.color = boosted ? Purple : Ink;
         if (compact) return;
@@ -250,9 +250,10 @@ public sealed class InspectionView
         glow.enabled = aura.enabled;
         glow.sprite = aura.sprite;
         glow.color = aura.color;
-        body.rectTransform.localScale = shell.transform.localScale / .6f;
-        core.rectTransform.localScale = nucleus.transform.localScale / .3f;
+        float portraitScale = Mathf.Min(1f, .69f / Mathf.Max(.001f, shell.transform.localScale.x));
+        body.rectTransform.localScale = shell.transform.localScale * (portraitScale / .6f);
+        core.rectTransform.localScale = nucleus.transform.localScale * (portraitScale / .3f);
         core.rectTransform.anchoredPosition = body.rectTransform.anchoredPosition +
-            (Vector2)(nucleus.transform.position - shell.transform.position) * (52 / .6f);
+            (Vector2)(nucleus.transform.position - shell.transform.position) * (52 * portraitScale / .6f);
     }
 }

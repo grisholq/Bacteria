@@ -229,7 +229,10 @@ public class CellContrastTests
             Assert.AreEqual(baseline * 1.1f, Size(50), .0001f);
             Assert.AreEqual(baseline * 1.1f, Size(100, 200), .0001f);
             Assert.AreEqual(baseline, Size(0, 0), .0001f);
-            Size(100);
+            bacteriumType.GetMethod("SetLifeLimit").Invoke(cell, new object[] { 300, 1f });
+            bacteriumType.GetMethod("AdvanceAge").Invoke(cell, new object[] { 150f });
+            Set("age", 5f); // Keep the same pulse phase for the diameter comparison.
+            Assert.AreEqual(baseline * 1.69f, Size(130), .0001f);
             Set("visualDamagePopupTimer", .35f);
             Set("visualEatingPulse", 1f);
             Set("visualDamageFlashTimer", .18f);

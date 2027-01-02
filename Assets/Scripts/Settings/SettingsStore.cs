@@ -38,6 +38,9 @@ public static class SettingsStore
     private const string PrefEnemyDivision = "GameSettings_EnemyDivision";
     private const string PrefMapSize = "GameSettings_MapSize";
     public const float MaxMutation = 50f;
+    public const int MinLifeLimit = 10, MaxLifeLimit = 3600;
+    private const string PlayerLife = "GameSettings_PlayerLifeLimit";
+    private const string EnemyLife = "GameSettings_EnemyLifeLimit";
     private const string PlayerMutations = "GameSettings_PlayerMutation";
     private const string EnemyMutations = "GameSettings_EnemyMutation";
 
@@ -75,6 +78,8 @@ public static class SettingsStore
             PlayerPrefs.GetFloat(PrefEnemySearch, defaults.EnemySearchRadius),
             PlayerPrefs.GetFloat(PrefEnemyDivision, defaults.EnemyDivisionChance),
             PlayerPrefs.GetFloat(PrefMapSize, defaults.MapSize));
+        settings.PlayerLifeLimit = PlayerPrefs.GetInt(PlayerLife, defaults.PlayerLifeLimit);
+        settings.EnemyLifeLimit = PlayerPrefs.GetInt(EnemyLife, defaults.EnemyLifeLimit);
         settings.PlayerMutations = ReadRange(PlayerMutations, defaults.PlayerMutations);
         settings.EnemyMutations = ReadRange(EnemyMutations, defaults.EnemyMutations);
         Clamp(settings);
@@ -97,8 +102,15 @@ public static class SettingsStore
         PlayerPrefs.SetFloat(PrefEnemySearch, settings.EnemySearchRadius);
         PlayerPrefs.SetFloat(PrefEnemyDivision, settings.EnemyDivisionChance);
         PlayerPrefs.SetFloat(PrefMapSize, settings.MapSize);
+        SaveLifeLimits(settings);
         SaveMutationRanges(settings);
         PlayerPrefs.Save();
+    }
+
+    private static void SaveLifeLimits(SimulationSettings settings)
+    {
+        PlayerPrefs.SetInt(PlayerLife, settings.PlayerLifeLimit);
+        PlayerPrefs.SetInt(EnemyLife, settings.EnemyLifeLimit);
     }
 
     private static void SaveMutationRanges(SimulationSettings settings)
@@ -123,6 +135,8 @@ public static class SettingsStore
         settings.EnemySearchRadius = Mathf.Clamp(settings.EnemySearchRadius, MinBacteriaSearch, MaxBacteriaSearch);
         settings.EnemyDivisionChance = Mathf.Clamp(settings.EnemyDivisionChance, MinDivisionChance, MaxDivisionChance);
         settings.MapSize = Mathf.Clamp(settings.MapSize, MinMapSize, MaxMapSize);
+        settings.PlayerLifeLimit = Mathf.Clamp(settings.PlayerLifeLimit, MinLifeLimit, MaxLifeLimit);
+        settings.EnemyLifeLimit = Mathf.Clamp(settings.EnemyLifeLimit, MinLifeLimit, MaxLifeLimit);
         settings.PlayerMutations = MutationRange(settings.PlayerMutations);
         settings.EnemyMutations = MutationRange(settings.EnemyMutations);
     }

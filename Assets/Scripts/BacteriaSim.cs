@@ -634,7 +634,11 @@ public class BacteriaSim : MonoBehaviour
         for (int i = bacteria.Count - 1; i >= 0; i--)
         {
             Bacterium cell = bacteria[i];
-            cell.age += deltaTime;
+            if (cell.AdvanceAge(deltaTime))
+            {
+                Die(cell, false);
+                continue;
+            }
             cell.TickMutagen(deltaTime);
             cell.eatingPulse = Mathf.Max(0f, cell.eatingPulse - deltaTime / 0.28f);
             if (cell.battleDamageCooldown > 0f)
@@ -675,7 +679,7 @@ public class BacteriaSim : MonoBehaviour
             cell.UpdateEnergyMode(balanceConfig);
 
             // Clamp energy (upper bound)
-            cell.energy = Mathf.Min(cell.energy, cell.energyCapacity);
+            cell.energy = Mathf.Min(cell.energy, cell.EffectiveCapacity);
 
             // IMMEDIATE death check: die as soon as energy reaches 0 (before division check)
             if (cell.energy <= 0f)
@@ -725,6 +729,9 @@ public class BacteriaSim : MonoBehaviour
 
     private void AddBacterium(Bacterium cell)
     {
+        if (benchmark == null && simulationRandom != null)
+            cell.SetLifeLimit(startScreen != null ? startScreen.LifeLimit(cell.teamId) : SimulationSettings.DefaultLifeLimit,
+                simulationRandom.Value());
         bacteria.Add(cell);
         TeamList(cell.teamId).Add(cell);
     }

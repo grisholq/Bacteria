@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "Assets/Scripts/BacteriaDivision.cs": {
-    "mtime": 1798740266.995618,
-    "seen": 1798740356.281708,
-    "ast_hash": "aabd6ec8829032a6af1957bad28cb6cc",
+    "mtime": 1798912098.440051,
+    "seen": 1798912210.6782603,
+    "ast_hash": "4e66cadbcdc55aecc4d65dee8d57deea",
     "semantic_hash": ""
   },
   "Assets/Scripts/BacteriaFeedingSystem.cs": {
@@ -30,9 +30,9 @@
     "semantic_hash": ""
   },
   "Assets/Scripts/BacteriaLifecycleSystem.cs": {
-    "mtime": 1798376917.8162508,
-    "seen": 1798377015.5805113,
-    "ast_hash": "4ca0f8e6ef43d3ae4da1df257569094c",
+    "mtime": 1798912098.44209,
+    "seen": 1798912210.6782603,
+    "ast_hash": "56dc5808a91b8f2ece2d16da3e347988",
     "semantic_hash": ""
   },
   "Assets/Scripts/BacteriaMovement.cs": {
@@ -66,21 +66,21 @@
     "semantic_hash": ""
   },
   "Assets/Scripts/BacteriaSim.Models.cs": {
-    "mtime": 1798911420.7210872,
-    "seen": 1798911431.8735006,
-    "ast_hash": "22223aab031eb3e51a5b5af0f60cceb6",
+    "mtime": 1798912098.4386716,
+    "seen": 1798912210.6782603,
+    "ast_hash": "cd098dcd6c10cd5718d540db7353db67",
     "semantic_hash": ""
   },
   "Assets/Scripts/BacteriaSim.Rendering.cs": {
-    "mtime": 1798911420.8663926,
-    "seen": 1798911431.8735006,
-    "ast_hash": "ed1bbc2ed85d25f9d15d02bb7f9b8356",
+    "mtime": 1798912098.4410641,
+    "seen": 1798912210.6782603,
+    "ast_hash": "8ec3fab22bc1bd20fe211ee101ea983b",
     "semantic_hash": ""
   },
   "Assets/Scripts/BacteriaSim.cs": {
-    "mtime": 1798911142.5775173,
-    "seen": 1798911165.3587298,
-    "ast_hash": "a391597d4797685ce7b2889eec40063e",
+    "mtime": 1798912098.4410641,
+    "seen": 1798912210.6782603,
+    "ast_hash": "f8af0780bca5ab8926cf4620ee43fa02",
     "semantic_hash": ""
   },
   "Assets/Scripts/BacteriaSimulationSpeedSystem.cs": {
@@ -174,9 +174,9 @@
     "semantic_hash": ""
   },
   "Assets/Scripts/InspectionView.cs": {
-    "mtime": 1798740292.6038253,
-    "seen": 1798740356.281708,
-    "ast_hash": "f153a932f2acdef98d98eb197b0b7f37",
+    "mtime": 1798912193.8834796,
+    "seen": 1798912210.6782603,
+    "ast_hash": "90df42e76684518aeb38a3e907946911",
     "semantic_hash": ""
   },
   "Assets/Scripts/LivingBackground.cs": {
@@ -222,15 +222,15 @@
     "semantic_hash": "a1490d3b656d356badaf2853a1344200"
   },
   "Assets/Scripts/Settings/SettingsStore.cs": {
-    "mtime": 1798737977.7779026,
-    "seen": 1798737992.692967,
-    "ast_hash": "7c82143980f64b64f9ccc73d0844d6dd",
+    "mtime": 1798912121.2079637,
+    "seen": 1798912210.6782603,
+    "ast_hash": "743751d3e65f33837ba6e72159ae0e4c",
     "semantic_hash": ""
   },
   "Assets/Scripts/Settings/SimulationSettings.cs": {
-    "mtime": 1798737788.6902995,
-    "seen": 1798737992.692967,
-    "ast_hash": "61b6eb3ee104e052aad0fdf3d76fe63d",
+    "mtime": 1798912121.2064564,
+    "seen": 1798912210.6782603,
+    "ast_hash": "ec0610b279b88f27e9291fd04bf15162",
     "semantic_hash": ""
   },
   "Assets/Scripts/Settings/SimulationSettingsText.cs": {
@@ -258,9 +258,9 @@
     "semantic_hash": "d7d1afea69f42fcb93b95595ad71c835"
   },
   "Assets/Scripts/StartScreen.cs": {
-    "mtime": 1798910230.0800886,
-    "seen": 1798910277.89837,
-    "ast_hash": "4e60ec668b28cb8ab15d4b53c8fba9a4",
+    "mtime": 1798912121.2089686,
+    "seen": 1798912210.6782603,
+    "ast_hash": "b835675554537b7a272b21d43612ddfc",
     "semantic_hash": ""
   },
   "Assets/Scripts/UIKeyboardNavigation.cs": {
@@ -408,15 +408,15 @@
     "semantic_hash": ""
   },
   "Assets/Tests/Editor/CellContrastTests.cs": {
-    "mtime": 1798911390.573944,
-    "seen": 1798911431.8735006,
-    "ast_hash": "7e2ae2e9217a08fd17f4a3753451d128",
+    "mtime": 1798912193.6792104,
+    "seen": 1798912210.6782603,
+    "ast_hash": "4c6d6d4b633d35ff1b8a72a686696757",
     "semantic_hash": ""
   },
   "Assets/Tests/Editor/FoodVariantTests.cs": {
-    "mtime": 1798909887.7522745,
-    "seen": 1798909918.4186993,
-    "ast_hash": "c99515294dd0f417d348833796d33447",
+    "mtime": 1798912134.9249141,
+    "seen": 1798912210.6782603,
+    "ast_hash": "9982902546497279bbcbabdaf6f4d986",
     "semantic_hash": ""
   },
   "Assets/Tests/Editor/InteractionTests.cs": {
@@ -426,9 +426,9 @@
     "semantic_hash": ""
   },
   "Assets/Tests/Editor/InterfaceTests.cs": {
-    "mtime": 1798910230.4860303,
-    "seen": 1798910277.89837,
-    "ast_hash": "bd0110ff5513dd589d77b5e9f7fcf939",
+    "mtime": 1798912015.6429522,
+    "seen": 1798912210.6782603,
+    "ast_hash": "e1114f58a8602e7dceff0559de615fa9",
     "semantic_hash": ""
   },
   "Assets/Tests/Editor/MovementAccelerationTests.cs": {
@@ -438,9 +438,9 @@
     "semantic_hash": ""
   },
   "Assets/Tests/Editor/SettingsStoreTests.cs": {
-    "mtime": 1798737977.9269743,
-    "seen": 1798737992.692967,
-    "ast_hash": "c0225031fbd5b25d51ec960f2ac3af79",
+    "mtime": 1798912134.7869327,
+    "seen": 1798912210.6782603,
+    "ast_hash": "5d293dff3325904de149c274418545dd",
     "semantic_hash": ""
   },
   "Assets/Tests/Editor/SimulationMapTests.cs": {
@@ -1116,21 +1116,21 @@
     "semantic_hash": ""
   },
   "tasks/plan.md": {
-    "mtime": 1798911390.2938304,
-    "seen": 1798911431.8740067,
-    "ast_hash": "0526041a4156d9bb13a853170657dd4b",
+    "mtime": 1798912015.2351599,
+    "seen": 1798912210.6782603,
+    "ast_hash": "2f4e8b5542a0707c67566e8d678430b7",
     "semantic_hash": ""
   },
   "tasks/todo.md": {
-    "mtime": 1798911390.4304118,
-    "seen": 1798911431.8740067,
-    "ast_hash": "ab7ff71b494c2b3b3eb929c03e79f879",
+    "mtime": 1798912015.3676915,
+    "seen": 1798912210.6782603,
+    "ast_hash": "918a4b8f4fad5900f336c0500c27a736",
     "semantic_hash": ""
   },
   "Assets/Tests/Editor/BacteriumPoolTests.cs": {
-    "mtime": 1798911105.4834123,
-    "seen": 1798911165.3587298,
-    "ast_hash": "914a596aa83cec68f9dca6cabfaa6de1",
+    "mtime": 1798912193.4707055,
+    "seen": 1798912210.6782603,
+    "ast_hash": "49d51de4d6ea217e801501ddf2e16695",
     "semantic_hash": ""
   },
   "spec/SPEC-bacterium-pool.md": {
@@ -1266,9 +1266,15 @@
     "semantic_hash": ""
   },
   "spec/SPEC-energy-size.md": {
-    "mtime": 1798911339.2689524,
-    "seen": 1798911431.8740067,
-    "ast_hash": "7642ebe5bad24c14c88bcf101c145afb",
+    "mtime": 1798911459.9595792,
+    "seen": 1798911874.4774163,
+    "ast_hash": "0b8eea2967890439f5e16af843f517b5",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-cell-age.md": {
+    "mtime": 1798911905.43737,
+    "seen": 1798912210.6782603,
+    "ast_hash": "dfa662b6b68dc8559b6cbbfd318d6265",
     "semantic_hash": ""
   }
 }

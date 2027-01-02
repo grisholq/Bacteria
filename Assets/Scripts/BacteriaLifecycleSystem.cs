@@ -26,7 +26,7 @@ public sealed class BacteriaLifecycleSystem
         cell.visualAnimTimer = 0f;
         cell.animScale = 1f;
         if (cell.rb != null) cell.rb.linearVelocity = Vector2.zero;
-        GameLogger.LogDeath(cell, "energy_depleted");
+        GameLogger.LogDeath(cell, cell.ExpiredFromAge ? "old_age" : "energy_depleted");
     }
 
     /// <summary>Ticks the dying cell; returns true once it should be removed.</summary>

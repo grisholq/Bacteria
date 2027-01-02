@@ -95,6 +95,12 @@ public class FoodVariantTests
             Set(cell, "divisionChanceMax", 0.1f);
             Call(inspection, "SelectBacterium", cell);
             Call(inspection, "Refresh");
+            Assert.AreEqual("Игрок · поколение 1", Label("Cell/Title"));
+            Call(cell, "SetLifeLimit", 300, 1f);
+            Set(cell, "visualGeneration", 2);
+            Call(inspection, "Refresh");
+            Assert.AreEqual("Игрок · поколение 3", Label("Cell/Title"));
+            Assert.AreEqual("Возраст 0 / 300 тактов", Label("Cell/Age"));
             float full = ((RectTransform)panel.transform).sizeDelta.y;
             Assert.IsFalse(panel.transform.Find("Cell/Details/Bonus").gameObject.activeSelf);
             Assert.AreEqual($"{24.85f:F1}", Label("Cell/Details/Daughter"));

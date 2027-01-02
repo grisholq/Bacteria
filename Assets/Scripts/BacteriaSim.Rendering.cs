@@ -102,15 +102,14 @@ public sealed class BacteriaRenderSystem
             bool dying = bacterium.animState == Bacterium.AnimState.Dying;
             float fade = dying ? 1f - Mathf.Clamp01(bacterium.visualAnimTimer / BacteriaLifecycleSystem.DeathAnimDuration) : 1f;
             float animScale = dying ? Mathf.Clamp01(bacterium.animScale) : 1f;
-            float energy = bacterium.energyCapacity > 0f
-                ? Mathf.Clamp01(bacterium.energy / bacterium.energyCapacity) : 0f;
+            float energy = Mathf.Clamp01(bacterium.EnergyFraction);
             float phase = totalTime * 2.5f + bacterium.age * 0.5f + (bacterium.isEnemy ? 2f : 0f);
             float pulse = 1f + bacterium.visualEatingPulse * 0.18f + Mathf.Sin(phase) * 0.045f;
             float split = Mathf.Clamp01(bacterium.visualDivisionSeparationTimer / BacteriaDivision.DivisionSeparationDuration);
             float maturation = Mathf.Clamp01(bacterium.age / 2f);
             float stretch = 1f + split * 0.15f;
             float motion = Mathf.SmoothStep(0f, 0.06f, Mathf.InverseLerp(1f, 2f, bacterium.vel.magnitude));
-            float bodySize = 0.6f * bacterium.VisualEnergyScale * pulse * animScale * Mathf.Lerp(0.86f, 1f, maturation);
+            float bodySize = 0.6f * bacterium.AgeFactor * bacterium.VisualEnergyScale * pulse * animScale * Mathf.Lerp(0.86f, 1f, maturation);
             float angle = Mathf.Atan2(bacterium.vel.y, bacterium.vel.x) * Mathf.Rad2Deg;
             float impact = Mathf.Clamp01(bacterium.visualDamageFlashTimer / 0.18f);
             if (impact > 0f)
@@ -183,8 +182,8 @@ public sealed class BacteriaRenderSystem
                 float alpha = progress < 0.12f ? progress / 0.12f
                     : progress > 0.7f ? 1f - (progress - 0.7f) / 0.3f : 1f;
                 float displayedEnergy = Mathf.Lerp(bacterium.energyBeforeHit, bacterium.energy, progress);
-                float capacity = bacterium.energyCapacity;
-                float fraction = capacity > 0f ? Mathf.Clamp01(bacterium.energy / capacity) : 0f;
+                float capacity = bacterium.EffectiveCapacity;
+                float fraction = energy;
                 float displayedFraction = capacity > 0f ? Mathf.Clamp01(displayedEnergy / capacity) : 0f;
                 float barY = Mathf.Max(visualPos.y + DamageBarOffsetY,
                     bodyRenderer.bounds.max.y + DamageBarHeight * .5f + .05f);

@@ -17,6 +17,9 @@ public sealed class SimulationSettings
     public float EnemySearchRadius { get; set; }
     public float EnemyDivisionChance { get; set; }
     public float MapSize { get; set; }
+    public const int DefaultLifeLimit = 300;
+    public int PlayerLifeLimit { get; set; } = DefaultLifeLimit;
+    public int EnemyLifeLimit { get; set; } = DefaultLifeLimit;
     public static readonly Vector2 DefaultMutations = new Vector2(0, 10);
     public Vector2 PlayerMutations { get; set; } = DefaultMutations;
     public Vector2 EnemyMutations { get; set; } = DefaultMutations;

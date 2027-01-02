@@ -22,6 +22,76 @@ public sealed class BacteriumPoolTests
     private static void Spawn(object cell, int team = 0) =>
         Call(cell, "Initialize", Vector2.one, team, team != 0, "test", Color.red, 2f, 100f, 4f, 0.08f, 1f, 5f);
 
+    [TestCase(0)]
+    [TestCase(1)]
+    public void AgeGrowthPreservesCostsAndBirthTraits(int team)
+    {
+        var cell = New("Bacterium");
+        Spawn(cell, team);
+        float Stat(string name) => (float)cell.GetType().GetProperty(name).GetValue(cell);
+        float cost = Stat("TraitCostPerSecond");
+        Call(cell, "SetLifeLimit", 300, 1f);
+        Assert.AreEqual(1f, Stat("AgeFactor"));
+        Call(cell, "AdvanceAge", 75f);
+        Assert.AreEqual(1.15f, Stat("AgeFactor"), .0001f);
+        Call(cell, "AdvanceAge", 75f);
+        Assert.AreEqual(2.6f, Stat("EffectiveSpeed"), .0001f);
+        Assert.AreEqual(5.2f, Stat("EffectiveRadius"), .0001f);
+        Assert.AreEqual(130f, Stat("EffectiveCapacity"), .0001f);
+        Assert.AreEqual(100f, Get(cell, "energy"));
+        Assert.AreEqual(cost, Stat("TraitCostPerSecond"));
+        var food = New("Food");
+        Set(food, "amount", 30f);
+        Call(cell, "Consume", food, 1f);
+        Assert.AreEqual(130f, (float)Get(cell, "energy"), .001f);
+        Assert.AreEqual(.104f, (float)Call(cell, "DivisionChance"), .0001f);
+        Set(food, "isMutagen", true);
+        Call(cell, "Consume", food, 1f);
+        Call(cell, "AdvanceAge", 60f);
+        Call(cell, "TickMutagen", 11f);
+        Assert.AreEqual(130f, (float)Get(cell, "energy"), .001f);
+        Assert.AreEqual(1.3f, Stat("AgeFactor"), .0001f);
+        var root = new GameObject("Age test");
+        try
+        {
+            var random = New("SimulationRandom", 7);
+            var division = New("BacteriaDivision", New("BacteriaPhysics", random), null, random);
+            Call(division, "SetMutationRanges", Vector2.zero, Vector2.zero);
+            var cells = ListOf("Bacterium");
+            cells.Add(cell);
+            Call(division, "StartDivisionAnimation", cell, cells, root.transform);
+            Assert.AreEqual(210f, Get(cell, "age"));
+            Assert.AreEqual(0f, Get(cells[1], "age"));
+            Assert.AreEqual(100f, Get(cells[1], "energyCapacity"));
+            Assert.AreEqual(2f, Get(cells[1], "speed"));
+            Assert.AreEqual(300, Get(cells[1], "lifeLimit"));
+        }
+        finally { Object.DestroyImmediate(root); }
+    }
+
+    [Test]
+    public void OldAgeRespectsPauseRandomThresholdAndHardLimit()
+    {
+        var cell = New("Bacterium");
+        foreach (float step in new[] { 1f, 10f, 60f })
+        {
+            Spawn(cell);
+            Call(cell, "SetLifeLimit", 300, .125f);
+            Assert.IsFalse((bool)Call(cell, "AdvanceAge", 0f));
+            for (float time = step; time < 240; time += step)
+                Assert.IsFalse((bool)Call(cell, "AdvanceAge", step));
+            Assert.IsTrue((bool)Call(cell, "AdvanceAge", step));
+        }
+        Spawn(cell);
+        Call(cell, "SetLifeLimit", 300, 1f);
+        Assert.IsFalse((bool)Call(cell, "AdvanceAge", 299f));
+        Assert.IsTrue((bool)Call(cell, "AdvanceAge", 5f));
+        Assert.AreEqual(300f, Get(cell, "age"));
+        Spawn(cell);
+        Assert.AreEqual(0, Get(cell, "lifeLimit"));
+        Assert.IsFalse((bool)Call(cell, "AdvanceAge", 4000f));
+    }
+
     [Test]
     public void DominanceBarUsesLivingCountsAndHandlesExtinction()
     {
@@ -529,8 +599,9 @@ public sealed class BacteriumPoolTests
         finally { Object.DestroyImmediate(root); }
     }
 
-    [Test]
-    public void DeathReleasesClaimBeforeAnimationAndReturnsCellAfterDrop()
+    [TestCase(false)]
+    [TestCase(true)]
+    public void DeathReleasesClaimBeforeAnimationAndReturnsCellAfterDrop(bool oldAge)
     {
         var host = new GameObject("Simulation");
         host.SetActive(false);
@@ -563,7 +634,13 @@ public sealed class BacteriumPoolTests
             var claims = (IList)Get(target, "claimants");
             Set(cell, "targetFood", target);
             claims.Add(cell);
-            Call(lifecycle, "StartDeath", cell);
+            if (oldAge)
+            {
+                Call(cell, "SetLifeLimit", 10, 1f);
+                Call(sim, "UpdateBacteria", 10f);
+                Assert.AreEqual(10f, Get(cell, "age"));
+            }
+            else Call(lifecycle, "StartDeath", cell);
             Assert.IsEmpty(claims);
             Call(sim, "UpdateBacteria", 0.25f);
             Assert.AreEqual(1, cells.Count);

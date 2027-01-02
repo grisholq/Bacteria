@@ -4,6 +4,37 @@ using UnityEngine;
 public sealed class SettingsStoreTests
 {
     [Test]
+    public void LifeLimitsDefaultClampAndRoundTripIndependently()
+    {
+        string[] keys = { "GameSettings_PlayerLifeLimit", "GameSettings_EnemyLifeLimit" };
+        var old = System.Array.ConvertAll(keys, key => PlayerPrefs.HasKey(key) ? (int?)PlayerPrefs.GetInt(key) : null);
+        try
+        {
+            foreach (var key in keys) PlayerPrefs.DeleteKey(key);
+            var settings = SettingsStore.Load(new SimulationSettings());
+            Assert.AreEqual(300, settings.PlayerLifeLimit);
+            Assert.AreEqual(300, settings.EnemyLifeLimit);
+            settings.PlayerLifeLimit = 0;
+            settings.EnemyLifeLimit = 5000;
+            SettingsStore.Clamp(settings);
+            Assert.AreEqual(10, settings.PlayerLifeLimit);
+            Assert.AreEqual(3600, settings.EnemyLifeLimit);
+            typeof(SettingsStore).GetMethod("SaveLifeLimits",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)
+                .Invoke(null, new object[] { settings });
+            var loaded = SettingsStore.Load(new SimulationSettings());
+            Assert.AreEqual(10, loaded.PlayerLifeLimit);
+            Assert.AreEqual(3600, loaded.EnemyLifeLimit);
+        }
+        finally
+        {
+            for (int i = 0; i < keys.Length; i++)
+                if (old[i].HasValue) PlayerPrefs.SetInt(keys[i], old[i].Value);
+                else PlayerPrefs.DeleteKey(keys[i]);
+        }
+    }
+
+    [Test]
     public void OldPreferencesDefaultToZeroThroughTenAndBothRangesRoundTrip()
     {
         string[] keys = { "GameSettings_PlayerMutationMin", "GameSettings_PlayerMutationMax",

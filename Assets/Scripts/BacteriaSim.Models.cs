@@ -47,8 +47,9 @@ public sealed class Bacterium
     public bool SavingEnergy => economy is not null;
     private float SpeedFactor => SavingEnergy ? economy.economySpeed : 1f;
     private float SightFactor => SavingEnergy ? economy.economySight : 1f;
-    public float EffectiveSpeed => speed * SpeedFactor;
-    public float EffectiveRadius => detectionRadius * SightFactor;
+    public float EffectiveSpeed => speed * SpeedFactor * AgeFactor;
+    public float EffectiveRadius => detectionRadius * SightFactor * AgeFactor;
+    public float EffectiveCapacity => energyCapacity * AgeFactor;
 
     public void UpdateEnergyMode(BalanceConfig config)
     {
@@ -91,6 +92,32 @@ public sealed class Bacterium
     }
 
     public float age;
+    public int lifeLimit;
+    private double elapsedLife;
+    private float deathAge;
+    public bool ExpiredFromAge => lifeLimit > 0 && age >= deathAge;
+    public float AgeFactor { get; private set; } = 1f;
+
+    public void SetLifeLimit(int limit, float roll)
+    {
+        lifeLimit = limit;
+        // Sample the cubic cumulative probability once, independently of the update rate.
+        deathAge = Mathf.Lerp(.6f * limit, limit, Mathf.Pow(Mathf.Clamp01(roll), 1f / 3f));
+    }
+
+    public bool AdvanceAge(float dt)
+    {
+        if (dt <= 0f || animState == AnimState.Dying) return false;
+        if (lifeLimit == 0)
+        {
+            age += dt;
+            return false;
+        }
+        elapsedLife += dt;
+        age = Mathf.Min((float)elapsedLife, deathAge);
+        AgeFactor = 1f + .3f * Mathf.Clamp01(2f * age / lifeLimit);
+        return ExpiredFromAge;
+    }
     public Color baseColor;
     public string speciesId;
     public bool isEnemy;
@@ -136,8 +163,7 @@ public sealed class Bacterium
     // between FixedUpdate steps at low simulation speeds. Gameplay uses the originals.
     public float visualEatingPulse;
     private float visualEnergyScale;
-    private float TargetEnergyScale => energyCapacity > 0f
-        ? 1f + .3f * Mathf.InverseLerp(.25f, 1f, energy / energyCapacity) : 1f;
+    private float TargetEnergyScale => 1f + .3f * Mathf.InverseLerp(.25f, 1f, EnergyFraction);
     public float VisualEnergyScale => visualEnergyScale > 0f ? visualEnergyScale : TargetEnergyScale;
     public float visualDamageFlashTimer;
     public float visualDamagePopupTimer;
@@ -200,6 +226,8 @@ public sealed class Bacterium
 
         vel = fleeDirection = impactNormal = animDirection = Vector2.zero;
         age = fat = divisionMemoryEnergy = mutagenRemaining = 0f;
+        elapsedLife = deathAge = lifeLimit = 0;
+        AgeFactor = 1f;
         beforeMutagen = default;
         status = BacteriumStatus.Moving;
         wantToAttack = true;
@@ -224,9 +252,9 @@ public sealed class Bacterium
         if (!food.isMutagen)
         {
             float gain = food.amount * gainMultiplier;
-            float usable = Mathf.Min(gain, Mathf.Max(0f, energyCapacity - energy));
+            float usable = Mathf.Min(gain, Mathf.Max(0f, EffectiveCapacity - energy));
             energy += usable;
-            fat = Mathf.Min(energyCapacity, fat + (gain - usable));
+            fat = Mathf.Min(EffectiveCapacity, fat + (gain - usable));
             return;
         }
 
@@ -273,20 +301,20 @@ public sealed class Bacterium
             return;
         }
         ClearMutagen();
-        energy = Mathf.Min(energy, energyCapacity);
+        energy = Mathf.Min(energy, EffectiveCapacity);
     }
 
     public void ClearMutagen()
     {
         if (mutagenRemaining <= 0f) return;
         (speed, energyCapacity, detectionRadius) = beforeMutagen;
-        fat = Mathf.Min(fat, energyCapacity);
+        fat = Mathf.Min(fat, EffectiveCapacity);
         RefreshTraitCost();
         mutagenRemaining = 0f;
     }
 
     public float DivisionCost => BacteriaEnergySystem.DivisionCost(divisionChanceMax, energyCapacity);
-    private float EnergyFraction => energyCapacity > 0f ? energy / energyCapacity : 0f;
+    public float EnergyFraction => EffectiveCapacity > 0f ? energy / EffectiveCapacity : 0f;
     public bool CanDivide => divisionChanceMax > 0f && EnergyFraction > BacteriaEnergySystem.DivisionThreshold
         && energy > DivisionCost;
 
@@ -295,7 +323,7 @@ public sealed class Bacterium
         if (!CanDivide) return 0f;
         float chance = BacteriaEnergySystem.DivisionChance(divisionChanceMax, EnergyFraction);
         if (mutagenRemaining > 0f) chance = Mathf.Min(divisionChanceMax, chance * MutagenFactor);
-        return FatBonus ? Mathf.Min(1f, chance * 1.2f) : chance;
+        return Mathf.Min(1f, chance * AgeFactor * (FatBonus ? 1.2f : 1f));
     }
 
     // Physics runtime

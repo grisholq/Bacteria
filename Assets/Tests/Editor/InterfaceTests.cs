@@ -398,6 +398,14 @@ public class InterfaceTests
                 Assert.AreEqual("100", input.text);
                 slider.value = 3;
                 var team = (GameObject)Get(side + "Panel");
+                var lifetime = team.transform.Find("Row_Предел жизни");
+                Assert.IsNotNull(lifetime);
+                var limit = lifetime.GetComponentInChildren<UnityEngine.UI.Slider>(true);
+                Assert.AreEqual(300, limit.value);
+                Assert.AreEqual(10, limit.minValue);
+                Assert.AreEqual(3600, limit.maxValue);
+                limit.value = side == "player" ? 150 : 600;
+                Assert.AreEqual((int)limit.value, type.GetMethod("LifeLimit").Invoke(menu, new object[] { side == "player" ? 0 : 1 }));
                 var row = team.transform.Find("Row_Мутации (%)");
                 Assert.IsNotNull(row);
                 var max = row.GetComponentsInChildren<UnityEngine.UI.Slider>(true).Single();
