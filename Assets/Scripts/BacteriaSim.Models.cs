@@ -135,6 +135,10 @@ public sealed class Bacterium
     // Render-side copies ticked in Update (Time.deltaTime) so visuals stay smooth
     // between FixedUpdate steps at low simulation speeds. Gameplay uses the originals.
     public float visualEatingPulse;
+    private float visualEnergyScale;
+    private float TargetEnergyScale => energyCapacity > 0f
+        ? 1f + .3f * Mathf.InverseLerp(.25f, 1f, energy / energyCapacity) : 1f;
+    public float VisualEnergyScale => visualEnergyScale > 0f ? visualEnergyScale : TargetEnergyScale;
     public float visualDamageFlashTimer;
     public float visualDamagePopupTimer;
     public float visualAnimTimer;
@@ -206,6 +210,7 @@ public sealed class Bacterium
         lastDamageTaken = energyBeforeHit = 0f;
         eatingPulse = damageFlashTimer = damagePopupTimer = 0f;
         visualEatingPulse = visualDamageFlashTimer = visualDamagePopupTimer = 0f;
+        visualEnergyScale = 0f;
         visualGeneration = 0;
         animState = AnimState.None;
         animScale = 1f;
@@ -248,6 +253,9 @@ public sealed class Bacterium
     public void TickVisualTimers(float deltaTime)
     {
         if (deltaTime <= 0f) return;
+        float targetScale = TargetEnergyScale;
+        visualEnergyScale = visualEnergyScale == 0f ? targetScale
+            : Mathf.MoveTowards(visualEnergyScale, targetScale, 1.5f * deltaTime);
         visualDamageFlashTimer = Mathf.Max(0f, visualDamageFlashTimer - deltaTime);
         visualDamagePopupTimer = Mathf.Max(0f, visualDamagePopupTimer - deltaTime);
         visualDivisionSeparationTimer = Mathf.Max(0f, visualDivisionSeparationTimer - deltaTime);

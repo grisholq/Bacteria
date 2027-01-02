@@ -210,6 +210,33 @@ public class CellContrastTests
             Set("mutagenRemaining", 0f);
             Sync(4f);
             Assert.IsFalse(glow.GetComponent<SpriteRenderer>().enabled);
+            Set("age", 5f);
+            Set("fat", 100f);
+            float Size(float energy, float capacity = 100f, float dt = 1f)
+            {
+                Set("energyCapacity", capacity);
+                Set("energy", energy);
+                bacteriumType.GetMethod("TickVisualTimers").Invoke(cell, new object[] { dt });
+                Sync(4f);
+                return Length(Vector3.right);
+            }
+            float baseline = Size(10);
+            Assert.AreEqual(baseline, Size(25), .0001f);
+            Assert.That(Size(100, dt: .1f), Is.GreaterThan(baseline).And.LessThan(1.3f * baseline));
+            Assert.AreEqual(baseline * 1.3f, Size(100), .0001f);
+            Assert.AreEqual(baseline * 1.3f, Size(110), .0001f);
+            Assert.AreEqual(baseline * 1.2f, Size(75), .0001f);
+            Assert.AreEqual(baseline * 1.1f, Size(50), .0001f);
+            Assert.AreEqual(baseline * 1.1f, Size(100, 200), .0001f);
+            Assert.AreEqual(baseline, Size(0, 0), .0001f);
+            Size(100);
+            Set("visualDamagePopupTimer", .35f);
+            Set("visualEatingPulse", 1f);
+            Set("visualDamageFlashTimer", .18f);
+            Set("impactNormal", Vector2.right);
+            Sync(4f);
+            var bar = root.transform.Find("CellsRoot/DamageBarBg").GetComponent<SpriteRenderer>();
+            Assert.Greater(bar.bounds.min.y, body.bounds.max.y);
             var foodSprites = (Sprite[])Get("FoodSprites");
             Assert.AreEqual(7, foodSprites.Length);
             var bonus = foodSprites[6].texture.GetPixels32();

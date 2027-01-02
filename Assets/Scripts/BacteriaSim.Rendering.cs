@@ -110,7 +110,7 @@ public sealed class BacteriaRenderSystem
             float maturation = Mathf.Clamp01(bacterium.age / 2f);
             float stretch = 1f + split * 0.15f;
             float motion = Mathf.SmoothStep(0f, 0.06f, Mathf.InverseLerp(1f, 2f, bacterium.vel.magnitude));
-            float bodySize = 0.6f * pulse * animScale * Mathf.Lerp(0.86f, 1f, maturation);
+            float bodySize = 0.6f * bacterium.VisualEnergyScale * pulse * animScale * Mathf.Lerp(0.86f, 1f, maturation);
             float angle = Mathf.Atan2(bacterium.vel.y, bacterium.vel.x) * Mathf.Rad2Deg;
             float impact = Mathf.Clamp01(bacterium.visualDamageFlashTimer / 0.18f);
             if (impact > 0f)
@@ -186,7 +186,9 @@ public sealed class BacteriaRenderSystem
                 float capacity = bacterium.energyCapacity;
                 float fraction = capacity > 0f ? Mathf.Clamp01(bacterium.energy / capacity) : 0f;
                 float displayedFraction = capacity > 0f ? Mathf.Clamp01(displayedEnergy / capacity) : 0f;
-                Vector3 barCenter = visualPos + new Vector2(0f, DamageBarOffsetY);
+                float barY = Mathf.Max(visualPos.y + DamageBarOffsetY,
+                    bodyRenderer.bounds.max.y + DamageBarHeight * .5f + .05f);
+                Vector3 barCenter = new Vector3(visualPos.x, barY, 0f);
                 float innerWidth = DamageBarWidth - DamageBarPadding * 2f;
                 float innerHeight = DamageBarHeight - DamageBarPadding * 2f;
                 float innerLeft = barCenter.x - innerWidth * 0.5f;

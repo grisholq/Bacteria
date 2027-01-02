@@ -66,15 +66,15 @@
     "semantic_hash": ""
   },
   "Assets/Scripts/BacteriaSim.Models.cs": {
-    "mtime": 1798740266.993507,
-    "seen": 1798740356.281708,
-    "ast_hash": "1e35db3e394b042371f22765bacdd342",
+    "mtime": 1798911420.7210872,
+    "seen": 1798911431.8735006,
+    "ast_hash": "22223aab031eb3e51a5b5af0f60cceb6",
     "semantic_hash": ""
   },
   "Assets/Scripts/BacteriaSim.Rendering.cs": {
-    "mtime": 1798739249.0684352,
-    "seen": 1798739329.6857443,
-    "ast_hash": "4dc6637393cc3ea77fdbe9894226cbdb",
+    "mtime": 1798911420.8663926,
+    "seen": 1798911431.8735006,
+    "ast_hash": "ed1bbc2ed85d25f9d15d02bb7f9b8356",
     "semantic_hash": ""
   },
   "Assets/Scripts/BacteriaSim.cs": {
@@ -408,9 +408,9 @@
     "semantic_hash": ""
   },
   "Assets/Tests/Editor/CellContrastTests.cs": {
-    "mtime": 1798291446.8055782,
-    "seen": 1798375075.043107,
-    "ast_hash": "a221cdda98457c75ec28d6fbed2a8ac1",
+    "mtime": 1798911390.573944,
+    "seen": 1798911431.8735006,
+    "ast_hash": "7e2ae2e9217a08fd17f4a3753451d128",
     "semantic_hash": ""
   },
   "Assets/Tests/Editor/FoodVariantTests.cs": {
@@ -1116,15 +1116,15 @@
     "semantic_hash": ""
   },
   "tasks/plan.md": {
-    "mtime": 1798909368.092205,
-    "seen": 1798909485.9175768,
-    "ast_hash": "47f3f9c87f6bdf587f682c20c28900b0",
+    "mtime": 1798911390.2938304,
+    "seen": 1798911431.8740067,
+    "ast_hash": "0526041a4156d9bb13a853170657dd4b",
     "semantic_hash": ""
   },
   "tasks/todo.md": {
-    "mtime": 1798909502.0973997,
-    "seen": 1798909704.0584936,
-    "ast_hash": "5eaff87069022f55a86e77a4729e1ec3",
+    "mtime": 1798911390.4304118,
+    "seen": 1798911431.8740067,
+    "ast_hash": "ab7ff71b494c2b3b3eb929c03e79f879",
     "semantic_hash": ""
   },
   "Assets/Tests/Editor/BacteriumPoolTests.cs": {
@@ -1263,6 +1263,12 @@
     "mtime": 1798911154.0515518,
     "seen": 1798911165.3587298,
     "ast_hash": "3d3cf7595e6d8493b4a44b6e05a59e84",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-energy-size.md": {
+    "mtime": 1798911339.2689524,
+    "seen": 1798911431.8740067,
+    "ast_hash": "7642ebe5bad24c14c88bcf101c145afb",
     "semantic_hash": ""
   }
 }
