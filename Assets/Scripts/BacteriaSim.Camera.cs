@@ -91,6 +91,7 @@ public sealed class BacteriaCameraController
 
     public void ResetToCenter()
     {
+        draggingMap = moved = Panned = false;
         if (camera == null) return;
         Rect worldBounds = map != null ? map.Bounds : default(Rect);
         camera.transform.position = new Vector3(worldBounds.center.x, worldBounds.center.y, -10f);

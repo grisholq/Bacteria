@@ -525,13 +525,14 @@ public sealed class StartScreen : MonoBehaviour
         size.minWidth = 184;
 
         Vector2 Range() => player ? PlayerMutations : EnemyMutations;
-        Slider low = null, high = null;
+        MutationSlider slider = null;
         InputField lowInput = null, highInput = null;
         void Display()
         {
             var range = Range();
-            SyncSliderInput(low, lowInput, range.x, "F1");
-            SyncSliderInput(high, highInput, range.y, "F1");
+            slider.Display(range.x, range.y);
+            lowInput.SetTextWithoutNotify(range.x.ToString("F1"));
+            highInput.SetTextWithoutNotify(range.y.ToString("F1"));
             summary.text = $"Изменение при рождении   ·   в среднем {(range.x + range.y) / 2f:0.##}%";
         }
         void Set(Vector2 range)
@@ -540,16 +541,28 @@ public sealed class StartScreen : MonoBehaviour
             else settings.EnemyMutations = SettingsStore.MutationRange(range);
             Display();
         }
-        CreateSliderInputRow(parent, "Мутации от (%)", "Минимальное изменение признака",
-            Range().x, 0, SettingsStore.MaxMutation, "F1", out low, out lowInput,
-            v => Set(new Vector2(v, Mathf.Max(v, Range().y))), mutation: true);
-        CreateSliderInputRow(parent, "Мутации до (%)", "Рост и снижение равновероятны",
-            Range().y, 0, SettingsStore.MaxMutation, "F1", out high, out highInput,
+        CreateSliderInputRow(parent, "Мутации (%)", "От минимума до максимума",
+            Range().y, 0, SettingsStore.MaxMutation, "F1", out var high, out highInput,
             v => Set(new Vector2(Mathf.Min(v, Range().x), v)), mutation: true);
+        slider = (MutationSlider)high;
+        void SetLow(float v) => Set(new Vector2(v, Mathf.Max(v, Range().y)));
+        slider.Initialize(SetLow);
+        lowInput = Instantiate(highInput, highInput.transform.parent, false);
+        lowInput.name = "MinimumInput";
+        lowInput.transform.SetAsFirstSibling();
+        lowInput.onEndEdit.AddListener(text =>
+        {
+            if (ParseMutation(text, out float value)) SetLow(Mathf.Clamp(value, 0, SettingsStore.MaxMutation));
+            else Display();
+        });
         reset.onClick.AddListener(() => Set(SimulationSettings.DefaultMutations));
         SettingsApplied += Display;
         Display();
     }
+
+    private static bool ParseMutation(string text, out float value) =>
+        float.TryParse(text.Replace(',', '.'), System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture, out value) && float.IsFinite(value);
 
     private void CreateSliderInputRow(Transform parent, string label, string tooltip, float defaultValue,
         float min, float max, string format,
@@ -593,8 +606,8 @@ public sealed class StartScreen : MonoBehaviour
         CreateLabel(labelContainer.transform, tooltip, 15, FontStyle.Normal, new Color(0.78f, 0.85f, 0.91f, 1f), TextAnchor.MiddleLeft);
 
         LayoutElement labelLayout = labelContainer.AddComponent<LayoutElement>();
-        labelLayout.minWidth = 280;
-        labelLayout.preferredWidth = 334;
+        labelLayout.minWidth = mutation ? 220 : 280;
+        labelLayout.preferredWidth = mutation ? 220 : 334;
         labelLayout.flexibleWidth = 0;
 
         GameObject sliderInputContainer = new GameObject("SliderInputContainer");
@@ -614,7 +627,7 @@ public sealed class StartScreen : MonoBehaviour
         // Slider
         GameObject sliderGo = new GameObject("Slider");
         sliderGo.transform.SetParent(sliderInputContainer.transform, false);
-        slider = sliderGo.AddComponent<Slider>();
+        slider = mutation ? sliderGo.AddComponent<MutationSlider>() : sliderGo.AddComponent<Slider>();
         slider.wholeNumbers = wholeNumbers;
         slider.minValue = min;
         slider.maxValue = max;
@@ -731,8 +744,7 @@ public sealed class StartScreen : MonoBehaviour
         slider.onValueChanged.AddListener(Change);
         input.onEndEdit.AddListener(s => {
             bool parsed = mutation
-                ? float.TryParse(s.Replace(',', '.'), System.Globalization.NumberStyles.Float,
-                    System.Globalization.CultureInfo.InvariantCulture, out float val)
+                ? ParseMutation(s, out float val)
                 : float.TryParse(s, out val);
             if (parsed && !float.IsNaN(val) && !float.IsInfinity(val))
             {

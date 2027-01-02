@@ -396,23 +396,44 @@ public class InterfaceTests
                 Assert.AreEqual("100", input.text);
                 slider.value = 3;
                 var team = (GameObject)Get(side + "Panel");
-                var low = team.transform.Find("Row_Мутации от (%)");
-                var high = team.transform.Find("Row_Мутации до (%)");
-                Assert.IsNotNull(low);
-                Assert.IsNotNull(high);
-                var min = low.GetComponentInChildren<UnityEngine.UI.Slider>(true);
-                var max = high.GetComponentInChildren<UnityEngine.UI.Slider>(true);
-                Assert.AreEqual(0f, min.value);
+                var row = team.transform.Find("Row_Мутации (%)");
+                Assert.IsNotNull(row);
+                var max = row.GetComponentsInChildren<UnityEngine.UI.Slider>(true).Single();
+                var fields = row.GetComponentsInChildren<UnityEngine.UI.InputField>(true);
+                Assert.AreEqual(2, fields.Length);
+                float Min() => float.Parse(fields[0].text);
+                Assert.AreEqual(0f, Min());
                 Assert.AreEqual(10f, max.value);
-                min.value = 12.34f;
-                Assert.AreEqual(12.3f, min.value, .001f);
-                Assert.AreEqual(min.value, max.value);
-                high.GetComponentInChildren<UnityEngine.UI.InputField>(true).onEndEdit.Invoke("2,5");
+                fields[0].onEndEdit.Invoke("12.34");
+                Assert.AreEqual(12.3f, Min(), .001f);
+                Assert.AreEqual(Min(), max.value);
+                fields[1].onEndEdit.Invoke("2,5");
                 Assert.AreEqual(2.5f, max.value);
-                Assert.AreEqual(max.value, min.value);
+                Assert.AreEqual(max.value, Min());
+                Invoke("ShowTab", team);
+                Canvas.ForceUpdateCanvases();
+                var area = (RectTransform)max.handleRect.parent;
+                void Drag(float from, float to)
+                {
+                    Vector2 Point(float value) => RectTransformUtility.WorldToScreenPoint(null,
+                        area.TransformPoint(new Vector3(area.rect.xMin + area.rect.width * value / max.maxValue, 0)));
+                    var e = new UnityEngine.EventSystems.PointerEventData(null) { position = Point(from) };
+                    max.OnPointerDown(e);
+                    e.position = Point(to);
+                    max.OnDrag(e);
+                    max.OnPointerUp(e);
+                }
+                Drag(2.5f, 20);
+                Assert.AreEqual(20f, max.value, .01f);
+                Assert.AreEqual(2.5f, Min());
+                Drag(2.5f, 20);
+                Assert.AreEqual(20f, Min(), .01f);
+                Drag(20, 4);
+                Assert.AreEqual(4f, Min(), .01f);
+                Assert.AreEqual(20f, max.value, .01f);
                 team.GetComponentsInChildren<UnityEngine.UI.Button>(true)
                     .First(button => button.name == "ResetMutations").onClick.Invoke();
-                Assert.AreEqual(0f, min.value);
+                Assert.AreEqual(0f, Min());
                 Assert.AreEqual(10f, max.value);
             }
             var canvas = (GameObject)Get("canvasGo");

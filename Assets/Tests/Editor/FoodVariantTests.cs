@@ -35,7 +35,10 @@ public class FoodVariantTests
             Assert.AreEqual(bounds.max - Vector2.one * 45, (Vector2)camera.transform.position);
             Call(controller, "Zoom", 100f);
             Assert.AreEqual(5f, camera.orthographicSize);
+            var drag = controller.GetType().GetField("draggingMap", BindingFlags.Instance | BindingFlags.NonPublic);
+            drag.SetValue(controller, true);
             Call(controller, "ResetToCenter");
+            Assert.IsFalse((bool)drag.GetValue(controller), "Returning to the menu must cancel map dragging");
             Assert.AreEqual(12f, camera.orthographicSize);
         }
         finally { Object.DestroyImmediate(host); }

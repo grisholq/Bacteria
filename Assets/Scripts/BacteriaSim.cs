@@ -347,8 +347,6 @@ public class BacteriaSim : MonoBehaviour
         if (startScreen != null && !startScreen.IsDone)
         {
             if (automatedRuns > 0 && Time.frameCount > 15) startScreen.StartBenchmark(automatedSpeed);
-            // Still show camera movement on start screen
-            cameraController.UpdateNavigation(false);
             TickVisualTimers();
             renderSystem.Sync(bacteria, foods, visualTime);
             UpdateHUDVisibility();
