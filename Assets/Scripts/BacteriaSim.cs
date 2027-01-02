@@ -55,9 +55,8 @@ public class BacteriaSim : MonoBehaviour
     private GameObject hudCanvasGo;
     private InspectionView inspectionView;
     private ColonyTraitsView colonyTraits;
-    private Text population;
+    private DominanceView dominance;
     private FoodMap foodMap;
-    private (int alive, int saving, int spores) lastAllies = (-1, 0, 0), lastEnemies = (-1, 0, 0);
     private Button restartButton;
     private BacteriaInspectionSystem inspectionSystem;
 
@@ -405,15 +404,7 @@ public class BacteriaSim : MonoBehaviour
             if (inspectionSystem.Following) cameraController.Focus(bacteria[inspectedIndex].VisualPosition);
             renderSystem.UpdatePortrait(inspectedIndex, inspectionView);
         }
-        var enemies = Population(1);
-        var allies = Population(0);
-        if (allies != lastAllies || enemies != lastEnemies)
-        {
-            population.text = $"<color=#62D0FF>Игрок   {Describe(allies)}</color>\n" +
-                              $"<color=#FF9180>Враг   {Describe(enemies)}</color>";
-            lastAllies = allies;
-            lastEnemies = enemies;
-        }
+        dominance.Show(Population(0).alive, Population(1).alive);
         UpdateHUDVisibility();
 
         // FPS counter update
@@ -549,18 +540,7 @@ public class BacteriaSim : MonoBehaviour
         scaler.matchWidthOrHeight = 1f;
         hudCanvasGo.AddComponent<GraphicRaycaster>();
 
-        var counts = new GameObject("Population", typeof(Image)).GetComponent<Image>();
-        counts.transform.SetParent(hudCanvasGo.transform, false);
-        counts.sprite = UISprites.Rounded(12f);
-        counts.type = Image.Type.Sliced;
-        counts.color = VisualTokens.Panel;
-        counts.raycastTarget = false;
-        counts.rectTransform.anchorMin = counts.rectTransform.anchorMax = new Vector2(0.5f, 1f);
-        counts.rectTransform.anchoredPosition = new Vector2(0f, -46f);
-        counts.rectTransform.sizeDelta = new Vector2(420, 62);
-        population = UiFactory.CreateLabel(counts.transform, "", 17, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter);
-        population.supportRichText = true;
-        UiFactory.StretchFull(population.rectTransform);
+        dominance = new DominanceView(hudCanvasGo.transform, worldFactory);
 
         // FPS counter (top-right)
         GameObject fpsGo = new GameObject("FPS counter");
@@ -741,11 +721,6 @@ public class BacteriaSim : MonoBehaviour
             }
         return (alive, saving, spores.Count(teamId));
     }
-
-    private static string Describe((int alive, int saving, int spores) counts) =>
-        counts == (0, 0, 0) ? "Колония вымерла" :
-        $"Живы {counts.alive}   Экономят энергию {counts.saving}" +
-        (counts.spores > 0 ? $"   Споры {counts.spores}" : "");
 
     private void AddBacterium(Bacterium cell)
     {

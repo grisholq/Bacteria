@@ -23,6 +23,45 @@ public sealed class BacteriumPoolTests
         Call(cell, "Initialize", Vector2.one, team, team != 0, "test", Color.red, 2f, 100f, 4f, 0.08f, 1f, 5f);
 
     [Test]
+    public void DominanceBarUsesLivingCountsAndHandlesExtinction()
+    {
+        var hud = new GameObject("HUD", typeof(RectTransform));
+        try
+        {
+            var view = New("DominanceView", hud.transform, null);
+            var panel = hud.transform.Find("Population");
+            string Label(string name) => panel.Find(name).GetComponent<UnityEngine.UI.Text>().text;
+            var left = (RectTransform)panel.Find("Track/Player");
+            var right = (RectTransform)panel.Find("Track/Enemy");
+            Call(view, "Show", 1248, 864);
+            Assert.AreEqual("1248", Label("PlayerCount"));
+            Assert.AreEqual("864", Label("EnemyCount"));
+            Assert.AreEqual("59%", Label("PlayerShare"));
+            Assert.AreEqual("41%", Label("EnemyShare"));
+            Assert.AreEqual(1248f / 2112, left.anchorMax.x, .0001f);
+            Assert.AreEqual(left.anchorMax.x, right.anchorMin.x);
+            Call(view, "Show", 1, 1);
+            Assert.AreEqual(.5f, left.anchorMax.x);
+            Call(view, "Show", 1, 999);
+            Assert.AreEqual("<1%", Label("PlayerShare"));
+            Assert.AreEqual(">99%", Label("EnemyShare"));
+            Call(view, "Show", 0, 7);
+            Assert.AreEqual("100%", Label("EnemyShare"));
+            Assert.AreEqual(0, right.anchorMin.x);
+            Call(view, "Show", 7, 0);
+            Assert.AreEqual(1, left.anchorMax.x);
+            Call(view, "Show", 0, 0);
+            Assert.AreEqual("—", Label("PlayerShare"));
+            Assert.AreEqual("—", Label("EnemyShare"));
+            Assert.AreEqual(0, left.anchorMax.x);
+            Assert.AreEqual(1, right.anchorMin.x);
+            foreach (var graphic in panel.GetComponentsInChildren<UnityEngine.UI.Graphic>(true))
+                Assert.IsFalse(graphic.raycastTarget);
+        }
+        finally { Object.DestroyImmediate(hud); }
+    }
+
+    [Test]
     public void ColonyScalesComparePermanentTraitsAndFollowSelection()
     {
         var hud = new GameObject("HUD", typeof(RectTransform));

@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "Assets/Scripts/BacteriaSim.cs": {
-    "mtime": 1798909907.7745523,
-    "seen": 1798909918.4186993,
-    "ast_hash": "361725c3e0de8e20d4173765f94f3596",
+    "mtime": 1798910579.3766954,
+    "seen": 1798910597.5988195,
+    "ast_hash": "71c119e907e0251b98ea9735885357b8",
     "semantic_hash": ""
   },
   "Assets/Scripts/BacteriaSimulationSpeedSystem.cs": {
@@ -1128,9 +1128,9 @@
     "semantic_hash": ""
   },
   "Assets/Tests/Editor/BacteriumPoolTests.cs": {
-    "mtime": 1798909083.3710065,
-    "seen": 1798909099.9766552,
-    "ast_hash": "e8a35b7ca54be77f8d7a74cf531c560d",
+    "mtime": 1798910584.9096022,
+    "seen": 1798910597.5988195,
+    "ast_hash": "9ff4de94b8aed698d2795fe658d5a248",
     "semantic_hash": ""
   },
   "spec/SPEC-bacterium-pool.md": {
@@ -1257,6 +1257,12 @@
     "mtime": 1798909671.86517,
     "seen": 1798909704.0584936,
     "ast_hash": "6ab4964af2e2c89aca03016c0312ff70",
+    "semantic_hash": ""
+  },
+  "Assets/Scripts/DominanceView.cs": {
+    "mtime": 1798910579.5171778,
+    "seen": 1798910597.5988195,
+    "ast_hash": "dacfe5242b4b40c5b45b68559808b24b",
     "semantic_hash": ""
   }
 }
