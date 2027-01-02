@@ -8,6 +8,8 @@ public sealed class StartScreen : MonoBehaviour
     private GameObject canvasGo;
     private GameObject mainMenu;
     private Button customButton;
+    private RectTransform performanceMenu;
+    private RectTransform speedPicker;
     private GameObject startPanel;
     private CulturePreview preview;
     private BalanceConfig previewConfig;
@@ -143,6 +145,17 @@ public sealed class StartScreen : MonoBehaviour
     {
         if (!IsVisible) return;
         UIKeyboardNavigation.Cycle(canvasGo.transform);
+        if (performanceMenu.gameObject.activeInHierarchy)
+        {
+            bool escape = Input.GetKeyDown(KeyCode.Escape);
+            bool Inside(RectTransform rect) => RectTransformUtility.RectangleContainsScreenPoint(rect, Input.mousePosition);
+            if (escape || (Input.GetMouseButtonDown(0) && !Inside((RectTransform)performanceMenu.parent)
+                && !Inside(performanceMenu) && !(speedPicker.gameObject.activeSelf && Inside(speedPicker))))
+            {
+                performanceMenu.gameObject.SetActive(false);
+                if (escape) performanceMenu.parent.GetComponent<Button>().Select();
+            }
+        }
         if (mainMenu.activeSelf) preview.TickMenu(Time.unscaledTime);
         else preview.Tick(Time.unscaledDeltaTime);
     }
@@ -156,7 +169,7 @@ public sealed class StartScreen : MonoBehaviour
             defaultEnemyDivisionChance, defaultMapSize);
     }
 
-    private void ShowMainMenu() => ShowScreen(true);
+    public void ShowMainMenu() => ShowScreen(true);
 
     public void Show() => ShowScreen(false);
 
@@ -165,6 +178,7 @@ public sealed class StartScreen : MonoBehaviour
         IsVisible = true;
         Time.timeScale = 0f;
         if (canvasGo == null) return;
+        performanceMenu.gameObject.SetActive(false);
         canvasGo.SetActive(true);
         mainMenu.SetActive(home);
         startPanel.SetActive(!home);
@@ -349,27 +363,6 @@ public sealed class StartScreen : MonoBehaviour
 
         CreateStartButton(startPanel.transform);
 
-        GameObject historyRow = new GameObject("HistoryButtonRow");
-        historyRow.transform.SetParent(startPanel.transform, false);
-        HorizontalLayoutGroup historyLayout = historyRow.AddComponent<HorizontalLayoutGroup>();
-        historyLayout.childAlignment = TextAnchor.MiddleCenter;
-        historyLayout.childControlWidth = historyLayout.childControlHeight = true;
-        historyLayout.childForceExpandWidth = false;
-        historyLayout.spacing = 12;
-        var back = UiFactory.CreateButton(historyRow.transform, "BackButton", "Назад",
-            VisualTokens.Surface, VisualTokens.Accent, VisualTokens.Mint, tintBackground: false);
-        var backSize = back.GetComponent<LayoutElement>();
-        backSize.minWidth = backSize.preferredWidth = 180;
-        backSize.minHeight = backSize.preferredHeight = 48;
-        back.onClick.AddListener(ShowMainMenu);
-        var historyButton = UiFactory.CreateButton(historyRow.transform, "HistoryButton", "История замеров",
-            VisualTokens.Surface, VisualTokens.Accent, VisualTokens.Mint, tintBackground: false, radius: 10f, fontSize: 18);
-        var historySize = historyButton.GetComponent<LayoutElement>();
-        historySize.minHeight = historySize.preferredHeight = 48;
-        historySize.minWidth = 340;
-        historySize.preferredWidth = 392;
-        historyButton.onClick.AddListener(() => BenchmarkResultsView.OpenHistory(this));
-
         if (Application.isPlaying) UIKeyboardNavigation.Prepare(canvasGo.transform, null);
     }
 
@@ -399,7 +392,51 @@ public sealed class StartScreen : MonoBehaviour
         top.sizeDelta = bottom.sizeDelta = new Vector2(460, 84);
         top.anchoredPosition = new Vector2(0, -10);
         bottom.anchoredPosition = new Vector2(0, -114);
+        CreatePerformanceMenu(root);
         mainMenu.SetActive(false);
+    }
+
+    private void CreatePerformanceMenu(Transform root)
+    {
+        var toggle = UiFactory.CreateButton(root, "PerformanceButton", "",
+            VisualTokens.Surface, VisualTokens.UiInkSoft, VisualTokens.Panel, tintBackground: false, radius: 128);
+        var circle = (RectTransform)toggle.transform;
+        circle.anchorMin = circle.anchorMax = circle.pivot = Vector2.right;
+        circle.sizeDelta = new Vector2(64, 64);
+        circle.anchoredPosition = new Vector2(-28, 64);
+        UiFactory.StatIcon(circle, "Производительность", VisualTokens.Mint);
+        ((RectTransform)circle.Find("Icon")).sizeDelta = new Vector2(46, 46);
+
+        performanceMenu = new GameObject("PerformanceMenu", typeof(RectTransform)).GetComponent<RectTransform>();
+        performanceMenu.SetParent(circle, false);
+        performanceMenu.anchorMin = performanceMenu.anchorMax = Vector2.one;
+        performanceMenu.pivot = Vector2.right;
+        performanceMenu.anchoredPosition = new Vector2(0, 12);
+        performanceMenu.sizeDelta = new Vector2(392, 140);
+        var bg = performanceMenu.gameObject.AddComponent<Image>();
+        bg.sprite = UISprites.Rounded(16);
+        bg.type = Image.Type.Sliced;
+        bg.color = VisualTokens.Panel;
+
+        var benchmark = UiFactory.CreateButton(performanceMenu, "BenchmarkButton",
+            "Запустить тест производительности", VisualTokens.Surface, VisualTokens.Accent,
+            VisualTokens.Mint, tintBackground: false, radius: 10f);
+        var history = UiFactory.CreateButton(performanceMenu, "HistoryButton", "История замеров",
+            VisualTokens.Surface, VisualTokens.Accent, VisualTokens.Mint, tintBackground: false, radius: 10f);
+        var top = (RectTransform)benchmark.transform;
+        var bottom = (RectTransform)history.transform;
+        top.sizeDelta = bottom.sizeDelta = new Vector2(368, 54);
+        top.anchoredPosition = new Vector2(0, 31);
+        bottom.anchoredPosition = new Vector2(0, -31);
+        benchmark.gameObject.AddComponent<BenchmarkSpeedPicker>().Initialize(benchmark, StartBenchmark);
+        speedPicker = (RectTransform)top.Find("BenchmarkSpeeds");
+        history.onClick.AddListener(() => BenchmarkResultsView.OpenHistory(this));
+        performanceMenu.gameObject.SetActive(false);
+        toggle.onClick.AddListener(() =>
+        {
+            performanceMenu.gameObject.SetActive(!performanceMenu.gameObject.activeSelf);
+            if (performanceMenu.gameObject.activeSelf) benchmark.Select();
+        });
     }
 
     private void CreateBackdrop(Transform parent)
@@ -871,8 +908,17 @@ public sealed class StartScreen : MonoBehaviour
         rowLayout.childAlignment = TextAnchor.MiddleCenter;
         rowLayout.childControlWidth = true;
         rowLayout.childControlHeight = true;
-        rowLayout.childForceExpandWidth = true;
+        rowLayout.childForceExpandWidth = false;
         rowLayout.childForceExpandHeight = false;
+
+        rowLayout.spacing = 12;
+        var back = UiFactory.CreateButton(buttonRow.transform, "BackButton", "Назад",
+            VisualTokens.Surface, VisualTokens.Accent, VisualTokens.Mint, tintBackground: false, fontSize: 20);
+        var backSize = back.GetComponent<LayoutElement>();
+        backSize.minWidth = backSize.preferredWidth = 180;
+        backSize.flexibleWidth = 0;
+        backSize.minHeight = backSize.preferredHeight = 62;
+        back.onClick.AddListener(ShowMainMenu);
 
         GameObject buttonGo = new GameObject("StartButton");
         buttonGo.transform.SetParent(buttonRow.transform, false);
@@ -893,18 +939,10 @@ public sealed class StartScreen : MonoBehaviour
         buttonLayout.preferredHeight = 62;
         buttonLayout.minWidth = 340;
         buttonLayout.preferredWidth = 380;
+        buttonLayout.flexibleWidth = 1;
 
         startButton.onClick.AddListener(OnStartClicked);
 
-        rowLayout.spacing = 12;
-        var benchmark = UiFactory.CreateButton(buttonRow.transform, "BenchmarkButton",
-            "Запустить тест производительности", VisualTokens.Surface, VisualTokens.Accent,
-            VisualTokens.Mint, tintBackground: false, radius: 10f, fontSize: 18);
-        var size = benchmark.GetComponent<LayoutElement>();
-        size.minHeight = size.preferredHeight = 62;
-        size.minWidth = 360;
-        size.preferredWidth = 392;
-        benchmark.gameObject.AddComponent<BenchmarkSpeedPicker>().Initialize(benchmark, StartBenchmark);
     }
 
     public int BenchmarkSpeed { get; private set; } = 1;
@@ -1039,7 +1077,7 @@ public sealed class StartScreen : MonoBehaviour
         {
             settings = savedSettings;
             savedSettings = null;
-            Show();
+            ShowMainMenu();
             return;
         }
         settings = SettingsStore.Load(CreateDefaultSettings()); // Reload in case they were changed externally

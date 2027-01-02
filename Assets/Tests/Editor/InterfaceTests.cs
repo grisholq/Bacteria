@@ -26,8 +26,10 @@ public class InterfaceTests
             var panel = canvas.transform.Find("StartPanel");
             var preview = canvas.transform.Find("CulturePreview");
             var actions = canvas.GetComponentsInChildren<UnityEngine.UI.Button>();
-            CollectionAssert.AreEqual(new[] { "Кампания", "Своя симуляция" },
+            CollectionAssert.AreEqual(new[] { "Кампания", "Своя симуляция", "" },
                 actions.Select(b => b.GetComponentInChildren<UnityEngine.UI.Text>().text));
+            Assert.AreEqual("PerformanceButton", actions[2].name);
+            Assert.IsNotNull(actions[2].transform.Find("Icon"));
             Assert.IsFalse(actions[0].interactable);
             Assert.IsFalse(panel.gameObject.activeSelf || preview.gameObject.activeSelf);
             Assert.AreEqual(0, Time.timeScale);
@@ -46,8 +48,8 @@ public class InterfaceTests
             type.GetMethod("StartBenchmark").Invoke(menu, new object[] { 1 });
             Assert.IsFalse(canvas.activeSelf);
             type.GetMethod("ResetForRestart").Invoke(menu, null);
-            Assert.IsTrue(panel.gameObject.activeInHierarchy);
-            Assert.IsFalse(home.gameObject.activeSelf);
+            Assert.IsFalse(panel.gameObject.activeInHierarchy);
+            Assert.IsTrue(home.gameObject.activeInHierarchy);
         }
         finally
         {
@@ -439,9 +441,22 @@ public class InterfaceTests
             var canvas = (GameObject)Get("canvasGo");
             var panel = (GameObject)Get("startPanel");
             var start = ((Component)Get("startButton")).GetComponent<RectTransform>();
-            var benchmark = start.parent.Find("BenchmarkButton").GetComponent<UnityEngine.UI.Button>();
+            Assert.IsNull(start.parent.Find("BenchmarkButton"));
+            Assert.IsNull(panel.transform.Find("HistoryButtonRow"));
+            type.GetMethod("ShowMainMenu").Invoke(menu, null);
+            var toggle = canvas.transform.Find("MainMenu/PerformanceButton");
+            Assert.IsNotNull(toggle);
+            var button = toggle.GetComponent<UnityEngine.UI.Button>();
+            var popup = toggle.Find("PerformanceMenu");
+            Assert.IsFalse(popup.gameObject.activeSelf);
+            button.onClick.Invoke();
+            Assert.IsTrue(popup.gameObject.activeInHierarchy);
+            button.onClick.Invoke();
+            Assert.IsFalse(popup.gameObject.activeSelf);
+            button.onClick.Invoke();
+            var benchmark = popup.Find("BenchmarkButton").GetComponent<UnityEngine.UI.Button>();
             Assert.AreEqual("Запустить тест производительности", benchmark.GetComponentInChildren<UnityEngine.UI.Text>().text);
-            var historyButton = panel.transform.Find("HistoryButtonRow/HistoryButton").GetComponent<UnityEngine.UI.Button>();
+            var historyButton = popup.Find("HistoryButton").GetComponent<UnityEngine.UI.Button>();
             Assert.AreEqual("История замеров", historyButton.GetComponentInChildren<UnityEngine.UI.Text>().text);
             historyButton.onClick.Invoke();
             Canvas.ForceUpdateCanvases();
@@ -451,6 +466,10 @@ public class InterfaceTests
             historyRoot.transform.Find("Panel/Close").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
             Assert.IsTrue((bool)type.GetProperty("IsVisible").GetValue(menu));
             Object.DestroyImmediate(historyRoot);
+            Assert.IsTrue(toggle.gameObject.activeInHierarchy);
+            Assert.IsFalse(popup.gameObject.activeSelf);
+            type.GetMethod("Show").Invoke(menu, null);
+            Assert.IsFalse(toggle.gameObject.activeInHierarchy);
             foreach (string tab in new[] { "playerPanel", "enemyPanel", "worldPanel" })
             {
                 var selected = (GameObject)Get(tab);
@@ -458,7 +477,6 @@ public class InterfaceTests
                 Canvas.ForceUpdateCanvases();
                 Assert.IsTrue(selected.activeSelf);
                 Assert.GreaterOrEqual(start.rect.width, 340f);
-                Assert.GreaterOrEqual(benchmark.GetComponent<RectTransform>().rect.width, 350f);
                 Assert.IsTrue(panel.GetComponent<RectTransform>().rect.Contains(panel.transform.InverseTransformPoint(start.position)));
                 var lastRow = selected.transform.GetChild(selected.transform.childCount - 1).GetComponent<RectTransform>();
                 var rowCorners = new Vector3[4];
@@ -466,18 +484,14 @@ public class InterfaceTests
                 var startCorners = new Vector3[4];
                 start.GetWorldCorners(startCorners);
                 Assert.GreaterOrEqual(rowCorners[0].y, startCorners[1].y - 0.5f, tab + ": last settings row overlaps the start button row");
-                var historyRect = panel.transform.Find("HistoryButtonRow").GetComponent<RectTransform>();
-                var panelRect = panel.GetComponent<RectTransform>();
-                var historyCorners = new Vector3[4];
-                historyRect.GetWorldCorners(historyCorners);
-                foreach (var corner in historyCorners)
-                    Assert.IsTrue(panelRect.rect.Contains(panelRect.InverseTransformPoint(corner)), "history button row fits inside the panel");
             }
             Assert.IsNotNull(canvas.transform.Find("CulturePreview"));
             var original = (SimulationSettings)Get("settings");
             var scale = Time.timeScale;
             try
             {
+                type.GetMethod("ShowMainMenu").Invoke(menu, null);
+                button.onClick.Invoke();
                 var picker = benchmark.transform.Find("BenchmarkSpeeds");
                 var hover = benchmark.GetComponent("BenchmarkSpeedPicker");
                 Assert.IsFalse(picker.gameObject.activeSelf);
@@ -495,6 +509,8 @@ public class InterfaceTests
                 Assert.IsFalse(picker.gameObject.activeSelf);
                 for (int speed = 1; speed <= 3; speed++)
                 {
+                    if (!popup.gameObject.activeSelf) button.onClick.Invoke();
+                    Assert.IsTrue(benchmark.gameObject.activeInHierarchy);
                     benchmark.onClick.Invoke();
                     Assert.IsFalse((bool)type.GetProperty("IsDone").GetValue(menu));
                     hover.GetType().GetMethod("OnPointerExit").Invoke(hover, new object[] { null });

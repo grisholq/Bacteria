@@ -96,9 +96,9 @@
     "semantic_hash": ""
   },
   "Assets/Scripts/BenchmarkResultsView.cs": {
-    "mtime": 1798375494.396159,
-    "seen": 1798375503.728963,
-    "ast_hash": "a0bd911923cc129f431f406ebbdf31fc",
+    "mtime": 1798910230.2145138,
+    "seen": 1798910277.897335,
+    "ast_hash": "e0ebc05e8b9164030dc79e73efdcd38e",
     "semantic_hash": ""
   },
   "Assets/Scripts/BenchmarkRun.cs": {
@@ -108,10 +108,10 @@
     "semantic_hash": ""
   },
   "Assets/Scripts/BenchmarkSpeedPicker.cs": {
-    "mtime": 1798296609.4489005,
-    "seen": 1798321585.5978506,
-    "ast_hash": "b8ee80224a7c40d0b3b98d2e32103e18",
-    "semantic_hash": "b8ee80224a7c40d0b3b98d2e32103e18"
+    "mtime": 1798910235.8704267,
+    "seen": 1798910277.897335,
+    "ast_hash": "ecd26707ec4f783e5684d0507b9896b4",
+    "semantic_hash": ""
   },
   "Assets/Scripts/BuildScript.cs": {
     "mtime": 1798036365.4304097,
@@ -258,9 +258,9 @@
     "semantic_hash": "d7d1afea69f42fcb93b95595ad71c835"
   },
   "Assets/Scripts/StartScreen.cs": {
-    "mtime": 1798909672.0030825,
-    "seen": 1798909704.0584936,
-    "ast_hash": "e8ad9a2e5e6e418a3483d1e2282108ab",
+    "mtime": 1798910230.0800886,
+    "seen": 1798910277.89837,
+    "ast_hash": "4e60ec668b28cb8ab15d4b53c8fba9a4",
     "semantic_hash": ""
   },
   "Assets/Scripts/UIKeyboardNavigation.cs": {
@@ -270,9 +270,9 @@
     "semantic_hash": "7c285438e7842f4f7599fc3a43c99b65"
   },
   "Assets/Scripts/UISprites.cs": {
-    "mtime": 1798737935.4729087,
-    "seen": 1798737992.692967,
-    "ast_hash": "212e86fca53e2786f3b4da3fa6452f15",
+    "mtime": 1798910230.352532,
+    "seen": 1798910277.89837,
+    "ast_hash": "96cae85ac9c7e1713676575d59f93d36",
     "semantic_hash": ""
   },
   "Assets/Scripts/UiFactory.cs": {
@@ -426,9 +426,9 @@
     "semantic_hash": ""
   },
   "Assets/Tests/Editor/InterfaceTests.cs": {
-    "mtime": 1798909601.0343904,
-    "seen": 1798909704.0584936,
-    "ast_hash": "1149b0270878c9b1883046dd2b9a3497",
+    "mtime": 1798910230.4860303,
+    "seen": 1798910277.89837,
+    "ast_hash": "bd0110ff5513dd589d77b5e9f7fcf939",
     "semantic_hash": ""
   },
   "Assets/Tests/Editor/MovementAccelerationTests.cs": {

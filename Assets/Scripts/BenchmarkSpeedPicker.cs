@@ -12,10 +12,10 @@ public sealed class BenchmarkSpeedPicker : MonoBehaviour, IPointerEnterHandler, 
     {
         panel = new GameObject("BenchmarkSpeeds", typeof(RectTransform)).GetComponent<RectTransform>();
         panel.SetParent(transform, false);
-        panel.anchorMin = Vector2.zero;
-        panel.anchorMax = Vector2.right;
+        panel.anchorMin = Vector2.up;
+        panel.anchorMax = Vector2.one;
         panel.pivot = new Vector2(0.5f, 0f);
-        panel.anchoredPosition = new Vector2(0, 60);
+        panel.anchoredPosition = Vector2.zero;
         panel.sizeDelta = new Vector2(0, 110);
         var background = panel.gameObject.AddComponent<Image>();
         background.sprite = UISprites.Rounded(10f);

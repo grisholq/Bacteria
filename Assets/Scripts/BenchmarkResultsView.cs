@@ -397,7 +397,7 @@ public static class BenchmarkResultsView
         var closeRect = (RectTransform)close.transform;
         closeRect.sizeDelta = new Vector2(340, 56);
         closeRect.anchoredPosition = new Vector2(0, -375);
-        close.onClick.AddListener(() => { if (Application.isPlaying) UnityEngine.Object.Destroy(root); else UnityEngine.Object.DestroyImmediate(root); menu.Show(); });
+        close.onClick.AddListener(() => { if (Application.isPlaying) UnityEngine.Object.Destroy(root); else UnityEngine.Object.DestroyImmediate(root); menu.ShowMainMenu(); });
 
         Refresh(Mathf.Clamp(initialSpeed, 1, 3));
     }

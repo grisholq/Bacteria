@@ -67,6 +67,13 @@ public static class UISprites
             }
             switch (label)
             {
+                case "Производительность":
+                    if (p.y >= -12) Ring(0, -7, 23);
+                    Line(-22, -12, 22, -12);
+                    Line(-16, -6, -21, -6); Line(16, -6, 21, -6);
+                    Line(-11, 4, -15, 8); Line(0, 9, 0, 14);
+                    Ring(0, -6, 3); Line(2, -4, 13, 7);
+                    break;
                 case "Скорость":
                     Line(-20, 16, -4, 0); Line(-4, 0, -20, -16);
                     Line(1, 16, 17, 0); Line(17, 0, 1, -16);
