@@ -169,7 +169,7 @@ public sealed class BacteriaInspectionSystem
         rangeIndicator.startColor = cell.isEnemy ? VisualTokens.Rival : VisualTokens.Ally;
         rangeIndicator.endColor = rangeIndicator.startColor;
 
-        float radius = cell.detectionRadius;
+        float radius = cell.EffectiveRadius;
         Vector3 center = new Vector3(cell.pos.x, cell.pos.y, 0f);
         int segments = rangeIndicator.positionCount;
         for (int i = 0; i < segments; i++)

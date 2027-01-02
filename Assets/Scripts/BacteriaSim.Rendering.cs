@@ -106,11 +106,6 @@ public sealed class BacteriaRenderSystem
                 ? Mathf.Clamp01(bacterium.energy / bacterium.energyCapacity) : 0f;
             float phase = totalTime * 2.5f + bacterium.age * 0.5f + (bacterium.isEnemy ? 2f : 0f);
             float pulse = 1f + bacterium.visualEatingPulse * 0.18f + Mathf.Sin(phase) * 0.045f;
-            if (bacterium.sleeping)
-            {
-                pulse = 0.75f + 0.035f * Mathf.Sin(totalTime * 1.5f);
-                fade *= 0.55f;
-            }
             float split = Mathf.Clamp01(bacterium.visualDivisionSeparationTimer / BacteriaDivision.DivisionSeparationDuration);
             float maturation = Mathf.Clamp01(bacterium.age / 2f);
             float stretch = 1f + split * 0.15f;
@@ -146,7 +141,6 @@ public sealed class BacteriaRenderSystem
             Color bodyColor = Color.Lerp(Color.white, bacterium.baseColor, 0.23f);
             bodyColor = Color.Lerp(bodyColor, Color.white, bacterium.visualEatingPulse * 0.10f);
             bodyColor = Color.Lerp(bodyColor, VisualTokens.DamageFlash, damageFlash);
-            if (bacterium.sleeping) bodyColor = Color.Lerp(bodyColor, Color.gray, 0.45f);
             bodyColor.a = fade;
             bodyRenderer.color = bodyColor;
             bodyRenderer.sortingOrder = 10;

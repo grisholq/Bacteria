@@ -26,10 +26,10 @@ public sealed class BacteriaMovement : IBacteriaMovement
         }
 
         Vector2 desiredDir = Vector2.zero;
-        float targetSpeed = cell.speed;
+        float targetSpeed = cell.EffectiveSpeed;
 
         // Steer toward or away from the cached enemy target; physics handles contact damage.
-        Bacterium enemy = cell.targetEnemy;
+        Bacterium enemy = cell.wantsToFlee ? cell.Pursuer : cell.targetEnemy;
         bool enemyVisible = enemy != null;
         if (cell.wantsToFlee)
         {
@@ -47,7 +47,7 @@ public sealed class BacteriaMovement : IBacteriaMovement
                     cell.fleeDirection = WanderDirectionSelector.ChooseFlee(
                         currentPos, cell.fleeDirection, enemyPos, cell.teamId,
                         wanderAllyPositions, wanderAllyTeamIds, allyCount,
-                        fleeFoodPositions, foodCount, PlayableBounds(worldBounds), cell.detectionRadius);
+                        fleeFoodPositions, foodCount, PlayableBounds(worldBounds), cell.EffectiveRadius);
                     cell.fleeTimer = random.Range(1f, 1.5f);
                 }
 
@@ -56,6 +56,8 @@ public sealed class BacteriaMovement : IBacteriaMovement
                 {
                     cell.wantsToFlee = false;
                     cell.wantToAttack = true;
+                    cell.targetEnemy = enemy;
+                    cell.Pursuer = null;
                     desiredDir = toEnemy.normalized;
                 }
                 else desiredDir = cell.fleeDirection;
@@ -77,7 +79,7 @@ public sealed class BacteriaMovement : IBacteriaMovement
             {
                 desiredDir = toFood / distance;
                 // Keep the turning diameter (2v / angular speed) within the approach distance.
-                targetSpeed = Mathf.Min(cell.speed, distance * (TurnRateDegPerSec * Mathf.Deg2Rad * 0.5f));
+                targetSpeed = Mathf.Min(cell.EffectiveSpeed, distance * (TurnRateDegPerSec * Mathf.Deg2Rad * 0.5f));
             }
             else
             {
@@ -88,7 +90,7 @@ public sealed class BacteriaMovement : IBacteriaMovement
                     cell.wanderAngle = WanderDirectionSelector.Choose(
                         currentPos, cell.wanderAngle, cell.teamId,
                         wanderAllyPositions, wanderAllyTeamIds, allyCount,
-                        random.Value(), PlayableBounds(worldBounds), cell.detectionRadius);
+                        random.Value(), PlayableBounds(worldBounds), cell.EffectiveRadius);
                     cell.wanderTimer = random.Range(WanderTimerMin, WanderTimerMax);
                 }
                 MirrorWanderAngleOnWallContact(cell, currentPos, worldBounds);
@@ -97,7 +99,7 @@ public sealed class BacteriaMovement : IBacteriaMovement
         }
         else feeding.ReleaseClaim(cell);
 
-        float speedStep = cell.speed / AccelerationTime * deltaTime;
+        float speedStep = cell.EffectiveSpeed / AccelerationTime * deltaTime;
         Vector2 newVel;
         if (desiredDir.sqrMagnitude <= 0.0001f)
         {
@@ -113,7 +115,7 @@ public sealed class BacteriaMovement : IBacteriaMovement
                 : targetAngle;
             float radians = angle * Mathf.Deg2Rad;
             newVel = new Vector2(Mathf.Cos(radians), Mathf.Sin(radians)) *
-                Mathf.MoveTowards(speed, angle == targetAngle ? cell.speed : targetSpeed, speedStep);
+                Mathf.MoveTowards(speed, angle == targetAngle ? cell.EffectiveSpeed : targetSpeed, speedStep);
         }
 
         cell.vel = newVel;
@@ -180,7 +182,7 @@ public sealed class BacteriaMovement : IBacteriaMovement
         if (target.animState != Bacterium.AnimState.None) return false;
 
         float distSq = (target.pos - cell.pos).sqrMagnitude;
-        float radiusSq = cell.detectionRadius * cell.detectionRadius;
+        float radiusSq = cell.EffectiveRadius * cell.EffectiveRadius;
         return distSq < radiusSq;
     }
 

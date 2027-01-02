@@ -33,7 +33,7 @@ public static class BacteriumStatusLabels
         {
             case BacteriumStatus.Attacking: return "Атакует";
             case BacteriumStatus.Fleeing: return "Убегает";
-            case BacteriumStatus.Dividing: return "Делится";
+            case BacteriumStatus.Dividing: return "Рождается";
             case BacteriumStatus.Dying: return "Умирает";
             default: return "Двигается";
         }

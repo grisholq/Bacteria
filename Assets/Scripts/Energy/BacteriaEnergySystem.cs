@@ -16,10 +16,10 @@ public static class BacteriaEnergySystem
     public const float DivisionThreshold = 0.4f;
 
     public static float MaintenanceCost(float speed, float searchRadius,
-        float energyCapacity, float baseCost)
+        float energyCapacity, float baseCost, float speedFactor = 1f, float sightFactor = 1f)
     {
-        return CostMultiplier * (baseCost + SpeedCost * Mathf.Pow(Mathf.Max(0f, speed) / 2f, SpeedPower)
-            + SearchCost * Mathf.Pow(Mathf.Max(0f, searchRadius) / 3f, SearchPower)
+        return CostMultiplier * (baseCost + speedFactor * SpeedCost * Mathf.Pow(Mathf.Max(0f, speed) / 2f, SpeedPower)
+            + sightFactor * SearchCost * Mathf.Pow(Mathf.Max(0f, searchRadius) / 3f, SearchPower)
             + CapacityCost * Mathf.Pow(Mathf.Max(0f, energyCapacity) / 120f, CapacityPower));
     }
 

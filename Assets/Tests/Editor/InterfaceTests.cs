@@ -304,7 +304,7 @@ public class InterfaceTests
                     var label = Get(prefix + "CostText");
                     string text = (string)label.GetType().GetProperty("text").GetValue(label);
                     float price = Value("EnergyCapacity") * Config("globalEnergyCapacityMultiplier") * Value("DivisionChance") * 0.01f * 0.3f;
-                    Assert.That(text, Does.EndWith($"деление: {price:F1}"), team);
+                    Assert.That(text, Does.EndWith($"рождение: {price:F1}"), team);
                     Assert.That(text, Does.StartWith($"{expected:F2} / сек"), team);
                 }
             }

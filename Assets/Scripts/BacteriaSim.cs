@@ -57,7 +57,7 @@ public class BacteriaSim : MonoBehaviour
     private ColonyTraitsView colonyTraits;
     private Text population;
     private FoodMap foodMap;
-    private (int active, int sleeping, int spores) lastAllies = (-1, 0, 0), lastEnemies = (-1, 0, 0);
+    private (int alive, int saving, int spores) lastAllies = (-1, 0, 0), lastEnemies = (-1, 0, 0);
     private Button restartButton;
     private BacteriaInspectionSystem inspectionSystem;
 
@@ -682,20 +682,18 @@ public class BacteriaSim : MonoBehaviour
             if (maturing && cell.divisionSpeedRampTimer <= 0f)
                 effects.Mature(cell);
 
+            cell.UpdateEnergyMode(balanceConfig);
             vision.Tick(cell, scene, deltaTime, balanceConfig.visionInterval);
-            cell.TickSleep(deltaTime, balanceConfig);
-            if (!cell.sleeping) combat.DetermineAttackChance(cell, simulationRandom);
-            cell.energy -= cell.MaintenancePerSecond(balanceConfig) * deltaTime;
-            if (cell.sleeping)
+            combat.DetermineAttackChance(cell, simulationRandom);
+            cell.SpendMaintenance(cell.MaintenancePerSecond(balanceConfig) * deltaTime);
+            if (cell.energy <= 0f)
             {
-                feedingSystem.ReleaseClaim(cell);
-                cell.vel = Vector2.zero;
-                if (cell.rb != null) cell.rb.linearVelocity = Vector2.zero;
-                if (cell.energy <= 0f) Die(cell, false);
+                Die(cell, false);
                 continue;
             }
             movement.UpdateMovement(cell, deltaTime, feedingSystem, map.Bounds, simulationRandom);
             feedingSystem.EatOnContact(cell);
+            cell.UpdateEnergyMode(balanceConfig);
 
             // Clamp energy (upper bound)
             cell.energy = Mathf.Min(cell.energy, cell.energyCapacity);
@@ -733,22 +731,23 @@ public class BacteriaSim : MonoBehaviour
     private int TeamCount(int teamId)
         => bacteriaByTeam.TryGetValue(teamId, out List<Bacterium> team) ? team.Count : 0;
 
-    private (int active, int sleeping, int spores) Population(int teamId)
+    private (int alive, int saving, int spores) Population(int teamId)
     {
-        int active = 0, asleep = 0;
+        int alive = 0, saving = 0;
         if (bacteriaByTeam.TryGetValue(teamId, out var team))
             foreach (var cell in team)
             {
                 if (cell.animState == Bacterium.AnimState.Dying || cell.energy <= 0f) continue;
-                if (cell.sleeping) asleep++;
-                else active++;
+                alive++;
+                if (cell.SavingEnergy) saving++;
             }
-        return (active, asleep, spores.Count(teamId));
+        return (alive, saving, spores.Count(teamId));
     }
 
-    private static string Describe((int active, int sleeping, int spores) counts) =>
+    private static string Describe((int alive, int saving, int spores) counts) =>
         counts == (0, 0, 0) ? "Колония вымерла" :
-        $"Активные {counts.active}   Спят {counts.sleeping}   Споры {counts.spores}";
+        $"Живы {counts.alive}   Экономят энергию {counts.saving}" +
+        (counts.spores > 0 ? $"   Споры {counts.spores}" : "");
 
     private void AddBacterium(Bacterium cell)
     {
@@ -780,7 +779,7 @@ public class BacteriaSim : MonoBehaviour
         benchmark?.RecordBirth();
         var child = bacteria[previousCount];
         TeamList(child.teamId).Add(child);
-        child.visualGeneration = ++cell.visualGeneration;
+        child.visualGeneration = cell.visualGeneration + 1;
         effects.Split(cell, child);
     }
 

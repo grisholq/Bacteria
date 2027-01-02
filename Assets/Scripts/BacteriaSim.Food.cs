@@ -168,7 +168,7 @@ public sealed class BacteriaFoodSystem
 
     public void SpawnDeathFood(Bacterium bacterium, float divisionMemoryEnergy)
     {
-        // divisionMemoryEnergy is already the amount to drop (15% of parent energy at division)
+        // divisionMemoryEnergy is already the amount to drop (15% of the post-cost energy at birth)
         if (divisionMemoryEnergy <= 0f) return;
 
         int pieceCount = random.Range(2, 4); // 2 or 3 pieces

@@ -69,7 +69,7 @@ public static class GameLogger
 
     public static void LogDivision(Bacterium parent, Bacterium child)
     {
-        LogFormat("DIVISION: Team{0} ParentID{1} -> ChildID{2} | Energy: {3:F1}/{4:F1}",
+        LogFormat("BIRTH: Team{0} ParentID{1} -> ChildID{2} | Energy: {3:F1}/{4:F1}",
             parent.teamId, parent.lifeId, child.lifeId, parent.energy, child.energy);
     }
 

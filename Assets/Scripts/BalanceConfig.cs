@@ -18,17 +18,15 @@ public sealed class BalanceConfig : ScriptableObject
     [Range(0, 1)] public float soilCost = 0.05f;
     [Min(1)] public float soilRecovery = 60f;
 
-    [Header("Dormancy")]
-    [Range(0, 1)] public float sleepThreshold = 0.1f;
-    [Min(0)] public float sleepDelay = 3f;
-    [Min(0)] public float wakeCooldown = 5f;
-    [Range(0, 1)] public float sleepCost = 0.02f;
-    [Range(0, 1)] public float sleepSight = 0.5f;
-    [Range(0, 1)] public float sleepVisibility = 0.2f;
+    [Header("Energy saving")]
+    [Range(0, 1)] public float economyEnter = 0.1f;
+    [Range(0, 1)] public float economyExit = 0.2f;
+    [Range(0, 1)] public float economySpeed = 0.3f;
+    [Range(0, 1)] public float economySight = 0.5f;
 
     [Header("Spores")]
-    [Range(0, 1)] public float starvationSporeChance = 0.04285714f;
-    [Range(0, 1)] public float combatSporeChance = 0.01428571f;
+    [Range(0, 1)] public float starvationSporeChance = 0f;
+    [Range(0, 1)] public float combatSporeChance = 0f;
     [Min(1)] public float sporeLifetime = 180f;
     [Min(0)] public float sporeMaturity = 15f;
     [Min(0.1f)] public float sporeRadius = 2f;

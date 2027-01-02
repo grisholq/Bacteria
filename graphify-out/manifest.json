@@ -1,32 +1,32 @@
 {
   "Assets/Scripts/BacteriaCombat.cs": {
-    "mtime": 1798575258.929554,
-    "seen": 1798575481.6203108,
-    "ast_hash": "968cc7f50a20bea7ca62a6dbb39e09d7",
+    "mtime": 1798739216.1770442,
+    "seen": 1798739329.6857443,
+    "ast_hash": "8692ab561f825027fa3296efae352184",
     "semantic_hash": ""
   },
   "Assets/Scripts/BacteriaDebugGizmos.cs": {
-    "mtime": 1797845099.0745275,
-    "seen": 1798321585.5978506,
-    "ast_hash": "7843e9f6f673da2dc340e098dd7d1f6b",
-    "semantic_hash": "7843e9f6f673da2dc340e098dd7d1f6b"
+    "mtime": 1798739216.18189,
+    "seen": 1798739329.6857443,
+    "ast_hash": "22820dddab5948dca0dceacb68aa81e0",
+    "semantic_hash": ""
   },
   "Assets/Scripts/BacteriaDivision.cs": {
-    "mtime": 1798737789.2869809,
-    "seen": 1798737992.692967,
-    "ast_hash": "e50168c3cf8569c062c14e748cac533f",
+    "mtime": 1798740266.995618,
+    "seen": 1798740356.281708,
+    "ast_hash": "aabd6ec8829032a6af1957bad28cb6cc",
     "semantic_hash": ""
   },
   "Assets/Scripts/BacteriaFeedingSystem.cs": {
-    "mtime": 1798575230.8594744,
-    "seen": 1798575481.6203108,
-    "ast_hash": "72b2dbcfd704ff52f3a099a701e5a9ef",
+    "mtime": 1798739216.181376,
+    "seen": 1798739329.6857443,
+    "ast_hash": "7c1a4dc86726446f419f042d2c7c6bae",
     "semantic_hash": ""
   },
   "Assets/Scripts/BacteriaInspectionSystem.cs": {
-    "mtime": 1798577274.8919203,
-    "seen": 1798577293.603876,
-    "ast_hash": "38d0d256e3bb12f721fdf3a93f94585f",
+    "mtime": 1798739216.1808655,
+    "seen": 1798739329.6857443,
+    "ast_hash": "36955a1954e03a78be7d6a467f5e12be",
     "semantic_hash": ""
   },
   "Assets/Scripts/BacteriaLifecycleSystem.cs": {
@@ -36,15 +36,15 @@
     "semantic_hash": ""
   },
   "Assets/Scripts/BacteriaMovement.cs": {
-    "mtime": 1798556301.279402,
-    "seen": 1798556349.7704866,
-    "ast_hash": "2d453cfbbe43492ca43fde142e2c7105",
+    "mtime": 1798739216.1961713,
+    "seen": 1798739329.6857443,
+    "ast_hash": "4e020c1b009f4f84398d3d09dde39ced",
     "semantic_hash": ""
   },
   "Assets/Scripts/BacteriaPhysics.cs": {
-    "mtime": 1798385063.6955657,
-    "seen": 1798556349.7704866,
-    "ast_hash": "0e134e43a001e55010236faeb649dc9c",
+    "mtime": 1798739216.1793258,
+    "seen": 1798739329.6857443,
+    "ast_hash": "b1526fc1948c7eb64d83d6f59f0db6d0",
     "semantic_hash": ""
   },
   "Assets/Scripts/BacteriaPhysicsAgent.cs": {
@@ -60,27 +60,27 @@
     "semantic_hash": ""
   },
   "Assets/Scripts/BacteriaSim.Food.cs": {
-    "mtime": 1798576444.5874505,
-    "seen": 1798576504.296759,
-    "ast_hash": "776f5f7a5cfaa583e252377167dd6476",
+    "mtime": 1798740267.0004072,
+    "seen": 1798740356.281708,
+    "ast_hash": "652fa58815875320db38bd80ba3e6aa3",
     "semantic_hash": ""
   },
   "Assets/Scripts/BacteriaSim.Models.cs": {
-    "mtime": 1798737789.433063,
-    "seen": 1798737992.692967,
-    "ast_hash": "aede39684b680033214b7f3f029d0d29",
+    "mtime": 1798740266.993507,
+    "seen": 1798740356.281708,
+    "ast_hash": "1e35db3e394b042371f22765bacdd342",
     "semantic_hash": ""
   },
   "Assets/Scripts/BacteriaSim.Rendering.cs": {
-    "mtime": 1798575258.9305525,
-    "seen": 1798575481.6203108,
-    "ast_hash": "3eefe3b652b76ad60830174f8ae3799a",
+    "mtime": 1798739249.0684352,
+    "seen": 1798739329.6857443,
+    "ast_hash": "4dc6637393cc3ea77fdbe9894226cbdb",
     "semantic_hash": ""
   },
   "Assets/Scripts/BacteriaSim.cs": {
-    "mtime": 1798737789.5951684,
-    "seen": 1798737992.692967,
-    "ast_hash": "07997e5b74c19ded1bf1862e8419122e",
+    "mtime": 1798740266.9945917,
+    "seen": 1798740356.281708,
+    "ast_hash": "6f7d8ba5d62083c3b35bf415640946ae",
     "semantic_hash": ""
   },
   "Assets/Scripts/BacteriaSimulationSpeedSystem.cs": {
@@ -90,9 +90,9 @@
     "semantic_hash": "3202f2aac807ba164a87a82526c38d61"
   },
   "Assets/Scripts/BalanceConfig.cs": {
-    "mtime": 1798576381.4644675,
-    "seen": 1798576504.296759,
-    "ast_hash": "a73717e92bc48448bfb4d61c44372933",
+    "mtime": 1798739753.547286,
+    "seen": 1798739763.2598255,
+    "ast_hash": "ff97649e939f9452149ac0a7102e5209",
     "semantic_hash": ""
   },
   "Assets/Scripts/BenchmarkResultsView.cs": {
@@ -126,15 +126,15 @@
     "semantic_hash": ""
   },
   "Assets/Scripts/CulturePreview.cs": {
-    "mtime": 1797862097.5484421,
-    "seen": 1798321585.5978506,
-    "ast_hash": "953fde7f4dc7d7bbde20eee2f91ced76",
-    "semantic_hash": "953fde7f4dc7d7bbde20eee2f91ced76"
+    "mtime": 1798740292.6058216,
+    "seen": 1798740356.281708,
+    "ast_hash": "7e1bb07c1879a0c228a2c24925ab477f",
+    "semantic_hash": ""
   },
   "Assets/Scripts/Energy/BacteriaEnergySystem.cs": {
-    "mtime": 1798577274.8899112,
-    "seen": 1798577293.603876,
-    "ast_hash": "33687ce4e2fa2a526d8c6d84924088f6",
+    "mtime": 1798739753.2297902,
+    "seen": 1798739763.2598255,
+    "ast_hash": "1bf4b74a7a01bdca6cc90696bdce8e70",
     "semantic_hash": ""
   },
   "Assets/Scripts/FoodPhysicsAgent.cs": {
@@ -144,9 +144,9 @@
     "semantic_hash": "aafd56f993d9c9c29077d88503e13722"
   },
   "Assets/Scripts/GameLogger.cs": {
-    "mtime": 1798468006.3018422,
-    "seen": 1798556349.7704866,
-    "ast_hash": "d7de466089944e6d53430c373dea511a",
+    "mtime": 1798740267.0004072,
+    "seen": 1798740356.281708,
+    "ast_hash": "2b48baf3e8f659df8b3a69a3d0f67760",
     "semantic_hash": ""
   },
   "Assets/Scripts/IBacteriaCombat.cs": {
@@ -174,9 +174,9 @@
     "semantic_hash": ""
   },
   "Assets/Scripts/InspectionView.cs": {
-    "mtime": 1798575342.141651,
-    "seen": 1798575481.6203108,
-    "ast_hash": "18100e1bbcf46e9ca05c59ba1da60683",
+    "mtime": 1798740292.6038253,
+    "seen": 1798740356.281708,
+    "ast_hash": "f153a932f2acdef98d98eb197b0b7f37",
     "semantic_hash": ""
   },
   "Assets/Scripts/LivingBackground.cs": {
@@ -258,9 +258,9 @@
     "semantic_hash": "d7d1afea69f42fcb93b95595ad71c835"
   },
   "Assets/Scripts/StartScreen.cs": {
-    "mtime": 1798737978.0747492,
-    "seen": 1798737992.692967,
-    "ast_hash": "9224bb6694e6b8ef8d1b574186bcb8be",
+    "mtime": 1798740292.6048245,
+    "seen": 1798740356.281708,
+    "ast_hash": "5e14d05875b15fbd77898165b58866a8",
     "semantic_hash": ""
   },
   "Assets/Scripts/UIKeyboardNavigation.cs": {
@@ -294,10 +294,10 @@
     "semantic_hash": "eb5bb3ed57f2cd78955e56c9faf2c29f"
   },
   "Assets/Scripts/Wander/BacteriumStatus.cs": {
-    "mtime": 1798194882.0262659,
-    "seen": 1798321585.5989742,
-    "ast_hash": "85cdb017ff0a5773a428904eace00b9c",
-    "semantic_hash": "85cdb017ff0a5773a428904eace00b9c"
+    "mtime": 1798740292.6071477,
+    "seen": 1798740356.281708,
+    "ast_hash": "d576d2cc0d15d804c0b42327431a1261",
+    "semantic_hash": ""
   },
   "Assets/Scripts/Wander/BuildVersion.cs": {
     "mtime": 1798108731.2546532,
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "Assets/Tests/Editor/BacteriaMovementTests.cs": {
-    "mtime": 1798385123.959209,
-    "seen": 1798556349.7704866,
-    "ast_hash": "22fa2ce79bdc92a33ce08320d7eaaf15",
+    "mtime": 1798739216.1961713,
+    "seen": 1798739329.6857443,
+    "ast_hash": "6ef129bda5d7ea257af15c72f4079797",
     "semantic_hash": ""
   },
   "Assets/Tests/Editor/BacteriaSimulationSpeedStateTests.cs": {
@@ -414,9 +414,9 @@
     "semantic_hash": ""
   },
   "Assets/Tests/Editor/FoodVariantTests.cs": {
-    "mtime": 1798737832.5278633,
-    "seen": 1798737992.692967,
-    "ast_hash": "9d8ed8aaba3218443831c9f743a7714a",
+    "mtime": 1798740313.50724,
+    "seen": 1798740356.281708,
+    "ast_hash": "9475a73c34ce911e648bd09eb93c1cf3",
     "semantic_hash": ""
   },
   "Assets/Tests/Editor/InteractionTests.cs": {
@@ -426,9 +426,9 @@
     "semantic_hash": ""
   },
   "Assets/Tests/Editor/InterfaceTests.cs": {
-    "mtime": 1798737743.379589,
-    "seen": 1798737992.692967,
-    "ast_hash": "ab6d0bf31a72650fa30bc952455558f1",
+    "mtime": 1798740292.6071477,
+    "seen": 1798740356.281708,
+    "ast_hash": "590d09e37ce87a81e07fecce5611e8ce",
     "semantic_hash": ""
   },
   "Assets/Tests/Editor/MovementAccelerationTests.cs": {
@@ -1116,21 +1116,21 @@
     "semantic_hash": ""
   },
   "tasks/plan.md": {
-    "mtime": 1798737735.855363,
-    "seen": 1798737992.6940541,
-    "ast_hash": "550adfb15f5621de262b33f25d9acefc",
+    "mtime": 1798740215.2920177,
+    "seen": 1798740356.2827156,
+    "ast_hash": "cb5ea7253fbcb79586ca7ff7bc7af933",
     "semantic_hash": ""
   },
   "tasks/todo.md": {
-    "mtime": 1798737736.0238826,
-    "seen": 1798737992.6940541,
-    "ast_hash": "efb1da07d31be6def9f540b22b06a725",
+    "mtime": 1798740215.292531,
+    "seen": 1798740356.2827156,
+    "ast_hash": "d665c4e46236054d7691e34fa8fb4176",
     "semantic_hash": ""
   },
   "Assets/Tests/Editor/BacteriumPoolTests.cs": {
-    "mtime": 1798737832.6780746,
-    "seen": 1798737992.692967,
-    "ast_hash": "6fbe88bf27a3fe771589042e5c62eaf4",
+    "mtime": 1798740313.5082393,
+    "seen": 1798740356.281708,
+    "ast_hash": "234255272bf6381566f3301f69af5f1e",
     "semantic_hash": ""
   },
   "spec/SPEC-bacterium-pool.md": {
@@ -1140,15 +1140,15 @@
     "semantic_hash": ""
   },
   "Assets/Scripts/BacteriaVision.cs": {
-    "mtime": 1798575258.9275384,
-    "seen": 1798575481.6203108,
-    "ast_hash": "b236d16e106299a1451b38852daf7419",
+    "mtime": 1798739216.1905973,
+    "seen": 1798739329.6857443,
+    "ast_hash": "d7a132240d704ac90a6613ef489e0e8a",
     "semantic_hash": ""
   },
   "Assets/Tests/Editor/BacteriaVisionTests.cs": {
-    "mtime": 1798575462.236812,
-    "seen": 1798575481.6203108,
-    "ast_hash": "fbd8f3c21889c64e8c64d1f6e5bfae58",
+    "mtime": 1798739315.524272,
+    "seen": 1798739329.6857443,
+    "ast_hash": "d2b2734ff9f9ef2b9350f29b9573642b",
     "semantic_hash": ""
   },
   "Assets/Scripts/SporeSystem.cs": {
@@ -1206,9 +1206,9 @@
     "semantic_hash": ""
   },
   "Assets/Scripts/ColonyTraitsView.cs": {
-    "mtime": 1798737198.6192353,
-    "seen": 1798737212.4226232,
-    "ast_hash": "b7335b20c7e10ced819775eada851943",
+    "mtime": 1798740292.6058216,
+    "seen": 1798740356.281708,
+    "ast_hash": "fe63312514c00e6dfc41ba9bd143f6f4",
     "semantic_hash": ""
   },
   "spec/SPEC-colony-traits.md": {
@@ -1218,9 +1218,33 @@
     "semantic_hash": ""
   },
   "spec/SPEC-mutation-range.md": {
-    "mtime": 1798737644.4110572,
-    "seen": 1798737992.6940541,
-    "ast_hash": "8b3d6add899867729bdbd2bf983d973d",
+    "mtime": 1798738042.5573385,
+    "seen": 1798739044.5037208,
+    "ast_hash": "887457d17b471459543e4f32db14d6c5",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-targeted-flight.md": {
+    "mtime": 1798739374.3862138,
+    "seen": 1798739763.2598255,
+    "ast_hash": "83a4dbbd025ed907f75b295568bbab70",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-low-energy.md": {
+    "mtime": 1798739753.8491194,
+    "seen": 1798739763.2598255,
+    "ast_hash": "e5ac9c6688b92de318748763a8adfbb4",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-birth.md": {
+    "mtime": 1798740093.5811903,
+    "seen": 1798740356.2827156,
+    "ast_hash": "c1380cc8d499e6d9f20a77aa3644961a",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-fat-reserve.md": {
+    "mtime": 1798740093.4375699,
+    "seen": 1798740356.2827156,
+    "ast_hash": "b6c5c87a7b286550f7c6b413b9a5801a",
     "semantic_hash": ""
   }
 }

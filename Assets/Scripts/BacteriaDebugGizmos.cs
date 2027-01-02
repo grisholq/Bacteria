@@ -40,7 +40,7 @@ public static class BacteriaDebugGizmos
 
     private static void DrawDetectionRadius(Bacterium cell)
     {
-        if (cell == null || cell.detectionRadius <= 0f) return;
-        Gizmos.DrawWireSphere(new Vector3(cell.pos.x, cell.pos.y, 0f), cell.detectionRadius);
+        if (cell == null || cell.EffectiveRadius <= 0f) return;
+        Gizmos.DrawWireSphere(new Vector3(cell.pos.x, cell.pos.y, 0f), cell.EffectiveRadius);
     }
 }

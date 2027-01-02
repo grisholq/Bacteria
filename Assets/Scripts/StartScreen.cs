@@ -483,7 +483,7 @@ public sealed class StartScreen : MonoBehaviour
             var range = Range();
             SyncSliderInput(low, lowInput, range.x, "F1");
             SyncSliderInput(high, highInput, range.y, "F1");
-            summary.text = $"Изменение при делении   ·   в среднем {(range.x + range.y) / 2f:0.##}%";
+            summary.text = $"Изменение при рождении   ·   в среднем {(range.x + range.y) / 2f:0.##}%";
         }
         void Set(Vector2 range)
         {
@@ -773,7 +773,7 @@ public sealed class StartScreen : MonoBehaviour
         float actualCapacity = previewConfig.EffectiveEnergyCapacity(capacity);
         float drain = BacteriaEnergySystem.MaintenanceCost(speed, radius, actualCapacity, previewConfig.baseMaintenanceCost);
         float cost = BacteriaEnergySystem.DivisionCost(chancePercent * 0.01f, actualCapacity);
-        return $"{drain:F2} / сек\nделение: {cost:F1}";
+        return $"{drain:F2} / сек\nрождение: {cost:F1}";
     }
 
     private Toggle CreateToggleButton(Transform parent, string label, bool initialValue, System.Action<bool> onValueChanged, string tooltip = "")

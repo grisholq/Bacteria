@@ -22,7 +22,7 @@ public sealed class ColonyTraitsView
         var dot = UISprites.Rounded(128);
         var ring = UISprites.RoundedBorder(128, 54);
         string[] keys = { "Speed", "Radius", "Capacity", "Chance" };
-        string[] names = { "Скорость", "Обзор", "Ёмкость", "Деление" };
+        string[] names = { "Скорость", "Обзор", "Ёмкость", "Рождение" };
         for (int team = 0; team < 2; team++)
         {
             var group = new GameObject(team == 0 ? "Player" : "Enemy", typeof(RectTransform)).GetComponent<RectTransform>();

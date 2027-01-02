@@ -11,34 +11,50 @@ public class BacteriaCombat : IBacteriaCombat
         if (cell.postImpulseFleeTimer > 0f) return;
 
         bool hasEnemy = cell.targetEnemy != null;
-        if (!BacteriumAiTiming.ShouldDecide(cell.attackDecisionTimer, cell.attackDecisionHadEnemy, hasEnemy))
-            return;
-
-        if (!hasEnemy)
+        bool decide = BacteriumAiTiming.ShouldDecide(cell.attackDecisionTimer, cell.attackDecisionHadEnemy, hasEnemy);
+        float chance = 0f;
+        if (decide)
         {
-            cell.wantToAttack = false;
-            cell.wantsToFlee = false;
-            cell.attackDecisionHadEnemy = false;
+            if (hasEnemy)
+            {
+                float allies = 0f, enemies = 0f;
+                foreach (var ally in cell.sight.allies) allies += ally.Value.energy;
+                foreach (var enemy in cell.sight.enemies) enemies += enemy.Value.energy;
+                float total = allies + EnemyEnergyWeight * enemies;
+                chance = total > 0f ? Mathf.Clamp01(allies / total) : 0.5f;
+            }
+            cell.wantToAttack = hasEnemy && random.Value() < chance;
+            cell.attackDecisionHadEnemy = hasEnemy;
             cell.attackDecisionTimer = AttackDecisionInterval;
-            GameLogger.LogDecision(cell, "IDLE", "no_enemy_in_range");
-            return;
         }
 
-        float allyEnergySum = 0f;
-        float enemyEnergySum = 0f;
-        foreach (var ally in cell.sight.allies) allyEnergySum += ally.Value.energy;
-        foreach (var enemy in cell.sight.enemies) enemyEnergySum += enemy.Value.energy;
+        // Pursuit can start or end between attack rolls.
+        var threat = cell.wantToAttack ? null : NearestPursuer(cell);
+        bool changed = threat != cell.Pursuer || cell.wantsToFlee != (threat != null);
+        if (changed) cell.fleeTimer = 0f;
+        cell.Pursuer = threat;
+        cell.wantsToFlee = threat != null;
+        if (decide || changed)
+            GameLogger.LogDecision(cell, cell.wantToAttack ? "ATTACK" : cell.wantsToFlee ? "FLEE" : "FORAGE",
+                decide ? $"chance={chance:P0}" : "pursuit_changed");
+    }
 
-        float denominator = allyEnergySum + EnemyEnergyWeight * enemyEnergySum;
-        float attackChance = denominator > 0f ? allyEnergySum / denominator : 0.5f;
-        attackChance = Mathf.Clamp01(attackChance);
-
-        cell.wantToAttack = random.Value() < attackChance;
-        cell.wantsToFlee = !cell.wantToAttack;
-        if (cell.wantsToFlee) cell.fleeTimer = 0f; // first flee heading is picked immediately
-        cell.attackDecisionHadEnemy = true;
-        cell.attackDecisionTimer = AttackDecisionInterval;
-        GameLogger.LogDecision(cell, cell.wantToAttack ? "ATTACK" : "FLEE", $"chance={attackChance:P0} allyE={allyEnergySum:F1} enemyE={enemyEnergySum:F1}");
+    private static Bacterium NearestPursuer(Bacterium cell)
+    {
+        Bacterium nearest = null;
+        float best = cell.EffectiveRadius * cell.EffectiveRadius;
+        foreach (var candidate in cell.sight.enemies)
+        {
+            var enemy = candidate.Value;
+            if (enemy == null || enemy.energy <= 0f || enemy.animState != Bacterium.AnimState.None ||
+                !enemy.wantToAttack || enemy.targetEnemy != cell || enemy.postImpulseFleeTimer > 0f ||
+                enemy.divisionSeparationTimer > 0f || !BacteriaMovement.IsValidEnemyTarget(enemy, cell)) continue;
+            float distance = (enemy.pos - cell.pos).sqrMagnitude;
+            if (distance >= best) continue;
+            best = distance;
+            nearest = enemy;
+        }
+        return nearest;
     }
 
     public const float ImpulseMagnitude = 2f * 1.25f;
@@ -74,8 +90,6 @@ public class BacteriaCombat : IBacteriaCombat
 
         (float damageToCell, float damageToOther) = CalculateDamage(cell.energy, other.energy);
 
-        if (cell.sleeping) damageToOther = 0f;
-        if (other.sleeping) damageToCell = 0f;
         cell.TakeDamage(damageToCell);
         other.TakeDamage(damageToOther);
 

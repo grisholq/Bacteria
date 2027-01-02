@@ -81,9 +81,9 @@ internal sealed class BacteriaVision
 
         // OverlapCircle tests collider edges. Perception uses center distances,
         // including between scans when objects can leave or return to the pool.
-        float radiusSq = cell.detectionRadius * cell.detectionRadius;
+        float radiusSq = cell.EffectiveRadius * cell.EffectiveRadius;
         Prune(sight.allies, cell.pos, radiusSq);
-        Prune(sight.enemies, cell.pos, radiusSq, true);
+        Prune(sight.enemies, cell.pos, radiusSq);
         for (int i = sight.foods.Count - 1; i >= 0; i--)
         {
             Food food = sight.foods[i].Value;
@@ -119,8 +119,8 @@ internal sealed class BacteriaVision
     {
         var sight = cell.sight;
         sight.Clear();
-        if (cell.detectionRadius <= 0f) return;
-        scene.OverlapCircle(cell.pos, cell.detectionRadius, filter, hits);
+        if (cell.EffectiveRadius <= 0f) return;
+        scene.OverlapCircle(cell.pos, cell.EffectiveRadius, filter, hits);
         foreach (var hit in hits)
         {
             if (hit.gameObject.layer == foodLayer)
@@ -138,13 +138,13 @@ internal sealed class BacteriaVision
         }
     }
 
-    private static void Prune(List<BacteriumRef> group, Vector2 center, float radiusSq, bool enemies = false)
+    private static void Prune(List<BacteriumRef> group, Vector2 center, float radiusSq)
     {
         for (int i = group.Count - 1; i >= 0; i--)
         {
             var other = group[i].Value;
             if (other == null || other.animState != Bacterium.AnimState.None ||
-                (other.pos - center).sqrMagnitude >= radiusSq * (enemies ? other.visibility * other.visibility : 1f))
+                (other.pos - center).sqrMagnitude >= radiusSq)
                 group.RemoveAt(i);
         }
     }

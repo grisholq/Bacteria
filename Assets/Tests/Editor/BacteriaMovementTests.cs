@@ -95,7 +95,7 @@ public sealed class BacteriaMovementTests
         SetField(bacteriumType, enemy, "pos", Vector2.zero);
         SetField(bacteriumType, enemy, "teamId", 1);
 
-        bacteriumType.GetProperty("targetEnemy").SetValue(cell, enemy);
+        bacteriumType.GetProperty("Pursuer").SetValue(cell, enemy);
 
         object feeding = BacteriaVisionTests.Feeding();
         object movement = Activator.CreateInstance(movementType);
@@ -130,7 +130,7 @@ public sealed class BacteriaMovementTests
         SetField(bacteriumType, enemy, "pos", new Vector2(-5f, 0f));
         SetField(bacteriumType, enemy, "teamId", 1);
 
-        bacteriumType.GetProperty("targetEnemy").SetValue(cell, enemy);
+        bacteriumType.GetProperty("Pursuer").SetValue(cell, enemy);
         object food = Activator.CreateInstance(foodType);
         SetField(foodType, food, "pos", new Vector2(5f, 8.66f));
         BacteriaVisionTests.RememberFood(cell, food);

@@ -22,7 +22,7 @@ public sealed class CulturePreview
         root.sizeDelta = new Vector2(480, 840);
         root.anchoredPosition = new Vector2(-455, 0);
         Label("Эволюция бактерий", 40, 0, 362, 480, Color.white);
-        string[] names = { "Скорость", "Запас энергии", "Радиус поиска", "Деление в секунду" };
+        string[] names = { "Скорость", "Запас энергии", "Радиус поиска", "Рождение в секунду" };
         for (int j = 0; j < 4; j++)
             Label(names[j], 18, 0, -43 - 91 * j, 240, VisualTokens.UiPaper);
         for (int i = 0; i < 2; i++)

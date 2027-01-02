@@ -26,7 +26,7 @@ public sealed class BacteriaFeedingSystem
     public Food FindNearestFood(Bacterium cell)
     {
         Food best = null;
-        float bestDistSq = cell.detectionRadius * cell.detectionRadius;
+        float bestDistSq = cell.EffectiveRadius * cell.EffectiveRadius;
         foreach (var candidate in cell.sight.foods)
         {
             Food food = candidate.Value;

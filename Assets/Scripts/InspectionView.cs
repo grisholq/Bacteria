@@ -11,8 +11,8 @@ public sealed class InspectionView
 
     public readonly GameObject Panel;
     public readonly Button Divide, Kill, Follow, Fold, Close;
-    readonly RectTransform root, cell, food, details, reserve, timer;
-    readonly Text title, status, age, energy, drain, bonus, chance, price, daughter, drop;
+    readonly RectTransform root, cell, food, details, reserve, fatBar, timer;
+    readonly Text title, status, age, energyCaption, energy, fatValue, drain, bonus, chance, price, daughter, drop;
     readonly Text speed, radius, foodTitle, foodBody, divideLabel, foldLabel, followLabel;
     readonly Image body, core, glow;
     bool compact;
@@ -48,25 +48,30 @@ public sealed class InspectionView
         foldLabel = Fold.GetComponentInChildren<Text>();
         Close = Action(root, "Close", "×", 362, 15, 34, VisualTokens.Surface);
         Fold.onClick.AddListener(() => SetCompact(!compact));
-        Label(cell, "EnergyCaption", "Энергия", 18, 66, 110, 17, true);
+        energyCaption = Label(cell, "EnergyCaption", "Энергия", 18, 66, 174, 17, true);
         energy = Value(cell, "Energy", 66);
         reserve = Bar(cell, "Reserve", 96, 9, VisualTokens.Mint);
-        details = Box(cell, "Details", 0, 110, Width, 330);
-        drain = Label(details, "Drain", "", 18, 0, 179, 16);
-        bonus = Label(details, "Bonus", "", 197, 0, 189, 16, true, true);
+        var amber = new Color(1f, .78f, .34f);
+        Label(cell, "FatCaption", "Жир", 18, 106, 120, 17, true).color = amber;
+        fatValue = Value(cell, "Fat", 106);
+        fatValue.color = amber;
+        fatBar = Bar(cell, "FatReserve", 134, 7, amber);
+        details = Box(cell, "Details", 0, 148, Width, 292);
+        drain = Label(details, "Drain", "", 18, 0, 201, 14);
+        bonus = Label(details, "Bonus", "", 219, 0, 167, 14, true, true);
         bonus.color = Purple;
         timer = Bar(details, "Timer", 28, 3, Purple);
-        Section("ХАРАКТЕРИСТИКИ", 41);
-        speed = Stat("Скорость", 18, 71);
-        radius = Stat("Обзор", 212, 71);
-        Section("ДЕЛЕНИЕ", 137);
-        chance = Row("Chance", "Вероятность за секунду", 166);
-        price = Row("Price", "Стоимость деления", 192);
-        daughter = Row("Daughter", "Каждой дочерней клетке", 218);
-        drop = Row("Drop", "Энергия еды при смерти", 244);
-        Divide = Action(details, "Divide", "Разделить", 18, 278, 226, new Color(.12f, .39f, .62f));
+        Section("ХАРАКТЕРИСТИКИ", 34);
+        speed = Stat("Скорость", 18, 62);
+        radius = Stat("Обзор", 212, 62);
+        Section("РОЖДЕНИЕ", 97);
+        chance = Row("Chance", "Шанс за секунду", 126);
+        price = Row("Price", "Стоимость рождения", 152);
+        daughter = Row("Daughter", "Энергия ребёнка", 178);
+        drop = Row("Drop", "Энергия еды при смерти", 204);
+        Divide = Action(details, "Divide", "Родить", 18, 238, 226, new Color(.12f, .39f, .62f));
         divideLabel = Divide.GetComponentInChildren<Text>();
-        Kill = Action(details, "Kill", "Убить", 254, 278, 132, new Color(.61f, .21f, .23f));
+        Kill = Action(details, "Kill", "Убить", 254, 238, 132, new Color(.61f, .21f, .23f));
         Panel.SetActive(false);
     }
 
@@ -157,7 +162,7 @@ public sealed class InspectionView
         compact = value;
         foldLabel.text = compact ? "+" : "−";
         details.gameObject.SetActive(!compact);
-        root.sizeDelta = new Vector2(Width, compact ? 120 : 440);
+        root.sizeDelta = new Vector2(Width, compact ? 152 : 440);
     }
 
     public void ShowFood(Food item)
@@ -194,7 +199,8 @@ public sealed class InspectionView
         var state = BacteriumStatusResolver.Resolve(splitting, dying,
             BacteriaMovement.IsValidEnemyTarget(b, b.targetEnemy), b.wantToAttack,
             b.wantsToFlee, b.postImpulseFleeTimer > 0);
-        status.text = b.sleeping && !dying ? "Спячка" : BacteriumStatusLabels.Get(state);
+        status.text = BacteriumStatusLabels.Get(state);
+        energyCaption.text = b.SavingEnergy && !dying ? "Экономия энергии" : "Энергия";
         status.color = state switch
         {
             BacteriumStatus.Attacking => VisualTokens.Rival,
@@ -207,26 +213,31 @@ public sealed class InspectionView
         reserve.GetComponent<Image>().color = fraction < .2f ? VisualTokens.Rival : VisualTokens.Mint;
         reserve.anchorMax = new Vector2(Mathf.MoveTowards(reserve.anchorMax.x, fraction, Time.unscaledDeltaTime * 4), 1);
         energy.text = $"{b.energy:F1} / {b.energyCapacity:F1}";
+        fatValue.text = $"{b.fat:F1} / {b.energyCapacity:F1}";
+        fatBar.anchorMax = new Vector2(b.energyCapacity > 0f ? Mathf.Clamp01(b.fat / b.energyCapacity) : 0f, 1);
         bool boosted = b.mutagenRemaining > 0;
         energy.color = boosted ? Purple : Ink;
         if (compact) return;
 
-        drain.text = $"Расход  {maintenance:F2}/с";
+        float step = Time.fixedDeltaTime;
+        float fatRate = b.FatForMaintenance(maintenance * step) / step;
+        drain.text = $"Энергия −{maintenance - fatRate:F2}   Жир −{fatRate:F2}/с";
         bonus.gameObject.SetActive(boosted);
         timer.anchorMax = new Vector2(Mathf.Clamp01(b.mutagenRemaining / Bacterium.MutagenDuration), 1);
         if (boosted) bonus.text = $"Мутаген +{Bacterium.MutagenPercent}% · {b.mutagenRemaining:F1} с";
         speed.color = radius.color = boosted ? Purple : Ink;
-        speed.text = $"{b.speed:F2}";
-        radius.text = $"{b.detectionRadius:F2}";
+        speed.text = $"{b.EffectiveSpeed:F2}";
+        radius.text = $"{b.EffectiveRadius:F2}";
         float cost = b.DivisionCost;
-        chance.text = $"{b.DivisionChance() * 100:F2}%";
+        chance.text = $"{b.DivisionChance() * 100:F2}%" + (b.FatBonus ? "  (+20%)" : "");
+        chance.color = b.FatBonus ? VisualTokens.Mint : Ink;
         price.text = $"{cost:F1}";
         drop.text = $"{b.divisionMemoryEnergy:F1}";
         Kill.interactable = !dying && !splitting;
         Divide.interactable = Kill.interactable && b.CanDivide;
-        divideLabel.text = dying ? "Умирает" : splitting ? "Делится" :
-            b.divisionChanceMax <= 0f ? "Деление отключено" :
-            Divide.interactable ? "Разделить" : "Нужно >40% энергии";
+        divideLabel.text = dying ? "Умирает" : splitting ? "Рождается" :
+            b.divisionChanceMax <= 0f ? "Роды отключены" :
+            Divide.interactable ? "Родить" : "Нужно >40% энергии";
         daughter.text = Divide.interactable ? $"{BacteriaDivision.DaughterEnergy(b.energy, cost):F1}" : "—";
     }
 

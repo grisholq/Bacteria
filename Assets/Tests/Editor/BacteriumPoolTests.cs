@@ -41,7 +41,8 @@ public sealed class BacteriumPoolTests
             cells.Add(a);
             cells.Add(b);
             cells.Add(rival);
-            Set(b, "sleeping", true);
+            Set(b, "energy", 9f);
+            Call(b, "UpdateEnergyMode", Resources.Load("Simulation/BalanceConfig"));
             Set(b, "speed", 2.4f);
             var bonus = New("Food");
             Set(bonus, "isMutagen", true);
@@ -179,6 +180,14 @@ public sealed class BacteriumPoolTests
     }
 
     [Test]
+    public void GameBalanceDisablesBothSporeSources()
+    {
+        var config = Resources.Load("Simulation/BalanceConfig");
+        Assert.AreEqual(0f, Get(config, "starvationSporeChance"));
+        Assert.AreEqual(0f, Get(config, "combatSporeChance"));
+    }
+
+    [Test]
     public void OnlyOneSporeCanConsumeThreeMealsAndEnemiesBlockGrowth()
     {
         var config = ScriptableObject.CreateInstance(Model("BalanceConfig"));
@@ -249,7 +258,7 @@ public sealed class BacteriumPoolTests
     }
 
     [Test]
-    public void AwakeAndSleepingDrainMatchPreview()
+    public void NormalAndEconomyDrainMatchPreview()
     {
         var config = ScriptableObject.CreateInstance(Model("BalanceConfig"));
         try
@@ -258,8 +267,13 @@ public sealed class BacteriumPoolTests
             Call(cell, "Initialize", Vector2.zero, 0, false, "test", Color.red, 2f, 120f, 3f, 0.04f, 0f, 1f);
             float preview = BacteriaEnergySystem.MaintenanceCost(2f, 3f, 120f, 0.7f);
             Assert.AreEqual(preview, (float)Call(cell, "MaintenancePerSecond", config), 0.00001f);
-            Set(cell, "sleeping", true);
-            Assert.AreEqual(preview * 0.02f, (float)Call(cell, "MaintenancePerSecond", config), 0.00001f);
+            Set(cell, "energy", 9f);
+            Call(cell, "UpdateEnergyMode", config);
+            float saved = (0.64f * 0.7f + 0.315f * 0.5f) * BacteriaEnergySystem.CostMultiplier;
+            Assert.AreEqual(preview - saved, (float)Call(cell, "MaintenancePerSecond", config), 0.00001f);
+            Set(cell, "energy", 24f);
+            Call(cell, "UpdateEnergyMode", config);
+            Assert.AreEqual(preview, (float)Call(cell, "MaintenancePerSecond", config), 0.00001f);
         }
         finally { Object.DestroyImmediate(config); }
     }
@@ -335,9 +349,12 @@ public sealed class BacteriumPoolTests
         var target = observer.GetType().GetProperty("targetEnemy");
         Assert.NotNull(target);
         target.SetValue(observer, enemy);
+        var pursuer = observer.GetType().GetProperty("Pursuer");
+        pursuer.SetValue(observer, enemy);
         Assert.AreSame(enemy, target.GetValue(observer));
         Spawn(enemy, 1);
         Assert.IsNull(target.GetValue(observer));
+        Assert.IsNull(pursuer.GetValue(observer));
     }
 
     [Test]
@@ -422,6 +439,7 @@ public sealed class BacteriumPoolTests
             var child = Call(physics, "RentBacterium");
             Spawn(child, 1);
             Set(child, "speed", 10f);
+            Set(child, "fat", 80f);
             Call(physics, "AttachBacteriumBody", child, Vector2.zero, root.transform, cells, null);
             var rb = (Rigidbody2D)Get(child, "rb");
             Call(physics, "ReleaseBacterium", child);
@@ -432,7 +450,8 @@ public sealed class BacteriumPoolTests
             Assert.AreNotEqual(2f, Get(child, "speed"));
             Assert.AreEqual(id, Get(parent, "lifeId"));
             Assert.AreNotEqual(id, Get(child, "lifeId"));
-            Assert.AreEqual(Get(parent, "energy"), Get(child, "energy"));
+            Assert.AreEqual(0f, Get(child, "fat"));
+            Assert.AreEqual((float)Get(parent, "energy") * .7f, (float)Get(child, "energy"), .0001f);
             Assert.AreEqual(0, Get(child, "teamId"));
             Assert.AreEqual(2.5f, rb.linearVelocity.magnitude, 0.001f);
             Assert.AreEqual(1, root.transform.childCount);
@@ -466,8 +485,9 @@ public sealed class BacteriumPoolTests
             Call(physics, "AttachBacteriumBody", cell, Vector2.one, root.transform, cells, sim);
             Call(sim, "AddBacterium", cell);
             Assert.AreEqual((1, 0, 0), Call(sim, "Population", 0));
-            Set(cell, "sleeping", true);
-            Assert.AreEqual((0, 1, 0), Call(sim, "Population", 0));
+            Set(cell, "energy", 9f);
+            Call(cell, "UpdateEnergyMode", config);
+            Assert.AreEqual((1, 1, 0), Call(sim, "Population", 0));
             Set(cell, "divisionMemoryEnergy", 12f);
             var target = New("Food");
             var claims = (IList)Get(target, "claimants");

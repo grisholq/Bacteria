@@ -82,45 +82,84 @@ public sealed class BacteriaVisionTests
     }
 
     [Test]
-    public void SleepReducesVisibilityAndDamageWakes()
+    public void OnlyVisiblePursuersTriggerFlightEvenBetweenAttackRolls()
     {
-        var enemy = Cell(1, Vector2.right);
+        var near = Cell(1, Vector2.right);
+        var far = Cell(1, Vector2.left * 2);
+        var other = Cell(0, Vector2.up);
+        var combat = New("BacteriaCombat");
+        var random = New("SimulationRandom", 15);
+        var target = observer.GetType().GetProperty("targetEnemy");
         Tick(observer);
-        Assert.AreSame(enemy, Target(observer));
-        var config = ScriptableObject.CreateInstance(Model("BalanceConfig"));
-        try
-        {
-            Set(enemy, "energy", 9f);
-            Call(enemy, "TickSleep", 3.1f, config);
-            Assert.IsTrue((bool)Get(enemy, "sleeping"));
-            Tick(observer);
-            Assert.IsNull(Target(observer));
-            Call(enemy, "TakeDamage", 1f);
-            Assert.IsFalse((bool)Get(enemy, "sleeping"));
-            Call(enemy, "TickSleep", 3.1f, config);
-            Assert.IsFalse((bool)Get(enemy, "sleeping"));
-        }
-        finally { Object.DestroyImmediate(config); }
+        Set(observer, "attackDecisionTimer", 4f);
+        Set(observer, "attackDecisionHadEnemy", true);
+        Set(observer, "wantToAttack", false);
+        void Decide() => Call(combat, "DetermineAttackChance", observer, random);
+        target.SetValue(near, other);
+        target.SetValue(far, observer);
+        Set(far, "wantToAttack", false);
+        Decide();
+        Assert.IsFalse((bool)Get(observer, "wantsToFlee"));
+        Set(far, "wantToAttack", true);
+        Decide();
+        Assert.IsTrue((bool)Get(observer, "wantsToFlee"));
+        Assert.AreSame(far, observer.GetType().GetProperty("Pursuer").GetValue(observer));
+        Assert.AreSame(near, Target(observer));
+        target.SetValue(near, observer);
+        Decide();
+        Assert.AreSame(near, observer.GetType().GetProperty("Pursuer").GetValue(observer));
+        Set(near, "energy", 0f);
+        Set(far, "detectionRadius", 1f);
+        Decide();
+        Assert.IsFalse((bool)Get(observer, "wantsToFlee"));
+        Set(far, "detectionRadius", 3f);
+        Set(observer, "wantToAttack", true);
+        Decide();
+        Assert.IsFalse((bool)Get(observer, "wantsToFlee"));
+        Set(observer, "wantToAttack", false);
+        target.SetValue(far, other);
+        Decide();
+        Assert.IsFalse((bool)Get(observer, "wantsToFlee"));
+        Assert.AreEqual(4f, Get(observer, "attackDecisionTimer"));
+        Set(observer, "postImpulseFleeTimer", 1f);
+        Set(observer, "wantsToFlee", true);
+        Decide();
+        Assert.IsTrue((bool)Get(observer, "wantsToFlee"));
+        Set(observer, "postImpulseFleeTimer", 0f);
+        Decide();
+        Assert.IsFalse((bool)Get(observer, "wantsToFlee"));
     }
 
     [Test]
-    public void SleepRequiresHungerAndNearbyFoodWakesAtHalfRange()
+    public void SavingEnergyReducesOnlyOwnSightAndKeepsFoodSeeking()
     {
         var config = ScriptableObject.CreateInstance(Model("BalanceConfig"));
         try
         {
+            var enemy = Cell(1, Vector2.right * 2);
             Set(observer, "energy", 10f);
-            Call(observer, "TickSleep", 3.1f, config);
-            Assert.IsFalse((bool)Get(observer, "sleeping"));
-            Set(observer, "energy", 9f);
-            Call(observer, "TickSleep", 0.02f, config);
-            Assert.IsTrue((bool)Get(observer, "sleeping"));
-            RememberFood(observer, Food(Vector2.right * 2f));
-            Call(observer, "TickSleep", 0.02f, config);
-            Assert.IsTrue((bool)Get(observer, "sleeping"));
-            RememberFood(observer, Food(Vector2.right));
-            Call(observer, "TickSleep", 0.02f, config);
-            Assert.IsFalse((bool)Get(observer, "sleeping"));
+            void UpdateMode() => Call(observer, "UpdateEnergyMode", config);
+            UpdateMode();
+            Tick(observer);
+            Tick(enemy, .25f);
+            Assert.IsNull(Target(observer));
+            Assert.AreSame(observer, Target(enemy));
+            Assert.AreEqual(.6f, observer.GetType().GetProperty("EffectiveSpeed").GetValue(observer));
+            Call(observer, "TakeDamage", 1f);
+            UpdateMode();
+            var meal = Food(Vector2.up);
+            RememberFood(observer, meal);
+            Assert.AreSame(meal, Call(Feeding(), "FindNearestFood", observer));
+            Set(meal, "amount", 10f);
+            Call(observer, "Consume", meal, 1f);
+            UpdateMode();
+            Assert.AreEqual(.6f, observer.GetType().GetProperty("EffectiveSpeed").GetValue(observer));
+            Set(meal, "amount", 1f);
+            Call(observer, "Consume", meal, 1f);
+            UpdateMode();
+            Assert.AreEqual(2f, observer.GetType().GetProperty("EffectiveSpeed").GetValue(observer));
+            Tick(observer, .25f);
+            Assert.AreSame(enemy, Target(observer));
         }
         finally { Object.DestroyImmediate(config); }
     }
@@ -216,11 +255,19 @@ public sealed class BacteriaVisionTests
         VerifyPickup(Vector2.up * side, Vector2.right * 10f);
     }
 
-    private void VerifyPickup(Vector2 offset, Vector2 velocity)
+    [Test]
+    public void HungryCellApproachesFoodPastNonAttackingEnemyAndRecovers()
+    {
+        var bystander = Cell(1, Vector2.left);
+        Set(bystander, "wantToAttack", false);
+        VerifyPickup(Vector2.right, Vector2.zero, true);
+    }
+
+    private void VerifyPickup(Vector2 offset, Vector2 velocity, bool hungry = false)
     {
         var food = Food(offset);
         Set(food, "amount", 10f);
-        Set(observer, "energy", 50f);
+        Set(observer, "energy", hungry ? 10f : 50f);
         var foods = (IList)Activator.CreateInstance(typeof(System.Collections.Generic.List<>).MakeGenericType(Model("Food")));
         foods.Add(food);
         var config = ScriptableObject.CreateInstance(Model("BalanceConfig"));
@@ -229,8 +276,9 @@ public sealed class BacteriaVisionTests
             var system = New("BacteriaFoodSystem", foods, new Sprite[7], New("SimulationMap"), config, New("SimulationRandom", 42));
             Set(system, "OnFoodReleased", (Action<object>)(f => Call(physics, "ReleaseFoodBody", f)));
             var feeding = New("BacteriaFeedingSystem", null, foods, physics, system, config);
+            if (hungry) Call(observer, "UpdateEnergyMode", config);
             Tick(observer);
-            if (velocity == Vector2.zero)
+            if (velocity == Vector2.zero && !hungry)
             {
                 Assert.IsEmpty(Seen(observer, "foods"));
                 Call(feeding, "EatOnContact", observer);
@@ -238,7 +286,12 @@ public sealed class BacteriaVisionTests
             else
             {
                 Assert.AreSame(food, Call(feeding, "FindNearestFood", observer));
-                Set(observer, "speed", velocity.magnitude);
+                if (!hungry) Set(observer, "speed", velocity.magnitude);
+                else
+                {
+                    Call(New("BacteriaCombat"), "DetermineAttackChance", observer, New("SimulationRandom", 42));
+                    Assert.IsFalse((bool)Get(observer, "wantsToFlee"));
+                }
                 var rb = (Rigidbody2D)Get(observer, "rb");
                 rb.linearVelocity = velocity;
                 var movement = New("BacteriaMovement");
@@ -246,13 +299,20 @@ public sealed class BacteriaVisionTests
                 for (int i = 0; i < 100 && foods.Count > 0; i++)
                 {
                     Call(movement, "UpdateMovement", observer, 0.02f, feeding, bounds, null);
+                    if (hungry)
+                    {
+                        if (i == 0) Assert.AreEqual(.024f, rb.linearVelocity.x, .0001f);
+                        Assert.LessOrEqual(rb.linearVelocity.magnitude, .6001f);
+                    }
                     rb.position += rb.linearVelocity * 0.02f;
                     Set(observer, "pos", rb.position);
                     Tick(observer);
                     Call(feeding, "EatOnContact", observer);
                 }
             }
-            Assert.AreEqual(60f, Get(observer, "energy"));
+            Assert.AreEqual(hungry ? 20f : 60f, Get(observer, "energy"));
+            Call(observer, "UpdateEnergyMode", config);
+            Assert.IsFalse((bool)observer.GetType().GetProperty("SavingEnergy").GetValue(observer));
             Assert.IsEmpty(foods);
         }
         finally { Object.DestroyImmediate(config); }

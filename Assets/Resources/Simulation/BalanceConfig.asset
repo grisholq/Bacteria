@@ -16,14 +16,12 @@ MonoBehaviour:
   soilSize: 5
   soilCost: 0.05
   soilRecovery: 60
-  sleepThreshold: 0.1
-  sleepDelay: 3
-  wakeCooldown: 5
-  sleepCost: 0.02
-  sleepSight: 0.5
-  sleepVisibility: 0.2
-  starvationSporeChance: 0.04285714
-  combatSporeChance: 0.01428571
+  economyEnter: 0.1
+  economyExit: 0.2
+  economySpeed: 0.3
+  economySight: 0.5
+  starvationSporeChance: 0
+  combatSporeChance: 0
   sporeLifetime: 180
   sporeMaturity: 15
   sporeRadius: 2

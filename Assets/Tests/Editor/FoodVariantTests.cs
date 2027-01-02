@@ -41,7 +41,7 @@ public class FoodVariantTests
         finally { Object.DestroyImmediate(host); }
     }
     [Test]
-    public void PreviewMatchesBothDaughtersAfterPayingCost()
+    public void PreviewMatchesNewbornAfterPayingCost()
     {
         var preview = GameType("BacteriaDivision").GetMethod("DaughterEnergy");
         Assert.NotNull(preview);
@@ -95,7 +95,22 @@ public class FoodVariantTests
             float full = ((RectTransform)panel.transform).sizeDelta.y;
             Assert.IsFalse(panel.transform.Find("Cell/Details/Bonus").gameObject.activeSelf);
             Assert.AreEqual($"{24.85f:F1}", Label("Cell/Details/Daughter"));
+            Set(cell, "fat", 8f);
+            Call(inspection, "Refresh");
+            Assert.AreEqual($"{8f:F1} / {100f:F1}", Label("Cell/Fat"));
+            StringAssert.Contains("+20%", Label("Cell/Details/Chance"));
+            Set(cell, "fat", 0f);
             Assert.AreEqual($"{3f:F1}", Label("Cell/Details/Price"));
+            Set(cell, "energy", 10f);
+            Call(cell, "UpdateEnergyMode", config);
+            Call(inspection, "Refresh");
+            Assert.AreEqual("Экономия энергии", Label("Cell/EnergyCaption"));
+            Assert.AreEqual($"{1.5f:F2}", Label("Cell/Details/Скорость"));
+            Assert.AreEqual($"{2.5f:F2}", Label("Cell/Details/Обзор"));
+            Set(cell, "energy", 74f);
+            Call(cell, "UpdateEnergyMode", config);
+            Call(inspection, "Refresh");
+            Assert.AreEqual("Энергия", Label("Cell/EnergyCaption"));
             Assert.AreEqual($"{5f:F2}", Label("Cell/Details/Скорость"));
             Consume(cell, true);
             Call(cell, "TickMutagen", 3f);
@@ -129,7 +144,7 @@ public class FoodVariantTests
             Assert.AreEqual("Атакует", Label("Cell/Status"));
             Set(cell, "divisionSeparationTimer", .2f);
             Call(inspection, "Refresh");
-            Assert.AreEqual("Делится", Label("Cell/Status"));
+            Assert.AreEqual("Рождается", Label("Cell/Status"));
             Assert.IsTrue((bool)inspection.GetType().GetProperty("Following").GetValue(inspection));
             Call(inspection, "HandleInput", false, true);
             Assert.IsFalse((bool)inspection.GetType().GetProperty("Following").GetValue(inspection));
@@ -305,6 +320,81 @@ public class FoodVariantTests
         Call(cell, "Consume", food, 1f);
     }
 
+    [TestCase(71f, 0f)]
+    [TestCase(70f, 5f)]
+    [TestCase(51f, 5f)]
+    [TestCase(50f, 8f)]
+    [TestCase(26f, 8f)]
+    [TestCase(25f, 9.5f)]
+    [TestCase(10f, 9.5f)]
+    public void FatPaysItsShareOfUpkeep(float energy, float spent)
+    {
+        var cell = TestCell();
+        Set(cell, "energy", energy);
+        float normal = (float)Call(cell, "DivisionChance");
+        Set(cell, "fat", 10f);
+        Assert.AreEqual(normal * (energy > 70 ? 1.2f : 1f), (float)Call(cell, "DivisionChance"), .000001f);
+        Call(cell, "SpendMaintenance", 10f);
+        Assert.AreEqual(10f - spent, (float)Get(cell, "fat"), .0001f);
+        Assert.AreEqual(energy - (10f - spent), (float)Get(cell, "energy"), .0001f);
+    }
+
+    [Test]
+    public void FatIsCappedAndOnlyUpkeepCanUseIt()
+    {
+        var cell = TestCell();
+        Set(cell, "energy", 97f);
+        Consume(cell, false);
+        Assert.AreEqual(100f, Get(cell, "energy"));
+        Assert.AreEqual(7f, Get(cell, "fat"));
+        for (int i = 0; i < 12; i++) Consume(cell, false);
+        Assert.AreEqual(100f, Get(cell, "fat"));
+        Set(cell, "divisionChanceMax", 1f);
+        Assert.AreEqual(1f, Call(cell, "DivisionChance"));
+        Call(cell, "TakeDamage", 60f);
+        Assert.AreEqual(40f, Get(cell, "energy"));
+        Assert.AreEqual(100f, Get(cell, "fat"));
+        Set(cell, "fat", 2f);
+        Call(cell, "SpendMaintenance", 10f);
+        Assert.AreEqual(32f, Get(cell, "energy"));
+        Assert.AreEqual(0f, Get(cell, "fat"));
+        Call(cell, "SpendMaintenance", 1f);
+        Assert.AreEqual(31f, Get(cell, "energy"));
+    }
+
+    [Test]
+    public void TwoBirthsPreserveMotherAndFundOnlyNewborns()
+    {
+        var root = new GameObject("Birth");
+        try
+        {
+            var random = New("SimulationRandom", 42);
+            var division = New("BacteriaDivision", New("BacteriaPhysics", random), null, random);
+            var cells = ListOf("Bacterium");
+            var mother = TestCell();
+            cells.Add(mother);
+            Set(mother, "age", 48f);
+            Set(mother, "divisionMemoryEnergy", 8f);
+            Set(mother, "fat", 70f);
+            for (int i = 1; i <= 2; i++)
+            {
+                Set(mother, "energy", 90f);
+                float available = 90f - (float)Call(division, "GetDivisionCost", mother);
+                Call(division, "StartDivisionAnimation", mother, cells, root.transform);
+                Assert.AreEqual(i + 1, cells.Count);
+                Assert.AreEqual(48f, Get(mother, "age"));
+                Assert.AreEqual(8f, Get(mother, "divisionMemoryEnergy"));
+                Assert.AreEqual(70f, Get(mother, "fat"));
+                Assert.AreEqual(available * .5f, (float)Get(mother, "energy"), .0001f);
+                Assert.AreEqual(available * .35f, (float)Get(cells[i], "energy"), .0001f);
+                Assert.AreEqual(available * .15f, (float)Get(cells[i], "divisionMemoryEnergy"), .0001f);
+                Assert.AreEqual(0f, Get(cells[i], "fat"));
+                Assert.AreEqual(0f, Get(cells[i], "age"));
+            }
+        }
+        finally { Object.DestroyImmediate(root); }
+    }
+
     [Test]
     public void MutagenRefreshesWithoutStackingOrGivingEnergy()
     {
@@ -323,11 +413,11 @@ public class FoodVariantTests
         Assert.AreEqual(105f, (float)Get(cell, "energyCapacity"), 0.0001f);
         Consume(cell, false);
         Consume(cell, false);
-        Assert.AreEqual(0.04f, (float)Call(cell, "DivisionChance"), 0.00001f);
+        Assert.AreEqual(0.048f, (float)Call(cell, "DivisionChance"), 0.00001f);
         Call(cell, "TickMutagen", 1f);
         Assert.AreEqual(100f, Get(cell, "energy"));
         Assert.AreEqual(100f, Get(cell, "energyCapacity"));
-        Assert.AreEqual(0.04f, (float)Call(cell, "DivisionChance"), 0.00001f);
+        Assert.AreEqual(0.048f, (float)Call(cell, "DivisionChance"), 0.00001f);
         foreach (var name in new[] { "speed", "detectionRadius" })
             Assert.AreEqual(5f, Get(cell, name));
     }
@@ -375,7 +465,7 @@ public class FoodVariantTests
                 foreach (string trait in new[] { "speed", "energyCapacity", "detectionRadius", "divisionChanceMax" })
                 {
                     float ratio = (float)Get(cell, trait) / (float)Get(TestCell(), trait);
-                    Assert.AreEqual(team * .05f, Mathf.Abs(ratio - 1), .00001f, trait);
+                    Assert.AreEqual(cell == parent ? 0f : team * .05f, Mathf.Abs(ratio - 1), .00001f, trait);
                 }
             }
         }
@@ -383,14 +473,14 @@ public class FoodVariantTests
     }
 
     [Test]
-    public void BothDaughtersInheritIndependentSeededChangesAcrossGenerations()
+    public void OnlyNewbornInheritsSeededChangesAcrossGenerations()
     {
         var root = new GameObject("Inheritance");
         try
         {
             string[] names = { "speed", "detectionRadius", "energyCapacity", "divisionChanceMax" };
             float[] Traits(object cell) => names.Select(n => (float)Get(cell, n)).ToArray();
-            var signs = new int[2, 4];
+            var signs = new int[4];
             List<float> Run()
             {
                 var random = New("SimulationRandom", 83);
@@ -405,20 +495,18 @@ public class FoodVariantTests
                     Set(parent, "energy", before[2]);
                     Call(division, "StartDivisionAnimation", parent, cells, root.transform);
                     Assert.AreEqual(generation + 2, cells.Count);
-                    for (int d = 0; d < 2; d++)
+                    CollectionAssert.AreEqual(before, Traits(parent));
+                    var child = cells[generation + 1];
+                    var after = Traits(child);
+                    for (int i = 0; i < names.Length; i++)
                     {
-                        var cell = cells[generation + d];
-                        var after = Traits(cell);
-                        for (int i = 0; i < names.Length; i++)
-                        {
-                            float change = after[i] / before[i] - 1f;
-                            Assert.That(Mathf.Abs(change), Is.InRange(0f, .100001f), names[i]);
-                            signs[d, i] |= change > 0f ? 1 : 2;
-                        }
-                        history.AddRange(after);
-                        Assert.AreEqual(BacteriaEnergySystem.MaintenanceCost(after[0], after[1], after[2], 0f),
-                            (float)cell.GetType().GetProperty("TraitCostPerSecond").GetValue(cell), .000001f);
+                        float change = after[i] / before[i] - 1f;
+                        Assert.That(Mathf.Abs(change), Is.InRange(0f, .100001f), names[i]);
+                        signs[i] |= change > 0f ? 1 : 2;
                     }
+                    history.AddRange(after);
+                    Assert.AreEqual(BacteriaEnergySystem.MaintenanceCost(after[0], after[1], after[2], 0f),
+                        (float)child.GetType().GetProperty("TraitCostPerSecond").GetValue(child), .000001f);
                     CollectionAssert.AreNotEqual(Traits(parent), Traits(cells[generation + 1]));
                 }
                 return history;
@@ -454,7 +542,7 @@ public class FoodVariantTests
     }
 
     [Test]
-    public void OnlySuccessfulDivisionClearsMutagenForBothCells()
+    public void BirthKeepsMutagenOnlyOnMother()
     {
         var root = new GameObject("Division test");
         try
@@ -476,15 +564,16 @@ public class FoodVariantTests
             Set(parent, "divisionChanceMax", 0.1f);
             Call(division, "StartDivisionAnimation", parent, cells, root.transform);
             Assert.AreEqual(2, cells.Count);
-            foreach (var cell in cells)
-            {
-                Assert.AreEqual(24.7975f, (float)Get(cell, "energy"), 0.001f);
-                Assert.AreEqual(10.6275f, (float)Get(cell, "divisionMemoryEnergy"), 0.001f);
-                Assert.AreEqual(0f, Get(cell, "mutagenRemaining"));
-                Assert.That((float)Get(cell, "speed"), Is.InRange(4.9f, 5.1f));
-                Assert.That((float)Get(cell, "detectionRadius"), Is.InRange(4.9f, 5.1f));
-                Assert.That((float)Get(cell, "energyCapacity"), Is.InRange(98f, 102f));
-            }
+            Assert.AreEqual(35.425f, (float)Get(parent, "energy"), .001f);
+            Assert.AreEqual(10f, Get(parent, "mutagenRemaining"));
+            Assert.AreEqual(0f, Get(parent, "divisionMemoryEnergy"));
+            var child = cells[1];
+            Assert.AreEqual(24.7975f, (float)Get(child, "energy"), 0.001f);
+            Assert.AreEqual(10.6275f, (float)Get(child, "divisionMemoryEnergy"), 0.001f);
+            Assert.AreEqual(0f, Get(child, "mutagenRemaining"));
+            Assert.That((float)Get(child, "speed"), Is.InRange(4.9f, 5.1f));
+            Assert.That((float)Get(child, "detectionRadius"), Is.InRange(4.9f, 5.1f));
+            Assert.That((float)Get(child, "energyCapacity"), Is.InRange(98f, 102f));
         }
         finally { Object.DestroyImmediate(root); }
     }

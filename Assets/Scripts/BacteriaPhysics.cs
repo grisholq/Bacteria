@@ -192,6 +192,7 @@ public sealed class BacteriaPhysics : IBacteriaPhysics
         Vector2 impulseDir = toOther.sqrMagnitude > 0.0001f ? toOther.normalized : random.InsideUnitCircle().normalized;
         if (impulseDir.sqrMagnitude < 0.0001f) impulseDir = Vector2.right;
 
+        cell.Pursuer = other.Pursuer = null;
         cell.postImpulseFleeTimer = FleeDecisionDuration;
         other.postImpulseFleeTimer = FleeDecisionDuration;
         cell.wantToAttack = false;
