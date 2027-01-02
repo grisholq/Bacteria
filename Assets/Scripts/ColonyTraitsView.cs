@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 public sealed class ColonyTraitsView
 {
-    readonly RectTransform canvas, panel;
+    readonly RectTransform canvas, panel, toggleRect;
     readonly Scale[] rows = new Scale[8];
     readonly Vector4[] totals = new Vector4[2];
     readonly int[] counts = new int[2];
@@ -19,6 +19,20 @@ public sealed class ColonyTraitsView
         background.type = Image.Type.Sliced;
         panel = background.rectTransform;
         panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(1, .5f);
+        const string hide = "Скрыть эволюцию";
+        var toggle = UiFactory.CreateButton(hud, "ColonyTraitsButton", hide,
+            VisualTokens.Panel, VisualTokens.Surface, VisualTokens.UiInkSoft, tintBackground: false);
+        toggleRect = (RectTransform)toggle.transform;
+        toggleRect.anchorMin = toggleRect.anchorMax = panel.anchorMax;
+        toggleRect.pivot = Vector2.right;
+        toggleRect.sizeDelta = new Vector2(208, 40);
+        var caption = toggle.GetComponentInChildren<Text>();
+        toggle.onClick.AddListener(() =>
+        {
+            panel.gameObject.SetActive(!panel.gameObject.activeSelf);
+            caption.text = panel.gameObject.activeSelf ? hide : "Показать эволюцию";
+            remaining = 0;
+        });
         var dot = UISprites.Rounded(128);
         var ring = UISprites.RoundedBorder(128, 54);
         string[] keys = { "Speed", "Radius", "Capacity", "Chance" };
@@ -55,7 +69,10 @@ public sealed class ColonyTraitsView
     {
         bool narrow = canvas.rect.width < 836;
         panel.localScale = Vector3.one * (narrow ? .55f : 1f);
-        panel.anchoredPosition = new Vector2(-24, narrow ? 318 : 0);
+        panel.anchoredPosition = new Vector2(-24, narrow ? 302 : 0);
+        toggleRect.localScale = Vector3.one * (narrow ? .75f : 1f);
+        toggleRect.anchoredPosition = panel.anchoredPosition + Vector2.up * (panel.rect.height * panel.localScale.y / 2 + 6);
+        if (!panel.gameObject.activeSelf) return;
         remaining -= elapsed;
         if (remaining > 0 && selected == lastSelection) return;
         remaining = .5f;

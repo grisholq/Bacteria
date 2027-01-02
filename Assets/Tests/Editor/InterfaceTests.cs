@@ -7,6 +7,58 @@ using Object = UnityEngine.Object;
 
 public class InterfaceTests
 {
+    [Test]
+    public void MainMenuKeepsCustomSettingsAndRestartsInSetup()
+    {
+        var type = Type.GetType("StartScreen, Assembly-CSharp", true);
+        var host = new GameObject("Menu test");
+        var menu = host.AddComponent(type);
+        var previousTime = Time.timeScale;
+        var events = UnityEngine.EventSystems.EventSystem.current;
+        GameObject canvas = null;
+        try
+        {
+            const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;
+            type.GetMethod("Awake", flags).Invoke(menu, null);
+            canvas = (GameObject)type.GetProperty("MenuCanvas").GetValue(menu);
+            var home = canvas.transform.Find("MainMenu");
+            Assert.IsNotNull(home);
+            var panel = canvas.transform.Find("StartPanel");
+            var preview = canvas.transform.Find("CulturePreview");
+            var actions = canvas.GetComponentsInChildren<UnityEngine.UI.Button>();
+            CollectionAssert.AreEqual(new[] { "Кампания", "Своя симуляция" },
+                actions.Select(b => b.GetComponentInChildren<UnityEngine.UI.Text>().text));
+            Assert.IsFalse(actions[0].interactable);
+            Assert.IsFalse(panel.gameObject.activeSelf || preview.gameObject.activeSelf);
+            Assert.AreEqual(0, Time.timeScale);
+            actions[1].onClick.Invoke();
+            Assert.IsFalse(home.gameObject.activeSelf);
+            Assert.IsTrue(panel.gameObject.activeSelf && preview.gameObject.activeSelf);
+            var slider = (UnityEngine.UI.Slider)type.GetField("foodSpawnRateSlider", flags).GetValue(menu);
+            float value = slider.value == slider.maxValue ? slider.minValue : slider.maxValue;
+            slider.value = value;
+            panel.GetComponentsInChildren<UnityEngine.UI.Button>().Single(b => b.name == "BackButton").onClick.Invoke();
+            Assert.IsTrue(home.gameObject.activeSelf);
+            Assert.IsFalse(panel.gameObject.activeSelf);
+            actions[1].onClick.Invoke();
+            Assert.AreEqual(value, slider.value);
+            Assert.IsFalse((bool)type.GetProperty("IsDone").GetValue(menu));
+            type.GetMethod("StartBenchmark").Invoke(menu, new object[] { 1 });
+            Assert.IsFalse(canvas.activeSelf);
+            type.GetMethod("ResetForRestart").Invoke(menu, null);
+            Assert.IsTrue(panel.gameObject.activeInHierarchy);
+            Assert.IsFalse(home.gameObject.activeSelf);
+        }
+        finally
+        {
+            Time.timeScale = previousTime;
+            Object.DestroyImmediate(canvas);
+            Object.DestroyImmediate(host);
+            if (!events && UnityEngine.EventSystems.EventSystem.current)
+                Object.DestroyImmediate(UnityEngine.EventSystems.EventSystem.current.gameObject);
+        }
+    }
+
     static BenchmarkResult HistorySample(string version, double fps, string conditions = "PC", long ticks = 0)
     {
         var r = new BenchmarkResult { version = version, conditions = conditions, checkpoints = new[] { "a", "b", "c" },

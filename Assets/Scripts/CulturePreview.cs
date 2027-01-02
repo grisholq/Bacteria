@@ -7,6 +7,7 @@ public sealed class CulturePreview
     private readonly RectTransform root;
     private readonly Image[] cells = new Image[2];
     private readonly Image[] cores = new Image[2];
+    private readonly Image[] menuCells = new Image[2];
     private readonly Text[] counts = new Text[2];
     private readonly RectTransform[,] bars = new RectTransform[2, 4];
     private readonly Text[,] values = new Text[2, 4];
@@ -64,11 +65,40 @@ public sealed class CulturePreview
         return label;
     }
 
+    public void SetVisible(bool visible) => root.gameObject.SetActive(visible);
+
+    public void CreateMenuCells(Transform parent)
+    {
+        for (int i = 0; i < menuCells.Length; i++)
+        {
+            menuCells[i] = Object.Instantiate(cells[i], parent, false);
+            menuCells[i].rectTransform.localScale = Vector3.one * (i == 0 ? 1.65f : 1.3f);
+        }
+        TickMenu(0);
+    }
+
+    public void TickMenu(float time)
+    {
+        for (int i = 0; i < menuCells.Length; i++)
+        {
+            var body = menuCells[i].rectTransform;
+            float t = time * .38f + i * 2.4f;
+            body.anchoredPosition = new Vector2((i == 0 ? -510 : 510) + 32 * Mathf.Cos(t),
+                (i == 0 ? -144 : 336) + 40 * Mathf.Sin(t));
+            body.localRotation = Quaternion.Euler(0, 0, 18 * Mathf.Sin(t * .7f));
+        }
+    }
+
     public void Bind(SimulationWorldFactory world)
     {
         cells[0].sprite = world.CellSprites["player"];
         cells[1].sprite = world.CellSprites["enemy"];
         cores[0].sprite = cores[1].sprite = world.CoreSprite;
+        for (int i = 0; i < menuCells.Length; i++)
+        {
+            menuCells[i].sprite = cells[i].sprite;
+            menuCells[i].transform.Find("Nucleus").GetComponent<Image>().sprite = world.CoreSprite;
+        }
     }
 
     public void Invalidate() => dirty = true;

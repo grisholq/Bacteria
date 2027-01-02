@@ -51,6 +51,18 @@ public sealed class BacteriumPoolTests
             Call(view, "Reset", start, new Vector4(3, 4, 120, 6));
             Call(view, "Tick", 0f, cells, rival);
             var panel = (RectTransform)canvas.Find("ColonyTraits");
+            var toggle = canvas.Find("ColonyTraitsButton");
+            Assert.IsNotNull(toggle);
+            var button = toggle.GetComponent<UnityEngine.UI.Button>();
+            Assert.IsTrue(panel.gameObject.activeSelf);
+            button.onClick.Invoke();
+            Call(view, "Tick", 1f, cells, rival);
+            Assert.IsFalse(panel.gameObject.activeSelf);
+            Assert.IsTrue(toggle.gameObject.activeInHierarchy);
+            Assert.AreEqual("Показать эволюцию", button.GetComponentInChildren<UnityEngine.UI.Text>().text);
+            button.onClick.Invoke();
+            Assert.IsTrue(panel.gameObject.activeSelf);
+            Assert.AreEqual("Скрыть эволюцию", button.GetComponentInChildren<UnityEngine.UI.Text>().text);
             RectTransform Part(string path) => (RectTransform)panel.Find(path);
             string Label(string path) => Part(path).GetComponent<UnityEngine.UI.Text>().text;
             Assert.AreEqual(new Vector2(1, .5f), panel.anchorMax);
@@ -64,6 +76,9 @@ public sealed class BacteriumPoolTests
             canvas.sizeDelta = new Vector2(720, 1080);
             Call(view, "Tick", 0f, cells, rival);
             Assert.Greater(540 + panel.anchoredPosition.y - panel.rect.height * panel.localScale.y / 2, 712);
+            var rect = (RectTransform)toggle;
+            Assert.Greater(rect.anchoredPosition.y, panel.anchoredPosition.y + panel.rect.height * panel.localScale.y / 2);
+            Assert.Less(rect.anchoredPosition.y + rect.rect.height * rect.localScale.y, 540 - 68);
             canvas.sizeDelta = new Vector2(1920, 1080);
             foreach (var graphic in panel.GetComponentsInChildren<UnityEngine.UI.Graphic>(true))
                 Assert.IsFalse(graphic.raycastTarget);

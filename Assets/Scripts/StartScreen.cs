@@ -6,6 +6,8 @@ public sealed class StartScreen : MonoBehaviour
 {
     // UI elements (created at runtime)
     private GameObject canvasGo;
+    private GameObject mainMenu;
+    private Button customButton;
     private GameObject startPanel;
     private CulturePreview preview;
     private BalanceConfig previewConfig;
@@ -134,14 +136,15 @@ public sealed class StartScreen : MonoBehaviour
         EnsureSettingsLoaded();
         CreateUI();
         ApplySettingsToUI();
-        Show();
+        ShowMainMenu();
     }
 
     private void Update()
     {
         if (!IsVisible) return;
         UIKeyboardNavigation.Cycle(canvasGo.transform);
-        preview.Tick(Time.unscaledDeltaTime);
+        if (mainMenu.activeSelf) preview.TickMenu(Time.unscaledTime);
+        else preview.Tick(Time.unscaledDeltaTime);
     }
 
     private SimulationSettings CreateDefaultSettings()
@@ -153,14 +156,23 @@ public sealed class StartScreen : MonoBehaviour
             defaultEnemyDivisionChance, defaultMapSize);
     }
 
-    public void Show()
+    private void ShowMainMenu() => ShowScreen(true);
+
+    public void Show() => ShowScreen(false);
+
+    private void ShowScreen(bool home)
     {
         IsVisible = true;
         Time.timeScale = 0f;
-        if (canvasGo != null)
-            canvasGo.SetActive(true);
-        if (Application.isPlaying && UnityEngine.EventSystems.EventSystem.current != null)
-            UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(foodSpawnRateSlider.gameObject);
+        if (canvasGo == null) return;
+        canvasGo.SetActive(true);
+        mainMenu.SetActive(home);
+        startPanel.SetActive(!home);
+        preview.SetVisible(!home);
+        var events = UnityEngine.EventSystems.EventSystem.current;
+        if (events != null)
+            events.SetSelectedGameObject(home ? customButton.gameObject :
+                worldPanel.activeSelf ? foodSpawnRateSlider.gameObject : worldTabButton.gameObject);
     }
 
     public void Hide()
@@ -188,6 +200,7 @@ public sealed class StartScreen : MonoBehaviour
         // Full-screen dim + vignette layers
         CreateBackdrop(canvasGo.transform);
         preview = new CulturePreview(canvasGo.transform, this);
+        CreateMainMenu();
 
         UiFactory.CreateVersionLabel(canvasGo.transform);
 
@@ -342,6 +355,13 @@ public sealed class StartScreen : MonoBehaviour
         historyLayout.childAlignment = TextAnchor.MiddleCenter;
         historyLayout.childControlWidth = historyLayout.childControlHeight = true;
         historyLayout.childForceExpandWidth = false;
+        historyLayout.spacing = 12;
+        var back = UiFactory.CreateButton(historyRow.transform, "BackButton", "Назад",
+            VisualTokens.Surface, VisualTokens.Accent, VisualTokens.Mint, tintBackground: false);
+        var backSize = back.GetComponent<LayoutElement>();
+        backSize.minWidth = backSize.preferredWidth = 180;
+        backSize.minHeight = backSize.preferredHeight = 48;
+        back.onClick.AddListener(ShowMainMenu);
         var historyButton = UiFactory.CreateButton(historyRow.transform, "HistoryButton", "История замеров",
             VisualTokens.Surface, VisualTokens.Accent, VisualTokens.Mint, tintBackground: false, radius: 10f, fontSize: 18);
         var historySize = historyButton.GetComponent<LayoutElement>();
@@ -350,7 +370,36 @@ public sealed class StartScreen : MonoBehaviour
         historySize.preferredWidth = 392;
         historyButton.onClick.AddListener(() => BenchmarkResultsView.OpenHistory(this));
 
-        if (Application.isPlaying) UIKeyboardNavigation.Prepare(canvasGo.transform, foodSpawnRateSlider);
+        if (Application.isPlaying) UIKeyboardNavigation.Prepare(canvasGo.transform, null);
+    }
+
+    private void CreateMainMenu()
+    {
+        mainMenu = new GameObject("MainMenu", typeof(RectTransform));
+        var root = (RectTransform)mainMenu.transform;
+        root.SetParent(canvasGo.transform, false);
+        UiFactory.StretchFull(root);
+        preview.CreateMenuCells(root);
+        var title = UiFactory.CreateLabel(root, "Эволюция бактерий", 76, FontStyle.Bold,
+            Color.white, TextAnchor.MiddleCenter, "Title", false);
+        title.rectTransform.sizeDelta = new Vector2(960, 112);
+        title.rectTransform.anchoredPosition = new Vector2(0, 144);
+        title.gameObject.AddComponent<Shadow>().effectColor = VisualTokens.Panel;
+
+        var campaign = UiFactory.CreateButton(root, "CampaignButton", "Кампания",
+            VisualTokens.Panel, VisualTokens.Surface, VisualTokens.Surface, VisualTokens.Panel,
+            tintBackground: false, radius: 16, fontSize: 30, labelColor: VisualTokens.UiPaper);
+        campaign.interactable = false;
+        customButton = UiFactory.CreateButton(root, "CustomButton", "Своя симуляция",
+            VisualTokens.Mint, Color.Lerp(VisualTokens.Mint, Color.white, .35f), VisualTokens.Accent,
+            tintBackground: false, radius: 16, fontSize: 30, labelColor: VisualTokens.Panel);
+        customButton.onClick.AddListener(Show);
+        var top = (RectTransform)campaign.transform;
+        var bottom = (RectTransform)customButton.transform;
+        top.sizeDelta = bottom.sizeDelta = new Vector2(460, 84);
+        top.anchoredPosition = new Vector2(0, -10);
+        bottom.anchoredPosition = new Vector2(0, -114);
+        mainMenu.SetActive(false);
     }
 
     private void CreateBackdrop(Transform parent)
@@ -368,7 +417,7 @@ public sealed class StartScreen : MonoBehaviour
 
     private void CreateTitleSection(Transform parent)
     {
-        CreateLabel(parent, "Настройка симуляции", 34, FontStyle.Bold, Color.white, TextAnchor.MiddleLeft);
+        CreateLabel(parent, "Своя симуляция", 34, FontStyle.Bold, Color.white, TextAnchor.MiddleLeft);
     }
     private void CreateSectionLabel(Transform parent, string text)
     {
