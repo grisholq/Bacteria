@@ -5,7 +5,11 @@ public sealed class DominanceView
 {
     readonly RectTransform left, right;
     readonly Text playerCount, enemyCount, playerShare, enemyShare;
-    int lastPlayer = -1, lastEnemy = -1;
+    const float Duration = .3f;
+    Vector2 start, current, target;
+    Vector2 initialScale;
+    float elapsed;
+    int lastPlayer = -1, lastEnemy = -1, lastPercent = -1;
 
     public DominanceView(Transform hud, SimulationWorldFactory world)
     {
@@ -13,6 +17,7 @@ public sealed class DominanceView
         panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(.5f, 1);
         panel.anchoredPosition = new Vector2(0, -16);
         panel.sizeDelta = new Vector2(500, 84);
+        panel.localScale = Vector3.one * .9f;
 
         Text Label(string name, string text, float x, float width, int size, Color tint, TextAnchor align)
         {
@@ -54,16 +59,49 @@ public sealed class DominanceView
 
     public void Show(int player, int enemy)
     {
-        if (player == lastPlayer && enemy == lastEnemy) return;
+        start = current = target = new Vector2(player, enemy);
+        initialScale = Vector2.one;
+        elapsed = Duration;
+        Render(1);
+    }
+
+    public void Tick(int player, int enemy, float deltaTime)
+    {
+        if (target.x != player || target.y != enemy)
+        {
+            start = current;
+            initialScale = new Vector2(playerCount.rectTransform.localScale.x, enemyCount.rectTransform.localScale.x);
+            target = new Vector2(player, enemy);
+            elapsed = 0;
+        }
+        if (elapsed >= Duration) return;
+        elapsed = Mathf.Min(Duration, elapsed + deltaTime);
+        float t = elapsed / Duration;
+        float blend = 1 - (1 - t) * (1 - t);
+        current = t >= 1 ? target : Vector2.Lerp(start, target, blend);
+        Render(blend);
+    }
+
+    void Render(float blend)
+    {
+        int player = current.x > 0 ? Mathf.Max(1, Mathf.RoundToInt(current.x)) : 0;
+        int enemy = current.y > 0 ? Mathf.Max(1, Mathf.RoundToInt(current.y)) : 0;
+        float total = current.x + current.y;
+        float fraction = total > 0 ? current.x / total : 0;
+        float coverage = target == Vector2.zero ? 1 - blend : 1;
+        left.anchorMax = new Vector2(fraction * coverage, 1);
+        right.anchorMin = new Vector2(1 - coverage + fraction * coverage, 0);
+        float pulse = .08f * 4 * blend * (1 - blend);
+        float Scale(float from, bool changed) => Mathf.Lerp(from, 1, blend) + (changed ? pulse * Mathf.Clamp01((1.08f - from) / .08f) : 0);
+        playerCount.rectTransform.localScale = Vector3.one * Scale(initialScale.x, start.x != target.x);
+        enemyCount.rectTransform.localScale = Vector3.one * Scale(initialScale.y, start.y != target.y);
+        int percent = Mathf.RoundToInt(fraction * 100);
+        if (player == lastPlayer && enemy == lastEnemy && percent == lastPercent) return;
+        if (player != lastPlayer) playerCount.text = player.ToString();
+        if (enemy != lastEnemy) enemyCount.text = enemy.ToString();
         lastPlayer = player;
         lastEnemy = enemy;
-        playerCount.text = player.ToString();
-        enemyCount.text = enemy.ToString();
-        int total = player + enemy;
-        float fraction = total == 0 ? 0 : (float)player / total;
-        left.anchorMax = new Vector2(fraction, 1);
-        right.anchorMin = new Vector2(total == 0 ? 1 : fraction, 0);
-        int percent = Mathf.RoundToInt(fraction * 100);
+        lastPercent = percent;
         playerShare.text = Share(player, enemy, percent);
         enemyShare.text = Share(enemy, player, 100 - percent);
     }

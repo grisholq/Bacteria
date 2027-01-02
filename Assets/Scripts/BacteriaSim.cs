@@ -268,6 +268,7 @@ public class BacteriaSim : MonoBehaviour
         float foodEnergy = startScreen != null ? startScreen.FoodEnergy : 10f;
         int playerStartCount = startScreen != null ? startScreen.PlayerStartCount : SettingsStore.DefaultStartCount;
         int enemyStartCount = startScreen != null ? startScreen.EnemyStartCount : SettingsStore.DefaultStartCount;
+        dominance.Show(playerStartCount, enemyStartCount);
         int initialFoodCount = startScreen != null ? startScreen.InitialFoodCount : 30;
 
         GameLogger.LogFormat("SIM START: Player cells={0}, Enemy cells={1}, Food={2}, FoodEnergy={3}",
@@ -404,7 +405,7 @@ public class BacteriaSim : MonoBehaviour
             if (inspectionSystem.Following) cameraController.Focus(bacteria[inspectedIndex].VisualPosition);
             renderSystem.UpdatePortrait(inspectedIndex, inspectionView);
         }
-        dominance.Show(Population(0).alive, Population(1).alive);
+        dominance.Tick(Population(0).alive, Population(1).alive, Time.unscaledDeltaTime);
         UpdateHUDVisibility();
 
         // FPS counter update
